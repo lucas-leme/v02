@@ -4,7 +4,8 @@ const gmx = () => { const g = Garmin.data(); return g && g.evolucao || null; }, 
 function corpo() { const src = demo ? demo.items : db.items, tem = new Set(src.filter(e => e.kg).map(e => day(e.ts))), x = gmx(); return [...src, ...((x && x.pesos) || []).filter(p => !tem.has(p[0])).map(p => ({ ts: at12(p[0]), kg: p[1], src: 'Garmin', gm: 1 }))].sort((a, b) => a.ts - b.ts); }
 /** Média das medidas nos n dias até cada ponto. */
 const suave = (p, h) => p.map(q => { let a = 0, b = 0; p.forEach(z => { const w = Math.exp(-(((z.t - q.t) / DAY / h) ** 2) / 2); a += w * z.v; b += w; }); return { ...q, m: a / b }; }); // tendência para séries com poucos treinos
-const movel = (p, n) => n === 42 ? suave(p, 18) : p.map(q => { const w = p.filter(z => z.t <= q.t && z.t > q.t - n * DAY); return { ...q, m: w.reduce((a, z) => a + z.v, 0) / w.length }; });
+const porDia = w => { const M = {}; w.forEach(z => { const d = day(z.t); (M[d] = M[d] || []).push(z.v); }); const V = Object.values(M).map(a => a.reduce((x, y) => x + y, 0) / a.length); return V.reduce((x, y) => x + y, 0) / V.length; }; // cada dia vale um, mesmo com várias pesagens
+const movel = (p, n) => n === 42 ? suave(p, 18) : p.map(q => ({ ...q, m: porDia(p.filter(z => z.t <= q.t && z.t > q.t - n * DAY)) }));
 const GM = [
   { k: 'vo2', n: 'VO2 máx', u: '', d: 1, sm: 1, pg: 'folego', f: (g, x) => (x ? x.vo2 : []).map(q => ({ t: at12(q[0]), v: q[1] })) },
   { k: 'run', n: 'Corrida', u: 'km/h', d: 1, sm: 42, pg: 'corrida', f: (g, x) => (x ? x.corrida.treinos : []).filter(q => q.ok).map(q => ({ t: +new Date(q.ini), v: q.v155 })) },

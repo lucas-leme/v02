@@ -129,6 +129,12 @@ const Drive = (() => {
       const values = send.map(e => { const v = Core.toRow(e, profAt(e)); return head.map(h => { const i = Core.SHEET.indexOf(h); return i < 0 ? null : v[i]; }); });
       await api(`${SH}/${id}/values/${TAB}!A1:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`, 'POST', { values });
     }
+    if ((send.length || db.arr !== 1) && db.items.length) { // linhas novas herdam o formato do cabeçalho: devolve a data e a ordem
+      const c = head.indexOf('data_hora'), i = head.indexOf('id'), sid = tb.properties.sheetId, col = (k, f, w) => ({ repeatCell: { range: { sheetId: sid, startRowIndex: 1, startColumnIndex: k, endColumnIndex: k + 1 }, cell: { userEnteredFormat: f }, fields: 'userEnteredFormat.' + w } });
+      if (c >= 0) await api(`${SH}/${id}:batchUpdate`, 'POST', { requests: [col(c, { numberFormat: { type: 'DATE_TIME', pattern: 'dd/mm/yyyy hh:mm' } }, 'numberFormat'), col(i, { numberFormat: { type: 'NUMBER', pattern: '0' } }, 'numberFormat'),
+        ...(db.arr === 1 ? [] : [{ repeatCell: { range: { sheetId: sid, startRowIndex: 1 }, cell: { userEnteredFormat: { textFormat: { bold: false } } }, fields: 'userEnteredFormat.textFormat.bold' } }]), { sortRange: { range: { sheetId: sid, startRowIndex: 1 }, sortSpecs: [{ dimensionIndex: c, sortOrder: 'ASCENDING' }] } }] });
+      db.arr = 1;
+    }
     db.items.forEach(e => { e.up = 1; }); save(); return send.length;
   }
   function run(login) {

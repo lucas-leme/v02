@@ -618,7 +618,7 @@ async function connect(all) {
 
 
 // ---- Google Drive: login no navegador, escopo drive.file (só arquivos criados por este site)
-const CLIENT_ID = ''; // ID público do cliente OAuth. Vem de client_id.txt no build.
+const CLIENT_ID = '898707372529-7d8edmitj7u9sp49i8gplq0du6pe0sdf.apps.googleusercontent.com'; // ID público do cliente OAuth. Vem de client_id.txt no build.
 const Drive = (() => {
   const SCOPE = 'https://www.googleapis.com/auth/drive.file', SH = 'https://sheets.googleapis.com/v4/spreadsheets', DR = 'https://www.googleapis.com/drive/v3/files', UP = 'https://www.googleapis.com/upload/drive/v3/files', TAB = 'Pesagens';
   let token = null, until = 0, busy = null, msg = '';

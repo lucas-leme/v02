@@ -61,11 +61,13 @@ function example() { // série inventada, sempre rotulada como exemplo
   items.filter(e => e.kg).forEach(e => { const z = [24, 300, 290, 250, 250, 22, 265, 255, 220, 220], w = Core.wla25(p.h, e.kg, z); z[8] += (e.fatEx - w.fatKg) / 0.07 * 0.5; z[9] += (e.fatEx - w.fatKg) / 0.153 * 0.5; e.seg = z; }); return { profile: p, items, gm: demoGarmin(items) };
 }
 async function copy(text, msg) { try { await navigator.clipboard.writeText(text); msg.textContent = 'Copiado.'; } catch (_) { const f = $('fallback'); f.hidden = false; f.value = text; f.scrollIntoView(); f.focus(); f.select(); msg.textContent = 'Não consegui copiar sozinho. Selecione o texto no fim da página e copie.'; } }
-function tab(t) {
+const lugar = {}; let telaAt = null;
+function tab(t, volta) {
+  if (telaAt) lugar[telaAt] = scrollY; telaAt = t;
   for (const k of ['painel', 'metrica', 'causas', 'acao', 'pesar', 'ajustes']) $('tab-' + k).hidden = k !== t; const casa = t === 'painel' || t === 'metrica'; $('topo').hidden = t === 'metrica' || t === 'acao';
-  document.querySelectorAll('nav button').forEach(b => b.dataset.t === (casa ? 'painel' : t === 'acao' ? 'causas' : t) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); render(); if (casa || t === 'causas') Garmin.pull(); if (t === 'ajustes') { Drive.show(); Garmin.show(); } scrollTo(0, 0);
+  document.querySelectorAll('nav button').forEach(b => b.dataset.t === (casa ? 'painel' : t === 'acao' ? 'causas' : t) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); render(); if (casa || t === 'causas') Garmin.pull(); if (t === 'ajustes') { Drive.show(); Garmin.show(); } scrollTo(0, volta && lugar[t] || 0);
 }
-document.querySelectorAll('nav button').forEach(b => { b.onclick = () => tab(b.dataset.t); }); $('volta').onclick = () => tab('painel'); $('volta2').onclick = () => tab('causas');
+document.querySelectorAll('nav button').forEach(b => { b.onclick = () => tab(b.dataset.t); }); $('volta').onclick = () => tab('painel', 1); $('volta2').onclick = () => tab('causas', 1);
 const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : null; };
 const fillP = () => { const p = db.profile; $('perfil').hidden = !!p; if (p) { $('p-h').value = p.h; $('p-y').value = p.y; $('p-s').value = p.s; for (const [k, q] of [['g', 'g'], ['gc', 'gc'], ['gv', 'gv']]) $('p-' + k).value = p[q] ? String(p[q]).replace('.', ',') : ''; } };
 $('perfil').onsubmit = ev => { ev.preventDefault(); const g = num($('p-g').value), gc = num($('p-gc').value), gv = num($('p-gv').value); db.profile = { h: +$('p-h').value, y: +$('p-y').value, s: $('p-s').value, g: g > 30 && g < 300 ? g : null, gc: gc > 40 && gc < 200 ? gc : null, gv: gv > 15 && gv < 90 ? gv : null, at: Date.now() }; save(); fillP(); Drive.push(); say('Perfil salvo. Acorde a balança e toque em Conectar.'); };

@@ -67,11 +67,11 @@ function barras(el, L, show) {
   el.onpointermove = el.onpointerdown = e => { const i = Math.max(0, Math.min(w.length - 1, Math.floor((e.clientX - el.getBoundingClientRect().left) / b))); [...g.querySelectorAll('.bw')].forEach((c, j) => c.setAttribute('opacity', j === i ? 1 : .35)); show(w[i]); }; el.onpointerleave = el.onpointercancel = () => { g.querySelectorAll('.bw').forEach(c => c.removeAttribute('opacity')); show(null); };
 }
 // ---- Início
-function linhaBt(k, r) { const b = he('button', 'lin' + (r.velho || r.falta ? ' velho' : '')), a = he('span', 'a'), v = he('span', 'v', r.val || ''), s = he('span', 's', r.st); b.type = 'button'; if (r.val) v.append(he('small', '', k === 'treino' ? '' : r.un)); if (r.ruim) s.classList.add('at'); a.append(he('span', 'n', NM[k]), s); b.append(a, v); b.dataset.k = k; b.setAttribute('aria-pressed', k === foco); b.onclick = () => { if (r.falta && k === 'cm') return goWaist(); foco = k; inicio(); }; return b; }
+function linhaBt(k, r) { const b = he('button', 'lin' + (r.velho || r.falta ? ' velho' : '')), a = he('span', 'a'), v = he('span', 'v', r.val || ''), s = he('span', 's', r.st); b.type = 'button'; if (r.val) v.append(he('small', '', k === 'treino' ? '' : r.un)); if (r.ruim) s.classList.add('at'); a.append(he('span', 'n', NM[k]), s); b.append(a, v); b.dataset.k = k; b.setAttribute('aria-pressed', k === foco); b.onclick = () => { if (r.falta && k === 'cm') return goWaist(); foco = k; firme(inicio); }; return b; }
 function inicio() {
   const L = linha(), el = $('home'), R = {}; Object.keys(NM).forEach(k => { if (L.by[k] || L.g) R[k] = leitura(k, L); }); el.textContent = '';
   const tem = k => R[k] && (k === 'kg' || k === 'cm' || !R[k].falta), G = Object.keys(GR).filter(g => GR[g][1].some(tem)); if (!G.includes(grupo(foco))) foco = GR[G[0] || 'corpo'][1][0]; const seg = he('div', 'ab'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Assunto');
-  G.forEach(g => { const b = he('button', '', GR[g][0]); b.type = 'button'; b.setAttribute('aria-pressed', g === grupo(foco)); b.onclick = () => { foco = GR[g][1].find(k => tem(k) && !R[k].velho && !R[k].falta) || GR[g][1].find(tem); inicio(); }; seg.append(b); }); el.append(seg);
+  G.forEach(g => { const b = he('button', '', GR[g][0]); b.type = 'button'; b.setAttribute('aria-pressed', g === grupo(foco)); b.onclick = () => { foco = GR[g][1].find(k => tem(k) && !R[k].velho && !R[k].falta) || GR[g][1].find(tem); firme(inicio); }; seg.append(b); }); el.append(seg);
   cartaz(el, foco, L, R[foco]); const s = he('section', 'bl'); GR[grupo(foco)][1].filter(tem).forEach(k => s.append(linhaBt(k, R[k]))); el.append(s);
   const m = he('button', 'mais', `Mais sobre ${NM[foco] === 'Sono' || NM[foco] === 'Treino' || NM[foco] === 'Peso' ? NM[foco].toLowerCase() : NM[foco]}`); m.type = 'button'; m.onclick = () => abrir(foco); el.append(m); if (!L.g) el.append(p1('Para ver bike, corrida, VO2 e recuperação, entre com o Google e ligue o Garmin em Ajustes.', 'mut nt'));
 }
@@ -84,7 +84,7 @@ function cartaz(el, k, L, r) {
   const sh = p => { const u = s.tudo[s.tudo.length - 1]; n.textContent = ''; n.append(he('b', '', p ? br(p.v, s.d) : r.val), he('small', '', s.u), he('span', '', p ? dshort(p.t) : s.sm === 1 ? `em ${dshort(u.t)}` : NN || (s.sm === 42 ? '' : 'média de 7 dias'))); }; sh(null); grafico(g, s, { meta: s.goal, f: r.f }, sh);
 }
 // ---- Detalhe
-const det = (el, t, cria, aberta) => { const d = he('details', 'dt'), c = he('div'); d.append(he('summary', '', t), c); let ok = 0; const f = () => { if (!ok) { ok = 1; cria(c); } }; if (aberta) { d.open = true; f(); } d.ontoggle = () => { if (d.open) f(); }; el.append(d); return d; };
+const det = (el, t, cria, aberta) => { const d = he('details', 'dt'), c = he('div'); d.append(he('summary', '', t), c); let ok = 0; const f = () => { if (!ok) { ok = 1; cria(c); } }; d.abre = () => { d.open = true; f(); }; if (aberta) d.abre(); d.ontoggle = () => { if (d.open) f(); }; el.append(d); return d; };
 const pares = L => { const t = he('dl', 'pr'); L.forEach(([a, b, c]) => { const d = he('div'), x = he('dt', '', a); if (c) x.append(he('small', '', c)); d.append(x, he('dd', '', b)); t.append(d); }); return t; };
 function tabela(cols, rows) { const t = he('table'), h = he('thead'), hr = he('tr'), b = he('tbody'); cols.forEach(c => { const x = he('th', '', c); x.scope = 'col'; hr.append(x); }); h.append(hr); rows.forEach(r => { const tr = he('tr'); r.forEach((c, i) => { const x = he(i ? 'td' : 'th', '', Array.isArray(c) ? c[0] : c); if (!i) x.scope = 'row'; if (Array.isArray(c) && c[1]) x.append(he('small', '', c[1])); tr.append(x); }); b.append(tr); }); t.append(h, b); return t; }
 const ritmo = v => { const s = Math.round(3600 / v); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
@@ -121,7 +121,13 @@ const COMO = { kg: PESO, fat: PESO, cm: PESO.slice(0, 1), hrv: NOITE, fc: NOITE,
   run: ['Velocidade no plano equivalente, com o custo das subidas de Minetti e outros 2002, corrigida para 155 batimentos. Ela acompanha a mudança de desempenho (Vesterinen e outros 2016; Buchheit 2014). Só entram corridas na rua, porque a esteira mostra a própria velocidade.', '"Melhorou" exige o intervalo de 90% inteiro acima de zero e ganho de 4% ou mais.'],
   bike: ['Potência estimada pela velocidade no plano, pelo peso e pelo ar (Martin e outros 1998), comparando o mesmo trecho no mesmo sentido, a 155 batimentos. O valor em watts pode estar errado; vale a mudança. O vento é a maior dúvida (Millour e outros 2023).', '"Melhorou" exige intervalo de 90% acima de zero, ganho de 5% ou mais e a velocidade confirmando. Senão, fica "sinal". O Garmin só calcula VO2 de bike com medidor de potência.'],
   treino: ['Tempo de todos os treinos do relógio. O efeito na noite seguinte vem de uma regressão nos seus dias, com intervalo de 90%.', 'Suor medido: 90% da perda de peso entre a pesagem antes e a de depois. Sem as duas, vale a estimativa do Garmin, que errou cerca de um terço num teste de outro modelo.'] };
-function render() {
+/** Refaz a tela sem sair do lugar. Sem isso, o conteúdo some por um instante, a página encolhe e o navegador pula para o topo. */
+let noLugar = 0; function firme(f) {
+  if (noLugar) return f(); noLugar = 1; const m = document.querySelector('main'), y = scrollY, S = 'section:not([hidden]) details.dt', ab = new Map([...m.querySelectorAll(S)].map(d => [d.firstChild.textContent, d.open])); m.style.minHeight = m.offsetHeight + 'px';
+  try { f(); m.querySelectorAll(S).forEach(d => { const q = ab.get(d.firstChild.textContent); if (q === true && !d.open) d.abre(); else if (q === false) d.open = false; }); } finally { m.style.minHeight = ''; noLugar = 0; if (Math.abs(scrollY - y) > 1) scrollTo(0, y); }
+}
+const render = () => firme(desenha);
+function desenha() {
   const g = Garmin.data(), src = demo ? demo.items : db.items, tem = src.length || g; $('demobar').hidden = !demo; $('gmbar').hidden = !!demo || !g || ($('tab-painel').hidden && $('tab-causas').hidden); if (g && !demo) { $('gmtxt').textContent = Garmin.status(); $('gmnow').disabled = Garmin.busy(); }
   if (!$('tab-metrica').hidden) { $('home').textContent = ''; return metrica(); } $('m-corpo').textContent = ''; if (!$('tab-causas').hidden) return causas(); if (!$('tab-acao').hidden) return acaoPg(); $('empty').hidden = !!tem; $('home').hidden = !tem; if (tem && !$('tab-painel').hidden) inicio();
 }

@@ -43,6 +43,7 @@ const val = (m, v) => br(v, m.d) + (m.u ? ' ' + m.u : '');
 /*ANALISE*/
 /*TELA*/
 /*CAUSAS*/
+/*PLANO*/
 // ---- Cintura, medida à mão
 const day = t => Core.isoLocal(t).slice(0, 10);
 function goWaist() { tab('pesar'); $('cintura').scrollIntoView({ block: 'center' }); $('c-cm').focus(); }
@@ -58,14 +59,14 @@ function example() { // série inventada, sempre rotulada como exemplo
   let s = 7; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647, items = [], now = new Date(); now.setHours(7, 10, 0, 0);
   for (let d = 200; d >= 0; d--) { if (rnd() < (d < 30 ? 0.12 : 0.42)) continue; const k = 1 - d / 200, kg = 78 - 5.2 * k + 0.5 * Math.sin(d / 9) + (rnd() - .5) * 0.9, f = (0.245 - 0.045 * k) * kg + (rnd() - .5) * 0.5; items.push({ ts: +now - d * DAY + Math.round(rnd() * 40) * 6e4, kg: Math.round(kg * 100) / 100, fatEx: f, src: 'exemplo' }); if (d % 9 === 2) items.push({ ts: +now - d * DAY + 36e5, cm: Math.round((91 - 5.5 * k + (rnd() - .5) * 1.1) * 2) / 2, src: 'manual' }); }
   const p = { h: 175, y: 1990, s: 'm', g: 71, gv: 46 }; // impedâncias escolhidas para dar a gordura do exemplo
-  items.filter(e => e.kg).forEach(e => { const z = [24, 300, 290, 250, 250, 22, 265, 255, 220, 220], w = Core.wla25(p.h, e.kg, z); z[8] += (e.fatEx - w.fatKg) / 0.07 * 0.5; z[9] += (e.fatEx - w.fatKg) / 0.153 * 0.5; e.seg = z; }); return { profile: p, items, gm: demoGarmin(items) };
+  items.filter(e => e.kg).forEach(e => { const z = [24, 300, 290, 250, 250, 22, 265, 255, 220, 220], w = Core.wla25(p.h, e.kg, z); z[8] += (e.fatEx - w.fatKg) / 0.07 * 0.5; z[9] += (e.fatEx - w.fatKg) / 0.153 * 0.5; e.seg = z; }); return { profile: p, items, gm: { ...demoGarmin(items), plano: demoPlano() } };
 }
 async function copy(text, msg) { try { await navigator.clipboard.writeText(text); msg.textContent = 'Copiado.'; } catch (_) { const f = $('fallback'); f.hidden = false; f.value = text; f.scrollIntoView(); f.focus(); f.select(); msg.textContent = 'Não consegui copiar sozinho. Selecione o texto no fim da página e copie.'; } }
 const lugar = {}; let telaAt = null;
 function tab(t, volta) {
   if (telaAt) lugar[telaAt] = scrollY; telaAt = t;
-  for (const k of ['painel', 'metrica', 'causas', 'acao', 'pesar', 'ajustes']) $('tab-' + k).hidden = k !== t; const casa = t === 'painel' || t === 'metrica'; $('topo').hidden = t === 'metrica' || t === 'acao';
-  document.querySelectorAll('nav button').forEach(b => b.dataset.t === (casa ? 'painel' : t === 'acao' ? 'causas' : t) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); render(); if (casa || t === 'causas') Garmin.pull(); if (t === 'ajustes') { Drive.show(); Garmin.show(); } scrollTo(0, volta && lugar[t] || 0);
+  for (const k of ['painel', 'metrica', 'causas', 'acao', 'plano', 'pesar', 'ajustes']) $('tab-' + k).hidden = k !== t; const casa = t === 'painel' || t === 'metrica'; $('topo').hidden = t === 'metrica' || t === 'acao';
+  document.querySelectorAll('nav button').forEach(b => b.dataset.t === (casa ? 'painel' : t === 'acao' ? 'causas' : t) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); render(); if (casa || t === 'causas' || t === 'plano') Garmin.pull(); if (t === 'ajustes') { Drive.show(); Garmin.show(); } scrollTo(0, volta && lugar[t] || 0);
 }
 document.querySelectorAll('nav button').forEach(b => { b.onclick = () => tab(b.dataset.t); }); $('volta').onclick = () => tab('painel', 1); $('volta2').onclick = () => tab('causas', 1);
 const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : null; };

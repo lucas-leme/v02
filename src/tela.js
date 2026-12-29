@@ -71,7 +71,7 @@ function linhaBt(k, r) { const b = he('button', 'lin' + (r.velho || r.falta ? ' 
 function inicio() {
   const L = linha(), el = $('home'), R = {}; Object.keys(NM).forEach(k => { if (L.by[k] || L.g) R[k] = leitura(k, L); }); el.textContent = '';
   const tem = k => R[k] && (k === 'kg' || k === 'cm' || !R[k].falta), G = Object.keys(GR).filter(g => GR[g][1].some(tem)); if (!G.includes(grupo(foco))) foco = GR[G[0] || 'corpo'][1][0]; const seg = he('div', 'ab'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Assunto');
-  G.forEach(g => { const b = he('button', '', GR[g][0]); b.type = 'button'; b.setAttribute('aria-pressed', g === grupo(foco)); b.onclick = () => { foco = GR[g][1].find(k => tem(k) && !R[k].velho && !R[k].falta) || GR[g][1].find(tem); firme(inicio); }; seg.append(b); }); el.append(seg);
+  G.forEach(g => { const b = he('button', '', GR[g][0]); b.type = 'button'; b.setAttribute('aria-pressed', g === grupo(foco)); b.onclick = () => { foco = GR[g][1].find(k => tem(k) && !R[k].velho && !R[k].falta) || GR[g][1].find(tem); firme(inicio); }; seg.append(b); }); cutuca(el); el.append(seg);
   cartaz(el, foco, L, R[foco]); const s = he('section', 'bl'); GR[grupo(foco)][1].filter(tem).forEach(k => s.append(linhaBt(k, R[k]))); el.append(s);
   const m = he('button', 'mais', `Mais sobre ${NM[foco] === 'Sono' || NM[foco] === 'Treino' || NM[foco] === 'Peso' ? NM[foco].toLowerCase() : NM[foco]}`); m.type = 'button'; m.onclick = () => abrir(foco); el.append(m); if (!L.g) el.append(p1('Para ver bike, corrida, VO2 e recuperação, entre com o Google e ligue o Garmin em Ajustes.', 'mut nt'));
 }
@@ -128,6 +128,6 @@ let noLugar = 0; function firme(f) {
 }
 const render = () => firme(desenha);
 function desenha() {
-  const g = Garmin.data(), src = demo ? demo.items : db.items, tem = src.length || g; $('demobar').hidden = !demo; $('gmbar').hidden = !!demo || !g || ($('tab-painel').hidden && $('tab-causas').hidden); if (g && !demo) { $('gmtxt').textContent = Garmin.status(); $('gmnow').disabled = Garmin.busy(); }
-  if (!$('tab-metrica').hidden) { $('home').textContent = ''; return metrica(); } $('m-corpo').textContent = ''; if (!$('tab-causas').hidden) return causas(); if (!$('tab-acao').hidden) return acaoPg(); $('empty').hidden = !!tem; $('home').hidden = !tem; if (tem && !$('tab-painel').hidden) inicio();
+  const g = Garmin.data(), src = demo ? demo.items : db.items, tem = src.length || g; $('demobar').hidden = !demo; $('gmbar').hidden = !!demo || !g || ($('tab-painel').hidden && $('tab-causas').hidden && $('tab-plano').hidden); if (g && !demo) { $('gmtxt').textContent = Garmin.status(); $('gmnow').disabled = Garmin.busy(); }
+  if (!$('tab-metrica').hidden) { $('home').textContent = ''; return metrica(); } $('m-corpo').textContent = ''; if (!$('tab-causas').hidden) return causas(); if (!$('tab-plano').hidden) return plano(); if (!$('tab-acao').hidden) return acaoPg(); $('empty').hidden = !!tem; $('home').hidden = !tem; if (tem && !$('tab-painel').hidden) inicio();
 }

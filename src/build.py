@@ -1,6 +1,6 @@
 import pathlib,sys
 d=pathlib.Path(__file__).parent; r=lambda n:(d/n).read_text(encoding='utf8')
-app=r('app.js').replace('/*BLE*/',r('ble.js')).replace('/*DRIVE*/',r('drive.js')).replace('/*GARMIN*/',r('garmin.js')).replace('/*ANALISE*/',r('analise.js')).replace('/*SERIES*/',r('series.js')).replace('/*TELA*/',r('tela.js')).replace('/*CAUSAS*/',r('causas.js'))
+app=r('app.js').replace('/*BLE*/',r('ble.js')).replace('/*DRIVE*/',r('drive.js')).replace('/*GARMIN*/',r('garmin.js')).replace('/*ANALISE*/',r('analise.js')).replace('/*SERIES*/',r('series.js')).replace('/*TELA*/',r('tela.js')).replace('/*CAUSAS*/',r('causas.js')).replace('/*PLANO*/',r('plano.js'))
 cid=(d/'client_id.txt').read_text().strip() if (d/'client_id.txt').exists() else ''
 app=app.replace("const CLIENT_ID = '';",f"const CLIENT_ID = '{cid}';")
 import base64

@@ -6,9 +6,9 @@
 <div class="demo" id="demobar" hidden><span>Dados de exemplo</span><button type="button" id="demooff">Sair</button></div>
 <section id="tab-painel" aria-label="Resumo">
   <div class="empty" id="empty" hidden>
-    <h1>Sua primeira medida aparece aqui</h1>
-    <p>Abra a aba Medir, conecte a balança e suba descalço.</p>
-    <div class="row"><button type="button" class="pri" id="gopesar">Ir para Medir</button><button type="button" id="demoon">Ver com dados de exemplo</button></div>
+    <h1 id="e-t">Sua primeira medida aparece aqui</h1>
+    <p id="e-p">Abra a aba Medir, conecte a balança e suba descalço.</p>
+    <div class="row"><button type="button" class="pri" id="entrar" hidden>Entrar com o Google</button><button type="button" class="pri" id="gopesar">Ir para Medir</button><button type="button" id="demoon">Ver com dados de exemplo</button></div>
   </div>
   <div id="home" hidden></div>
 </section>
@@ -29,9 +29,14 @@
     <p><strong>Este navegador ainda não acessa o Bluetooth.</strong></p>
     <p>No iPhone, instale a extensão grátis <a href="https://apps.apple.com/app/id6761301368">beacio</a> para o Safari. Depois, em Ajustes, Apps, Safari, Extensões, ligue o beacio e volte aqui. No Android, use o Chrome.</p>
   </div>
+  <div class="panel" id="noapp" hidden>
+    <h2>A pesagem é no Safari</h2>
+    <p class="mut">A extensão que lê a balança só funciona dentro do Safari. Pese lá, salve no Drive e toque em Atualizar aqui.</p>
+    <a class="pri botao" id="nosafari">Pesar no Safari</a>
+  </div>
   <form class="panel" id="perfil">
     <h2>Seu perfil</h2>
-    <p class="mut">Fica só neste aparelho. A balança usa esses dados para medir a impedância.</p>
+    <p class="mut">Fica neste aparelho e, com o login do Google, no seu Drive. A balança usa esses dados para medir a impedância.</p>
     <div class="row">
       <label>Altura (cm)<input id="p-h" type="number" inputmode="numeric" min="100" max="230" required></label>
       <label>Ano de nascimento<input id="p-y" type="number" inputmode="numeric" min="1920" max="2016" required></label>

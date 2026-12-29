@@ -6,6 +6,10 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="color-scheme" content="light dark">
 <title>Minha balança</title>
+<meta name="theme-color" content="#111111">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Minha balança">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icone.png">
@@ -28,7 +32,7 @@ header,main{max-width:620px;margin:0 auto;padding:0 20px}
 h1{font-size:28px;line-height:34px;font-weight:600;letter-spacing:-.012em;margin:0;text-wrap:balance}h2{font-size:17px;line-height:24px;font-weight:600;margin:0 0 8px}p{margin:0 0 12px}p:last-child{margin-bottom:0}a{color:inherit}
 .mut,label,#hoje{color:var(--mut);font-size:15px;line-height:22px}small{font-size:13px;font-weight:400;color:var(--mut)}
 button,.btn{font:inherit;font-size:17px;font-weight:600;min-height:48px;padding:11px 18px;border:0;border-radius:12px;background:var(--up);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
-.pri{background:var(--ink);color:var(--bg)}.danger{color:var(--bad)}button:disabled{opacity:.45}:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:6px}
+.pri{background:var(--ink);color:var(--bg)}.botao{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:12px;font-weight:600;text-decoration:none}.danger{color:var(--bad)}button:disabled{opacity:.45}:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:6px}
 header{display:flex;justify-content:space-between;align-items:center;min-height:52px}
 .chip{background:none;padding:0;min-height:44px;font-size:15px;font-weight:400;color:var(--mut);gap:8px;border-radius:6px}.chip i{width:8px;height:8px;border-radius:8px;background:var(--mid)}.chip[data-s=wait],.chip[data-s=off]{color:var(--ink)}.chip[data-s=wait] i{background:var(--at)}.chip[data-s=ok]{display:none}.chip[data-s=busy] i{animation:pu 1s ease-in-out infinite alternate}@keyframes pu{to{opacity:.25}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
@@ -79,9 +83,9 @@ nav{position:fixed;z-index:5;inset:auto 0 0;background:color-mix(in srgb,var(--b
 <div class="demo" id="demobar" hidden><span>Dados de exemplo</span><button type="button" id="demooff">Sair</button></div>
 <section id="tab-painel" aria-label="Resumo">
   <div class="empty" id="empty" hidden>
-    <h1>Sua primeira medida aparece aqui</h1>
-    <p>Abra a aba Medir, conecte a balança e suba descalço.</p>
-    <div class="row"><button type="button" class="pri" id="gopesar">Ir para Medir</button><button type="button" id="demoon">Ver com dados de exemplo</button></div>
+    <h1 id="e-t">Sua primeira medida aparece aqui</h1>
+    <p id="e-p">Abra a aba Medir, conecte a balança e suba descalço.</p>
+    <div class="row"><button type="button" class="pri" id="entrar" hidden>Entrar com o Google</button><button type="button" class="pri" id="gopesar">Ir para Medir</button><button type="button" id="demoon">Ver com dados de exemplo</button></div>
   </div>
   <div id="home" hidden></div>
 </section>
@@ -102,9 +106,14 @@ nav{position:fixed;z-index:5;inset:auto 0 0;background:color-mix(in srgb,var(--b
     <p><strong>Este navegador ainda não acessa o Bluetooth.</strong></p>
     <p>No iPhone, instale a extensão grátis <a href="https://apps.apple.com/app/id6761301368">beacio</a> para o Safari. Depois, em Ajustes, Apps, Safari, Extensões, ligue o beacio e volte aqui. No Android, use o Chrome.</p>
   </div>
+  <div class="panel" id="noapp" hidden>
+    <h2>A pesagem é no Safari</h2>
+    <p class="mut">A extensão que lê a balança só funciona dentro do Safari. Pese lá, salve no Drive e toque em Atualizar aqui.</p>
+    <a class="pri botao" id="nosafari">Pesar no Safari</a>
+  </div>
   <form class="panel" id="perfil">
     <h2>Seu perfil</h2>
-    <p class="mut">Fica só neste aparelho. A balança usa esses dados para medir a impedância.</p>
+    <p class="mut">Fica neste aparelho e, com o login do Google, no seu Drive. A balança usa esses dados para medir a impedância.</p>
     <div class="row">
       <label>Altura (cm)<input id="p-h" type="number" inputmode="numeric" min="100" max="230" required></label>
       <label>Ano de nascimento<input id="p-y" type="number" inputmode="numeric" min="1920" max="2016" required></label>
@@ -460,6 +469,7 @@ let db = { profile: null, items: [] };
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.items)) db = s; } catch (_) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); return true; } catch (_) { say('Não consegui salvar neste navegador. Exporte o CSV.'); return false; } };
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+const APP = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 let demo = null, days = db.days == null ? 365 : db.days;
 const profAt = e => { const p = demo ? demo.profile : db.profile; return p && { h: p.h, male: p.s === 'm', age: Math.max(5, new Date(e ? e.ts : Date.now()).getFullYear() - p.y), kg: db.items.reduce((a, b) => b.kg && b.ts > a.ts ? b : a, { ts: 0, kg: 0 }).kg }; };
 
@@ -595,7 +605,7 @@ async function connect(all) {
 const CLIENT_ID = '898707372529-7d8edmitj7u9sp49i8gplq0du6pe0sdf.apps.googleusercontent.com'; // ID público do cliente OAuth. Vem de client_id.txt no build.
 const Drive = (() => {
   const SCOPE = 'https://www.googleapis.com/auth/drive.file', SH = 'https://sheets.googleapis.com/v4/spreadsheets', DR = 'https://www.googleapis.com/drive/v3/files', UP = 'https://www.googleapis.com/upload/drive/v3/files', TAB = 'Pesagens';
-  let token = null, until = 0, busy = null, msg = '';
+  let token = null, until = 0, last = 0, busy = null, msg = '';
   const cid = () => CLIENT_ID || db.cid || '', pending = () => db.items.filter(e => !e.up || !e.js).length + (db.gone || []).filter(g => !g.up).length;
   const colName = n => { let s = ''; for (n++; n; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + (n - 1) % 26) + s; return s; };
   const LAST = colName(Core.SHEET.length - 1);
@@ -675,7 +685,8 @@ const Drive = (() => {
     await put(f.bak, 'backup', `pesagens-${y}.backup.jsonl`, {});
   }
   async function docs(dir) {
-    const files = await readYears(), gone = db.gone || [], seen = Object.values(files).flatMap(f => f.lines), any = seen.length > 0, dirty = new Set();
+    const files = await readYears(); if (!db.profile) db.profile = achaPerfil(files);
+    const gone = db.gone || [], seen = Object.values(files).flatMap(f => f.lines), any = seen.length > 0, dirty = new Set();
     for (const y in files) { const f = files[y], n = f.lines.length; f.lines = f.lines.filter(x => !gone.some(g => same(g, x.e))); if (f.lines.length < n || f.fix) dirty.add(y); }
     // conferida antes e sumiu do arquivo: foi apagada em outro aparelho
     if (any) db.items = db.items.filter(e => !e.ok || seen.some(x => same(x.e, e))); else db.items.forEach(e => { delete e.ok; delete e.js; });
@@ -699,6 +710,18 @@ const Drive = (() => {
     if (db.raw) db.raw = db.raw.filter(r => !drop.has(r) && db.items.some(e => e.ts === r.ts));
     save(); return any;
   }
+  // ---- Perfil e metas: guardados na própria pasta, para outro aparelho (ou o app da tela inicial) não pedir de novo. Vale o mais recente.
+  function achaPerfil(files) { // sem perfil salvo na pasta, usa o que foi gravado com a última pesagem
+    let b = null; for (const { s, e } of Object.values(files).flatMap(f => f.lines)) if (e.kg && (!b || e.ts > b.ts)) { const p = JSON.parse(s).perfil; if (p && p.altura_cm && p.idade && p.sexo) b = { ts: e.ts, h: p.altura_cm, y: new Date(e.ts).getFullYear() - p.idade, s: p.sexo }; }
+    return b && { h: b.h, y: b.y, s: b.s, g: null, gc: null, gv: null, der: 1 };
+  }
+  async function perfil(top) {
+    const a = (await api(`${DR}/${top}?fields=appProperties`)).appProperties || {}, v = (a.perfil || '').split('|'), r = v.length === 7 && +v[0] > 0 ? { h: +v[0], y: +v[1], s: v[2], g: +v[3] || null, gc: +v[4] || null, gv: +v[5] || null, at: +v[6] || 0 } : null, p = db.profile;
+    if (r && (!p || p.der || r.at > (p.at || 0))) { db.profile = r; save(); return; }
+    if (!p || p.der) return;
+    const t = [p.h, p.y, p.s, p.g || '', p.gc || '', p.gv || '', p.at || 0].join('|');
+    if (t !== a.perfil && (!r || (p.at || 0) > r.at)) await api(`${DR}/${top}`, 'PATCH', { appProperties: { perfil: t } });
+  }
   // ---- Acesso ao Garmin: fica no Drive, então só aparece depois do login desta conta
   async function access(top) {
     const f = await first('garmin'), g = db.gm;
@@ -709,7 +732,7 @@ const Drive = (() => {
   async function forget() { const f = await first('garmin'); if (f) await api(`${DR}/${f}`, 'PATCH', { trashed: true }); }
   // ---- Planilha de resumo
   async function sync() {
-    const top = await folder('dir', 'pasta', 'Minha balança'), id = await sheet(top), any = await docs(top); await access(top);
+    const top = await folder('dir', 'pasta', 'Minha balança'), id = await sheet(top), any = await docs(top); await perfil(top); await access(top);
     const g = await api(`${SH}/${id}?fields=sheets.properties(sheetId,title)`), tb = g.sheets.find(x => x.properties.title === TAB); if (!tb) throw new Error('Não achei a aba "Pesagens" na planilha. Volte o nome original.');
     const got = await api(`${SH}/${id}/values/${TAB}!A1:ZZ?valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=SERIAL_NUMBER`), rows = got.values || [], head = rows[0] || [];
     if (head.indexOf('id') < 0 || head.indexOf('peso_kg') < 0 || head.indexOf('cintura_cm') < 0) throw new Error('O cabeçalho da planilha mudou. Volte as colunas "peso_kg", "cintura_cm" e "id" ao nome original.');
@@ -734,20 +757,20 @@ const Drive = (() => {
     if (busy) return busy;
     if (!cid()) { tab('ajustes'); show(); return Promise.resolve(); }
     busy = (async () => {
-      try { if (!token || Date.now() > until) { if (!login) return; msg = 'Abrindo o login do Google.'; show(); await signIn(); } msg = 'Salvando no Drive.'; show(); await sync(); db.on = 1; save(); msg = ''; render(); Garmin.show(); Garmin.pull(); }
+      try { if (!token || Date.now() > until) { if (!login) return; msg = 'Abrindo o login do Google.'; show(); await signIn(); } msg = 'Salvando no Drive.'; show(); await sync(); db.on = 1; last = Date.now(); save(); msg = ''; fillP(); render(); Garmin.show(); Garmin.pull(); }
       catch (e) { msg = e.message; log('drive: ' + e.message); }
     })().finally(() => { busy = null; show(); });
     show(); return busy;
   }
   function show() {
-    const live = token && Date.now() < until, n = pending(), st = busy ? 'busy' : !db.on ? 'off' : n || msg ? 'wait' : 'ok';
-    $('chip').dataset.s = st; $('chip').lastElementChild.textContent = { busy: 'Salvando', off: 'Conectar Drive', wait: n ? `Salvar ${n} no Drive` : 'Ver Drive', ok: 'No Drive' }[st];
+    const live = token && Date.now() < until, n = pending(), st = busy ? 'busy' : !db.on ? 'off' : n || msg ? 'wait' : APP && !live ? 'old' : 'ok';
+    $('chip').dataset.s = st; $('chip').lastElementChild.textContent = { busy: 'Salvando', off: 'Conectar Drive', wait: n ? `Salvar ${n} no Drive` : 'Ver Drive', old: 'Atualizar', ok: 'No Drive' }[st];
     $('g-state').textContent = msg || (!cid() ? 'O login do Google ainda não foi ligado neste site. As medidas ficam no aparelho.' : !db.on ? 'Entre com o Google para salvar cada medida no seu Drive.' : n ? `${n} ${n === 1 ? 'mudança espera' : 'mudanças esperam'} para ir ao Drive.` : 'Tudo salvo na pasta "Minha balança".');
     $('g-sync').textContent = !db.on ? 'Entrar com o Google' : live ? 'Sincronizar agora' : 'Entrar e sincronizar'; $('g-sync').disabled = !cid() || !!busy;
     $('g-open').hidden = !db.dir; if (db.dir) $('g-open').href = 'https://drive.google.com/drive/folders/' + encodeURIComponent(db.dir); $('g-out').hidden = !db.on;
   }
   function out() { if (token && window.google) google.accounts.oauth2.revoke(token, () => {}); token = null; delete db.on; delete db.gm; msg = 'Desconectado. Os arquivos continuam no seu Drive.'; save(); show(); Garmin.show(); }
-  return { live: () => token && Date.now() < until, forget, push: () => db.on ? run(false) : show(), login: () => run(true), show, out, ready: () => { if (cid()) loadG().catch(e => { msg = e.message; show(); }); } };
+  return { live: () => !!token && Date.now() < until, last: () => last, forget, push: () => db.on ? run(false) : show(), login: () => run(true), show, out, ready: () => { if (cid()) loadG().catch(e => { msg = e.message; show(); }); } };
 })();
 
 // ---- Garmin: os dados ficam num repositório privado. O token vem do Drive de quem entrou; nada disso está no código do site.
@@ -1150,7 +1173,7 @@ function tab(t) {
 document.querySelectorAll('nav button').forEach(b => { b.onclick = () => tab(b.dataset.t); }); $('volta').onclick = () => tab('painel'); $('volta2').onclick = () => tab('causas');
 const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : null; };
 const fillP = () => { const p = db.profile; $('perfil').hidden = !!p; if (p) { $('p-h').value = p.h; $('p-y').value = p.y; $('p-s').value = p.s; for (const [k, q] of [['g', 'g'], ['gc', 'gc'], ['gv', 'gv']]) $('p-' + k).value = p[q] ? String(p[q]).replace('.', ',') : ''; } };
-$('perfil').onsubmit = ev => { ev.preventDefault(); const g = num($('p-g').value), gc = num($('p-gc').value), gv = num($('p-gv').value); db.profile = { h: +$('p-h').value, y: +$('p-y').value, s: $('p-s').value, g: g > 30 && g < 300 ? g : null, gc: gc > 40 && gc < 200 ? gc : null, gv: gv > 15 && gv < 90 ? gv : null }; save(); fillP(); say('Perfil salvo. Acorde a balança e toque em Conectar.'); };
+$('perfil').onsubmit = ev => { ev.preventDefault(); const g = num($('p-g').value), gc = num($('p-gc').value), gv = num($('p-gv').value); db.profile = { h: +$('p-h').value, y: +$('p-y').value, s: $('p-s').value, g: g > 30 && g < 300 ? g : null, gc: gc > 40 && gc < 200 ? gc : null, gv: gv > 15 && gv < 90 ? gv : null, at: Date.now() }; save(); fillP(); Drive.push(); say('Perfil salvo. Acorde a balança e toque em Conectar.'); };
 $('c-dia').value = $('c-dia').max = day(Date.now());
 $('cintura').onsubmit = ev => { ev.preventDefault(); const cm = Math.round(num($('c-cm').value) * 10) / 10, d = $('c-dia').value, m = $('c-msg'), hoje = day(Date.now()); if (!Core.okCm(cm)) { m.textContent = 'Digite a cintura em centímetros, entre 40 e 200.'; return; } if (!d || d > hoje) { m.textContent = 'Escolha uma data até hoje.'; return; }
   if (demo) demo = null; add({ ts: d === hoje ? Date.now() : +new Date(d + 'T12:00:00'), cm, src: 'manual' }, false) ? (m.textContent = `${br(cm)} cm guardado em ${dshort(+new Date(d + 'T12:00:00'))}.`, $('c-cm').value = '') : m.textContent = 'Essa medida já estava guardada.'; };
@@ -1170,10 +1193,15 @@ $('rawjson').onclick = () => { if (!db.items.length) { $('dmsg').textContent = '
 $('csvcopy').onclick = () => copy(csv(), $('dmsg')); $('imp').onclick = () => $('impf').click();
 $('impf').onchange = async () => { const f = $('impf').files[0]; if (!f) return; try { const L = Core.fromCSV(await f.text()), k = L.filter(e => add(e, false)).length; $('dmsg').textContent = `${k} de ${L.length} medidas importadas.`; } catch (e) { $('dmsg').textContent = e.message; } $('impf').value = ''; };
 $('chip').onclick = () => Drive.login(); $('g-sync').onclick = () => Drive.login(); $('g-out').onclick = () => Drive.out();
-const bt = () => { $('nobt').hidden = !!navigator.bluetooth; $('connect').disabled = !navigator.bluetooth; }; bt(); [300, 1500, 4000].forEach(t => setTimeout(bt, t)); // a extensão pode entrar depois
+// Como app da tela inicial, o iPhone não carrega extensões: a pesagem abre no Safari e o resto funciona aqui
+$('nosafari').href = 'x-safari-' + location.href.split(/[?#]/)[0] + '#medir'; $('entrar').onclick = () => Drive.login();
+if (APP && !db.on) { $('entrar').hidden = false; $('gopesar').hidden = true; $('e-t').textContent = 'Entre para ver seus dados'; $('e-p').textContent = 'O histórico, o perfil e o Garmin vêm do seu Drive.'; }
+const bt = () => { const b = !!navigator.bluetooth, a = APP && !b; $('nobt').hidden = b || a; $('noapp').hidden = !a; $('medir').hidden = a; $('connect').disabled = !b; }; bt(); [300, 1500, 4000].forEach(t => setTimeout(bt, t)); // a extensão pode entrar depois
 let rw = innerWidth; addEventListener('resize', () => { if (innerWidth !== rw) { rw = innerWidth; render(); } });
 $('hoje').textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, c => c.toUpperCase());
-fillP(); Garmin.wire(); $('gmnow').onclick = () => Garmin.pull(true); tab('painel'); Garmin.pull(); Drive.show(); Drive.ready();
+fillP(); Garmin.wire(); $('gmnow').onclick = () => Garmin.pull(true); if (APP && !navigator.bluetooth) $('perfil').hidden = true; tab(location.hash === '#medir' ? 'pesar' : 'painel'); Garmin.pull(); Drive.show(); Drive.ready();
+addEventListener('hashchange', () => { if (location.hash === '#medir') tab('pesar'); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Drive.live() && Date.now() - Drive.last() > 6e4) Drive.push(); }); // voltou da pesagem no Safari
 if (/[?&]exemplo\b/.test(location.search)) { demo = example(); render(); }
 })();
 </script>

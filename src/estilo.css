@@ -6,7 +6,7 @@ header,main{max-width:620px;margin:0 auto;padding:0 20px}
 h1{font-size:28px;line-height:34px;font-weight:600;letter-spacing:-.012em;margin:0;text-wrap:balance}h2{font-size:17px;line-height:24px;font-weight:600;margin:0 0 8px}p{margin:0 0 12px}p:last-child{margin-bottom:0}a{color:inherit}
 .mut,label,#hoje{color:var(--mut);font-size:15px;line-height:22px}small{font-size:13px;font-weight:400;color:var(--mut)}
 button,.btn{font:inherit;font-size:17px;font-weight:600;min-height:48px;padding:11px 18px;border:0;border-radius:12px;background:var(--up);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
-.pri{background:var(--ink);color:var(--bg)}.danger{color:var(--bad)}button:disabled{opacity:.45}:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:6px}
+.pri{background:var(--ink);color:var(--bg)}.botao{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:12px;font-weight:600;text-decoration:none}.danger{color:var(--bad)}button:disabled{opacity:.45}:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:6px}
 header{display:flex;justify-content:space-between;align-items:center;min-height:52px}
 .chip{background:none;padding:0;min-height:44px;font-size:15px;font-weight:400;color:var(--mut);gap:8px;border-radius:6px}.chip i{width:8px;height:8px;border-radius:8px;background:var(--mid)}.chip[data-s=wait],.chip[data-s=off]{color:var(--ink)}.chip[data-s=wait] i{background:var(--at)}.chip[data-s=ok]{display:none}.chip[data-s=busy] i{animation:pu 1s ease-in-out infinite alternate}@keyframes pu{to{opacity:.25}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}

@@ -2,7 +2,7 @@
 const CLIENT_ID = ''; // ID público do cliente OAuth. Vem de client_id.txt no build.
 const Drive = (() => {
   const SCOPE = 'https://www.googleapis.com/auth/drive.file', SH = 'https://sheets.googleapis.com/v4/spreadsheets', DR = 'https://www.googleapis.com/drive/v3/files', UP = 'https://www.googleapis.com/upload/drive/v3/files', TAB = 'Pesagens';
-  let token = null, until = 0, busy = null, msg = '';
+  let token = null, until = 0, last = 0, busy = null, msg = '';
   const cid = () => CLIENT_ID || db.cid || '', pending = () => db.items.filter(e => !e.up || !e.js).length + (db.gone || []).filter(g => !g.up).length;
   const colName = n => { let s = ''; for (n++; n; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + (n - 1) % 26) + s; return s; };
   const LAST = colName(Core.SHEET.length - 1);
@@ -82,7 +82,8 @@ const Drive = (() => {
     await put(f.bak, 'backup', `pesagens-${y}.backup.jsonl`, {});
   }
   async function docs(dir) {
-    const files = await readYears(), gone = db.gone || [], seen = Object.values(files).flatMap(f => f.lines), any = seen.length > 0, dirty = new Set();
+    const files = await readYears(); if (!db.profile) db.profile = achaPerfil(files);
+    const gone = db.gone || [], seen = Object.values(files).flatMap(f => f.lines), any = seen.length > 0, dirty = new Set();
     for (const y in files) { const f = files[y], n = f.lines.length; f.lines = f.lines.filter(x => !gone.some(g => same(g, x.e))); if (f.lines.length < n || f.fix) dirty.add(y); }
     // conferida antes e sumiu do arquivo: foi apagada em outro aparelho
     if (any) db.items = db.items.filter(e => !e.ok || seen.some(x => same(x.e, e))); else db.items.forEach(e => { delete e.ok; delete e.js; });
@@ -106,6 +107,18 @@ const Drive = (() => {
     if (db.raw) db.raw = db.raw.filter(r => !drop.has(r) && db.items.some(e => e.ts === r.ts));
     save(); return any;
   }
+  // ---- Perfil e metas: guardados na própria pasta, para outro aparelho (ou o app da tela inicial) não pedir de novo. Vale o mais recente.
+  function achaPerfil(files) { // sem perfil salvo na pasta, usa o que foi gravado com a última pesagem
+    let b = null; for (const { s, e } of Object.values(files).flatMap(f => f.lines)) if (e.kg && (!b || e.ts > b.ts)) { const p = JSON.parse(s).perfil; if (p && p.altura_cm && p.idade && p.sexo) b = { ts: e.ts, h: p.altura_cm, y: new Date(e.ts).getFullYear() - p.idade, s: p.sexo }; }
+    return b && { h: b.h, y: b.y, s: b.s, g: null, gc: null, gv: null, der: 1 };
+  }
+  async function perfil(top) {
+    const a = (await api(`${DR}/${top}?fields=appProperties`)).appProperties || {}, v = (a.perfil || '').split('|'), r = v.length === 7 && +v[0] > 0 ? { h: +v[0], y: +v[1], s: v[2], g: +v[3] || null, gc: +v[4] || null, gv: +v[5] || null, at: +v[6] || 0 } : null, p = db.profile;
+    if (r && (!p || p.der || r.at > (p.at || 0))) { db.profile = r; save(); return; }
+    if (!p || p.der) return;
+    const t = [p.h, p.y, p.s, p.g || '', p.gc || '', p.gv || '', p.at || 0].join('|');
+    if (t !== a.perfil && (!r || (p.at || 0) > r.at)) await api(`${DR}/${top}`, 'PATCH', { appProperties: { perfil: t } });
+  }
   // ---- Acesso ao Garmin: fica no Drive, então só aparece depois do login desta conta
   async function access(top) {
     const f = await first('garmin'), g = db.gm;
@@ -116,7 +129,7 @@ const Drive = (() => {
   async function forget() { const f = await first('garmin'); if (f) await api(`${DR}/${f}`, 'PATCH', { trashed: true }); }
   // ---- Planilha de resumo
   async function sync() {
-    const top = await folder('dir', 'pasta', 'Minha balança'), id = await sheet(top), any = await docs(top); await access(top);
+    const top = await folder('dir', 'pasta', 'Minha balança'), id = await sheet(top), any = await docs(top); await perfil(top); await access(top);
     const g = await api(`${SH}/${id}?fields=sheets.properties(sheetId,title)`), tb = g.sheets.find(x => x.properties.title === TAB); if (!tb) throw new Error('Não achei a aba "Pesagens" na planilha. Volte o nome original.');
     const got = await api(`${SH}/${id}/values/${TAB}!A1:ZZ?valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=SERIAL_NUMBER`), rows = got.values || [], head = rows[0] || [];
     if (head.indexOf('id') < 0 || head.indexOf('peso_kg') < 0 || head.indexOf('cintura_cm') < 0) throw new Error('O cabeçalho da planilha mudou. Volte as colunas "peso_kg", "cintura_cm" e "id" ao nome original.');
@@ -141,18 +154,18 @@ const Drive = (() => {
     if (busy) return busy;
     if (!cid()) { tab('ajustes'); show(); return Promise.resolve(); }
     busy = (async () => {
-      try { if (!token || Date.now() > until) { if (!login) return; msg = 'Abrindo o login do Google.'; show(); await signIn(); } msg = 'Salvando no Drive.'; show(); await sync(); db.on = 1; save(); msg = ''; render(); Garmin.show(); Garmin.pull(); }
+      try { if (!token || Date.now() > until) { if (!login) return; msg = 'Abrindo o login do Google.'; show(); await signIn(); } msg = 'Salvando no Drive.'; show(); await sync(); db.on = 1; last = Date.now(); save(); msg = ''; fillP(); render(); Garmin.show(); Garmin.pull(); }
       catch (e) { msg = e.message; log('drive: ' + e.message); }
     })().finally(() => { busy = null; show(); });
     show(); return busy;
   }
   function show() {
-    const live = token && Date.now() < until, n = pending(), st = busy ? 'busy' : !db.on ? 'off' : n || msg ? 'wait' : 'ok';
-    $('chip').dataset.s = st; $('chip').lastElementChild.textContent = { busy: 'Salvando', off: 'Conectar Drive', wait: n ? `Salvar ${n} no Drive` : 'Ver Drive', ok: 'No Drive' }[st];
+    const live = token && Date.now() < until, n = pending(), st = busy ? 'busy' : !db.on ? 'off' : n || msg ? 'wait' : APP && !live ? 'old' : 'ok';
+    $('chip').dataset.s = st; $('chip').lastElementChild.textContent = { busy: 'Salvando', off: 'Conectar Drive', wait: n ? `Salvar ${n} no Drive` : 'Ver Drive', old: 'Atualizar', ok: 'No Drive' }[st];
     $('g-state').textContent = msg || (!cid() ? 'O login do Google ainda não foi ligado neste site. As medidas ficam no aparelho.' : !db.on ? 'Entre com o Google para salvar cada medida no seu Drive.' : n ? `${n} ${n === 1 ? 'mudança espera' : 'mudanças esperam'} para ir ao Drive.` : 'Tudo salvo na pasta "Minha balança".');
     $('g-sync').textContent = !db.on ? 'Entrar com o Google' : live ? 'Sincronizar agora' : 'Entrar e sincronizar'; $('g-sync').disabled = !cid() || !!busy;
     $('g-open').hidden = !db.dir; if (db.dir) $('g-open').href = 'https://drive.google.com/drive/folders/' + encodeURIComponent(db.dir); $('g-out').hidden = !db.on;
   }
   function out() { if (token && window.google) google.accounts.oauth2.revoke(token, () => {}); token = null; delete db.on; delete db.gm; msg = 'Desconectado. Os arquivos continuam no seu Drive.'; save(); show(); Garmin.show(); }
-  return { live: () => token && Date.now() < until, forget, push: () => db.on ? run(false) : show(), login: () => run(true), show, out, ready: () => { if (cid()) loadG().catch(e => { msg = e.message; show(); }); } };
+  return { live: () => !!token && Date.now() < until, last: () => last, forget, push: () => db.on ? run(false) : show(), login: () => run(true), show, out, ready: () => { if (cid()) loadG().catch(e => { msg = e.message; show(); }); } };
 })();

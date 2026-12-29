@@ -1,0 +1,152 @@
+// ---- Google Drive: login no navegador, escopo drive.file (só arquivos criados por este site)
+const CLIENT_ID = ''; // ID público do cliente OAuth. Vem de client_id.txt no build.
+const Drive = (() => {
+  const SCOPE = 'https://www.googleapis.com/auth/drive.file', SH = 'https://sheets.googleapis.com/v4/spreadsheets', DR = 'https://www.googleapis.com/drive/v3/files', UP = 'https://www.googleapis.com/upload/drive/v3/files', TAB = 'Pesagens';
+  let token = null, until = 0, busy = null, msg = '';
+  const cid = () => CLIENT_ID || db.cid || '', pending = () => db.items.filter(e => !e.up || !e.js).length + (db.gone || []).filter(g => !g.up).length;
+  const colName = n => { let s = ''; for (n++; n; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + (n - 1) % 26) + s; return s; };
+  const LAST = colName(Core.SHEET.length - 1);
+  const loadG = () => window.google && google.accounts && google.accounts.oauth2 ? Promise.resolve() : loadG.p || (loadG.p = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.onload = ok; s.onerror = () => { loadG.p = null; no(new Error('Não consegui abrir o login do Google. Veja a conexão.')); }; document.head.append(s); }));
+  async function api(url, method, body, asText) {
+    const r = await fetch(url, { method: method || 'GET', headers: { Authorization: 'Bearer ' + token, ...(body && !(body instanceof Blob) ? { 'Content-Type': 'application/json' } : {}) }, body: body ? body instanceof Blob ? body : JSON.stringify(body) : undefined });
+    if (r.ok) return r.status === 204 ? null : asText ? r.text() : r.json();
+    let m = ''; try { m = (await r.json()).error.message; } catch (_) {}
+    if (r.status === 401) token = null;
+    throw Object.assign(new Error(r.status === 401 ? 'O login expirou. Toque para entrar de novo.' : r.status === 403 && /has not been used|disabled/i.test(m) ? 'Falta ativar a API do Google Sheets ou do Drive no seu projeto do Google.' : `O Google respondeu ${r.status}. ${m}`), { status: r.status });
+  }
+  function signIn() { // precisa vir de um toque
+    return new Promise((ok, no) => {
+      const c = google.accounts.oauth2.initTokenClient({ client_id: cid(), scope: SCOPE, prompt: '',
+        callback: r => { if (r.error) return no(new Error('O Google não liberou o acesso: ' + (r.error_description || r.error))); if (!google.accounts.oauth2.hasGrantedAllScopes(r, SCOPE)) return no(new Error('Faltou marcar a permissão do Drive no login.')); token = r.access_token; until = Date.now() + (r.expires_in - 60) * 1000; ok(); },
+        error_callback: e => no(new Error(e.type === 'popup_closed' ? 'Login cancelado.' : e.type === 'popup_failed_to_open' ? 'O navegador bloqueou a janela do Google. Permita pop-ups para este site.' : 'O login do Google falhou.')) });
+      c.requestAccessToken();
+    });
+  }
+  const MARK = v => `appProperties has { key='minhaBalanca' and value='${v}' } and trashed=false`;
+  const first = async v => { const l = await api(`${DR}?q=${encodeURIComponent(MARK(v))}&fields=files(id)&orderBy=createdTime`); return l.files && l.files[0] && l.files[0].id; };
+  const alive = async id => { if (!id) return false; try { return !(await api(`${DR}/${id}?fields=id,trashed`)).trashed; } catch (e) { if (e.status !== 404) throw e; return false; } };
+  async function folder(key, mark, name, parent) {
+    if (await alive(db[key])) return db[key];
+    const id = await first(mark) || (await api(`${DR}?fields=id`, 'POST', { name, mimeType: 'application/vnd.google-apps.folder', appProperties: { minhaBalanca: mark }, ...(parent ? { parents: [parent] } : {}) })).id;
+    db[key] = id; save(); return id;
+  }
+  async function sheet(dir) {
+    if (await alive(db.sheet)) return db.sheet;
+    let id = await first('planilha');
+    if (!id) {
+      id = (await api(`${DR}?fields=id`, 'POST', { name: 'Resumo das pesagens', mimeType: 'application/vnd.google-apps.spreadsheet', parents: [dir], appProperties: { minhaBalanca: 'planilha' } })).id;
+      db.fresh = id; save();
+    }
+    if (db.fresh === id) { // planilha nova, ou criação que parou no meio
+      const g = await api(`${SH}/${id}?fields=sheets.properties(sheetId,title)`), s = g.sheets[0].properties, rg = (r0, r1, c0, c1) => ({ sheetId: s.sheetId, startRowIndex: r0, endRowIndex: r1, startColumnIndex: c0, endColumnIndex: c1 });
+      const fmt = (range, f, what) => ({ repeatCell: { range, cell: { userEnteredFormat: f }, fields: 'userEnteredFormat.' + what } }), n = Core.SHEET.length;
+      await api(`${SH}/${id}:batchUpdate`, 'POST', { requests: [
+        { updateSpreadsheetProperties: { properties: { locale: 'pt_BR', timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }, fields: 'locale,timeZone' } },
+        { updateSheetProperties: { properties: { sheetId: s.sheetId, title: TAB, gridProperties: { frozenRowCount: 1, rowCount: 1000, columnCount: n } }, fields: 'title,gridProperties(frozenRowCount,rowCount,columnCount)' } },
+        fmt(rg(1, undefined, 0, 1), { numberFormat: { type: 'DATE_TIME', pattern: 'dd/mm/yyyy hh:mm' } }, 'numberFormat'),
+        fmt(rg(1, undefined, n - 1, n), { numberFormat: { type: 'NUMBER', pattern: '0' } }, 'numberFormat'),
+        fmt(rg(0, 1, 0, n), { textFormat: { bold: true } }, 'textFormat')] });
+      await api(`${SH}/${id}/values/${TAB}!A1:${LAST}1?valueInputOption=RAW`, 'PUT', { values: [Core.SHEET] });
+      delete db.fresh;
+    }
+    if (db.sheet && db.sheet !== id) db.items.forEach(e => delete e.up);
+    db.sheet = id; save(); return id;
+  }
+  // ---- JSONL: um arquivo por ano, uma linha por pesagem. É a fonte; a planilha é só um resumo refeito a partir dele.
+  // O Drive não tem append: baixa, faz o backup, acrescenta e envia de novo. "js" = enviada, "ok" = conferida numa leitura posterior.
+  const same = Core.same, year = e => String(new Date(e.ts).getFullYear());
+  async function upload(meta, text, id) {
+    const B = 'balanca' + Math.random().toString(36).slice(2), part = (t, s) => `--${B}\r\nContent-Type: ${t}; charset=UTF-8\r\n\r\n${s}\r\n`;
+    const w = await api(`${UP}${id ? '/' + id : ''}?uploadType=multipart&fields=id,size`, id ? 'PATCH' : 'POST', new Blob([part('application/json', JSON.stringify(meta)), part('application/x-ndjson', text), `--${B}--`], { type: 'multipart/related; boundary=' + B }));
+    if (+w.size !== new Blob([text]).size) throw new Error('O Drive gravou o arquivo ' + (meta.name || '') + ' incompleto. Nada foi descartado do celular; tente de novo.');
+    return w;
+  }
+  const listed = async mark => { const l = await api(`${DR}?q=${encodeURIComponent(MARK(mark))}&fields=files(id,appProperties)&orderBy=createdTime&pageSize=100`), o = {}; (l.files || []).forEach(f => { const a = f.appProperties || {}; if (a.ano && !o[a.ano]) o[a.ano] = { id: f.id, dia: a.dia }; }); return o; };
+  const parse = text => { const o = { lines: [], extra: [] }; for (const s of text.split('\n')) { if (!s.trim()) continue; let doc = null, e = null; try { doc = JSON.parse(s); e = Core.fromDoc(doc); } catch (_) {} if (!e) o.extra.push(s); else if (!o.lines.some(x => same(x.e, e))) o.lines.push({ s, e, raw: (doc.mensagens || []).length }); } return o; }; // linha que não entendo fica como está
+  const text = id => api(`${DR}/${id}?alt=media`, 'GET', null, true);
+  async function readYears() {
+    const main = await listed('jsonl'), bak = await listed('backup'), day = await listed('d-1'), out = {};
+    for (const y of new Set([...Object.keys(main), ...Object.keys(bak), ...Object.keys(day)])) {
+      const o = { id: main[y] && main[y].id, bak: bak[y], day: day[y], was: '', lines: [], extra: [] };
+      if (o.id) { o.was = await text(o.id); Object.assign(o, parse(o.was)); }
+      if (!o.lines.length) for (const c of [bak[y], day[y]]) if (c && !o.lines.length) { const b = parse(await text(c.id)); if (b.lines.length) { o.lines = b.lines; o.fix = 1; log(`drive: ${y} recuperado do backup`); } }
+      out[y] = o;
+    }
+    return out;
+  }
+  /** Grava as cópias de segurança e confere o tamanho. Só depois disso o arquivo principal é trocado. */
+  async function backup(dir, y, f) {
+    if (!f.was || !parse(f.was).lines.length) return; // não troca um backup bom por um arquivo vazio ou estragado
+    const today = Core.isoLocal(Date.now()).slice(0, 10), put = (c, mark, name, extra) => upload({ name, mimeType: 'application/x-ndjson', appProperties: { minhaBalanca: mark, ano: y, ...extra }, ...(c ? {} : { parents: [dir] }) }, f.was, c && c.id);
+    if (!f.day || f.day.dia !== today) await put(f.day, 'd-1', `pesagens-${y}.d-1.jsonl`, { dia: today });
+    await put(f.bak, 'backup', `pesagens-${y}.backup.jsonl`, {});
+  }
+  async function docs(dir) {
+    const files = await readYears(), gone = db.gone || [], seen = Object.values(files).flatMap(f => f.lines), any = seen.length > 0, dirty = new Set();
+    for (const y in files) { const f = files[y], n = f.lines.length; f.lines = f.lines.filter(x => !gone.some(g => same(g, x.e))); if (f.lines.length < n || f.fix) dirty.add(y); }
+    // conferida antes e sumiu do arquivo: foi apagada em outro aparelho
+    if (any) db.items = db.items.filter(e => !e.ok || seen.some(x => same(x.e, e))); else db.items.forEach(e => { delete e.ok; delete e.js; });
+    const sent = [], check = [];
+    for (const { e } of Object.values(files).flatMap(f => f.lines)) if (!db.items.some(x => same(x, e))) db.items.push({ ...e, js: 1, ok: 1 });
+    for (const e of db.items) {
+      const y = year(e), r = (db.raw || []).find(x => x.ts === e.ts), f = files[y], at = f && f.lines.find(x => same(x.e, e));
+      if (at && (at.raw || !r)) { check.push([e, r]); continue; }
+      if (e.kg && !r && Date.now() - e.ts < 8000) continue; // as últimas mensagens ainda estão chegando
+      const o = f || (files[y] = { id: null, lines: [], extra: [] }), line = { s: JSON.stringify(Core.toDoc(e, profAt(e), r)), e, raw: r ? r.rows.length : 0 };
+      if (at) o.lines[o.lines.indexOf(at)] = line; else o.lines.push(line);
+      dirty.add(y); sent.push(e);
+    }
+    for (const y of dirty) {
+      const f = files[y]; f.lines.sort((a, b) => a.e.ts - b.e.ts);
+      await backup(dir, y, f);
+      await upload({ name: `pesagens-${y}.jsonl`, mimeType: 'application/x-ndjson', ...(f.id ? {} : { parents: [dir], appProperties: { minhaBalanca: 'jsonl', ano: y } }) }, f.lines.map(x => x.s).concat(f.extra).join('\n') + '\n', f.id);
+    }
+    sent.forEach(e => { e.js = 1; }); gone.forEach(g => { g.up = 1; });
+    const drop = new Set(check.map(([e, r]) => { e.js = e.ok = 1; return r; })); // o bruto só sai do celular depois de relido no Drive
+    if (db.raw) db.raw = db.raw.filter(r => !drop.has(r) && db.items.some(e => e.ts === r.ts));
+    save(); return any;
+  }
+  // ---- Acesso ao Garmin: fica no Drive, então só aparece depois do login desta conta
+  async function access(top) {
+    const f = await first('garmin'), g = db.gm;
+    if (g && g.tok && !g.kept) { await upload({ name: 'acesso-garmin.json', mimeType: 'application/json', ...(f ? {} : { parents: [top], appProperties: { minhaBalanca: 'garmin' } }) }, JSON.stringify({ repo: g.repo, tok: g.tok }), f); db.gm.kept = 1; save(); }
+    else if (f && !(g && g.tok)) { let a = null; try { a = JSON.parse(await text(f)); } catch (_) {} if (a && a.repo && a.tok) { db.gm = { repo: a.repo, tok: a.tok, kept: 1 }; save(); } }
+    else if (!f && g && g.kept) { delete db.gm; save(); } // desligado em outro aparelho
+  }
+  async function forget() { const f = await first('garmin'); if (f) await api(`${DR}/${f}`, 'PATCH', { trashed: true }); }
+  // ---- Planilha de resumo
+  async function sync() {
+    const top = await folder('dir', 'pasta', 'Minha balança'), id = await sheet(top), any = await docs(top); await access(top);
+    const g = await api(`${SH}/${id}?fields=sheets.properties(sheetId,title)`), tb = g.sheets.find(x => x.properties.title === TAB); if (!tb) throw new Error('Não achei a aba "Pesagens" na planilha. Volte o nome original.');
+    const got = await api(`${SH}/${id}/values/${TAB}!A1:ZZ?valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=SERIAL_NUMBER`), rows = got.values || [], head = rows[0] || [];
+    if (head.indexOf('id') < 0 || head.indexOf('peso_kg') < 0 || head.indexOf('cintura_cm') < 0) throw new Error('O cabeçalho da planilha mudou. Volte as colunas "peso_kg", "cintura_cm" e "id" ao nome original.');
+    const remote = rows.map((r, i) => i ? Object.assign(Core.fromRow(r, head) || {}, { row: i }) : {}).filter(e => e.ts), wiped = db.gone || [];
+    if (!any) for (const { row, ...e } of remote) if (!db.items.some(x => same(x, e)) && !wiped.some(x => same(x, e))) db.items.push(e); // JSONL sumiu: recupera do resumo
+    const kept = remote.filter(r => db.items.some(e => same(e, r))), dead = remote.filter(r => !kept.includes(r));
+    if (dead.length) await api(`${SH}/${id}:batchUpdate`, 'POST', { requests: dead.map(x => x.row).sort((a, b) => b - a).map(i => ({ deleteDimension: { range: { sheetId: tb.properties.sheetId, dimension: 'ROWS', startIndex: i, endIndex: i + 1 } } })) });
+    const send = db.items.filter(e => !kept.some(r => same(r, e))).sort((a, b) => a.ts - b.ts);
+    if (send.length) { // respeita a ordem das colunas, mesmo se você reordenar ou acrescentar
+      const values = send.map(e => { const v = Core.toRow(e, profAt(e)); return head.map(h => { const i = Core.SHEET.indexOf(h); return i < 0 ? null : v[i]; }); });
+      await api(`${SH}/${id}/values/${TAB}!A1:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`, 'POST', { values });
+    }
+    db.items.forEach(e => { e.up = 1; }); save(); return send.length;
+  }
+  function run(login) {
+    if (busy) return busy;
+    if (!cid()) { tab('ajustes'); show(); return Promise.resolve(); }
+    busy = (async () => {
+      try { if (!token || Date.now() > until) { if (!login) return; msg = 'Abrindo o login do Google.'; show(); await signIn(); } msg = 'Salvando no Drive.'; show(); await sync(); db.on = 1; save(); msg = ''; render(); Garmin.show(); Garmin.pull(); }
+      catch (e) { msg = e.message; log('drive: ' + e.message); }
+    })().finally(() => { busy = null; show(); });
+    show(); return busy;
+  }
+  function show() {
+    const live = token && Date.now() < until, n = pending(), st = busy ? 'busy' : !db.on ? 'off' : n || msg ? 'wait' : 'ok';
+    $('chip').dataset.s = st; $('chip').lastElementChild.textContent = { busy: 'Salvando', off: 'Conectar Drive', wait: n ? `Salvar ${n} no Drive` : 'Ver Drive', ok: 'No Drive' }[st];
+    $('g-state').textContent = msg || (!cid() ? 'O login do Google ainda não foi ligado neste site. As medidas ficam no aparelho.' : !db.on ? 'Entre com o Google para salvar cada medida no seu Drive.' : n ? `${n} ${n === 1 ? 'mudança espera' : 'mudanças esperam'} para ir ao Drive.` : 'Tudo salvo na pasta "Minha balança".');
+    $('g-sync').textContent = !db.on ? 'Entrar com o Google' : live ? 'Sincronizar agora' : 'Entrar e sincronizar'; $('g-sync').disabled = !cid() || !!busy;
+    $('g-open').hidden = !db.dir; if (db.dir) $('g-open').href = 'https://drive.google.com/drive/folders/' + encodeURIComponent(db.dir); $('g-out').hidden = !db.on;
+  }
+  function out() { if (token && window.google) google.accounts.oauth2.revoke(token, () => {}); token = null; delete db.on; delete db.gm; msg = 'Desconectado. Os arquivos continuam no seu Drive.'; save(); show(); Garmin.show(); }
+  return { live: () => token && Date.now() < until, forget, push: () => db.on ? run(false) : show(), login: () => run(true), show, out, ready: () => { if (cid()) loadG().catch(e => { msg = e.message; show(); }); } };
+})();

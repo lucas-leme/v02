@@ -1,0 +1,115 @@
+<header>
+  <h1>Minha balança</h1>
+  <button type="button" id="chip" class="chip" data-s="off"><i></i><span>Conectar Drive</span></button>
+</header>
+<main>
+<section id="tab-painel" aria-label="Painel">
+  <div class="demo" id="demobar" hidden><span>Dados de exemplo</span><button type="button" id="demooff">Sair</button></div>
+  <div class="empty" id="empty" hidden>
+    <h2>Sua primeira medida aparece aqui</h2>
+    <p>Abra a aba Medir, conecte a balança e suba descalço.</p>
+    <div class="row"><button type="button" class="pri" id="gopesar">Ir para Medir</button><button type="button" id="demoon">Ver com dados de exemplo</button></div>
+  </div>
+  <div id="dash" hidden>
+{{dash}}
+    <details class="panel" id="table"><summary>Todas as medidas</summary><div id="list"></div></details>
+  </div>
+</section>
+
+<section id="tab-analise" aria-label="Análise" hidden>
+  <div class="demo" id="demobar2" hidden><span>Dados de exemplo</span></div>
+  <div class="demo" id="gmbar" hidden><span id="gmtxt" role="status"></span><button type="button" id="gmnow">Atualizar Garmin</button></div>
+  <div class="an" id="a-cal"></div>
+  <div class="an" id="a-agua"></div>
+  <div class="an" id="a-suor"></div>
+  <div class="an" id="a-ef"></div>
+  <details class="panel" id="como"><summary>Como é calculado</summary>
+    <p class="mut"><strong>Excesso de calorias.</strong> Inclinação do peso da manhã em 28 dias vezes 7.400 kcal por kg. É o que o corpo guardou, então já desconta o gasto. Hall e Chow 2011; Sanghvi e outros 2015.</p>
+    <p class="mut"><strong>Repouso e treinos.</strong> Repouso: 500 + 22 por kg de massa magra (Cunningham 1980). Treinos: calorias líquidas do Garmin vezes 0,72, porque o corpo compensa em média 28% do gasto (Careau e outros 2021). A ingestão tem margem de uns 600 kcal.</p>
+    <p class="mut"><strong>Inchaço.</strong> Peso de hoje menos a tendência dos 28 dias anteriores, em desvios da sua própria variação (Cheuvront e outros 2004). A impedância só ajuda a interpretar: ela não mede litros nem detecta desidratação depois do treino (Wagner 2022).</p>
+    <p class="mut"><strong>Suor.</strong> Medido: 90% da perda de peso entre a pesagem antes e a de depois, sem contar o que você bebeu. Sem as duas pesagens, vale a estimativa do Garmin, que errou cerca de um terço num teste de outro modelo.</p>
+    <p class="mut"><strong>Efeito dos treinos.</strong> Regressão ajustada pelos seus dias anteriores, sono, estresse, dia da semana e tendência, com intervalo de 90%. "Provável" exige passar num corte para muitas contas, num teste com a manhã antes do treino e numa conta só com dias parecidos. Sem sorteio, não prova causa (Daza 2018). Álcool e jantar tarde não estão nos dados e podem confundir.</p>
+    <p class="mut">Uso pessoal, sem valor clínico.</p>
+  </details>
+</section>
+
+<section id="tab-pesar" aria-label="Medir" hidden>
+  <div class="panel warn" id="nobt" hidden>
+    <p><strong>Este navegador ainda não acessa o Bluetooth.</strong></p>
+    <p>No iPhone, instale a extensão grátis <a href="https://apps.apple.com/app/id6761301368">beacio</a> para o Safari. Depois, em Ajustes, Apps, Safari, Extensões, ligue o beacio e volte aqui. No Android, use o Chrome.</p>
+  </div>
+  <form class="panel" id="perfil">
+    <h2>Seu perfil</h2>
+    <p class="mut">Fica só neste aparelho. A balança usa esses dados para medir a impedância.</p>
+    <div class="row">
+      <label>Altura (cm)<input id="p-h" type="number" inputmode="numeric" min="100" max="230" required></label>
+      <label>Ano de nascimento<input id="p-y" type="number" inputmode="numeric" min="1920" max="2016" required></label>
+      <label>Sexo usado na fórmula<select id="p-s" required><option value="">Escolha</option><option value="m">Masculino</option><option value="f">Feminino</option></select></label>
+      <label>Meta (kg, opcional)<input id="p-g" type="text" inputmode="decimal"></label>
+    </div>
+    <button class="pri" type="submit">Salvar perfil</button>
+  </form>
+  <div class="panel scale" id="medir">
+    <p id="state" role="status" aria-live="polite">Feche o app da Liti antes de conectar.</p>
+    <p class="huge off"><span id="kg">0,0</span><small>kg</small></p>
+    <button type="button" class="pri" id="connect">Conectar à balança</button>
+    <div class="grid" id="result"></div>
+    <p class="mut" id="note"></p>
+  </div>
+  <form class="panel" id="cintura" novalidate>
+    <h2>Cintura</h2>
+    <p class="mut">Meça sempre no mesmo ponto, depois de soltar o ar.</p>
+    <div class="row">
+      <label>Medida (cm)<input id="c-cm" type="text" inputmode="decimal" autocomplete="off" placeholder="ex.: 88,5"></label>
+      <label>Data<input id="c-dia" type="date"></label>
+    </div>
+    <button class="pri" type="submit">Salvar cintura</button>
+    <p class="mut" id="c-msg" role="status"></p>
+  </form>
+  <ol class="panel steps">
+    <li>Feche o app da Liti por completo. A balança só fala com um aparelho por vez.</li>
+    <li>Toque na balança com o pé para ligar o visor e, em seguida, em Conectar.</li>
+    <li>Suba descalço e fique parado até aparecer "Pesagem salva". Pode levar uns 25 segundos depois que o peso trava.</li>
+  </ol>
+</section>
+
+<section id="tab-ajustes" aria-label="Ajustes" hidden>
+  <div class="panel" id="drive">
+    <h2>Google Drive</h2>
+    <p id="g-state" role="status"></p>
+    <div class="row"><button type="button" class="pri" id="g-sync">Entrar com o Google</button><a class="btn" id="g-open" target="_blank" rel="noopener" hidden>Abrir pasta</a><button type="button" id="g-out" hidden>Desconectar</button></div>
+    <p class="mut">O site cria a pasta "Minha balança", com uma planilha de resumo e um arquivo JSONL por ano, uma linha por pesagem, com tudo que a balança mandou. Antes de cada gravação ele faz um backup; uma pesagem apagada ainda fica nas cópias até elas serem trocadas. Ele só enxerga o que ele mesmo cria; o resto do seu Drive fica fora do alcance.</p>
+  </div>
+  <form class="panel" id="gform">
+    <h2>Garmin</h2>
+    <p id="gm-state" role="status"></p>
+    <div id="gm-in"><label>Repositório privado<input id="gm-repo" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="usuario/garmin-dados"></label>
+    <label>Token do GitHub<input id="gm-tok" type="password" autocomplete="off" placeholder="github_pat_"></label></div>
+    <div class="row"><button type="submit" class="pri" id="gm-save">Ligar o Garmin</button><button type="button" id="gm-out" hidden>Desligar</button></div>
+    <p class="mut">Você cola o token uma vez. Ele fica no seu Drive e neste aparelho, e o Garmin só aparece depois do seu login do Google.</p>
+  </form>
+  <div class="panel">
+    <h2>Seus dados</h2>
+    <div class="row"><button type="button" id="editp">Editar perfil e meta</button><button type="button" id="csv">Exportar CSV</button><button type="button" id="csvcopy">Copiar CSV</button><button type="button" id="rawjson">Exportar JSONL</button><button type="button" id="imp">Importar CSV</button></div>
+    <input type="file" id="impf" accept=".csv,text/csv" hidden>
+    <p class="mut" id="dmsg" role="status"></p>
+  </div>
+  <details class="panel" id="diag">
+    <summary>Diagnóstico do Bluetooth</summary>
+    <p class="mut">Se o peso não aparecer em Medir, conecte por aqui, suba na balança, espere terminar e copie o registro.</p>
+    <div class="row"><button type="button" id="cfilter">Procurar a balança</button><button type="button" id="call">Mostrar todos os aparelhos</button><button type="button" id="copylog" class="pri">Copiar registro</button><button type="button" id="clearlog">Limpar</button></div>
+    <p class="mut" id="lmsg" role="status"></p>
+    <pre id="log" tabindex="0" aria-label="Registro do Bluetooth"></pre>
+    <p class="mut">O registro inclui seu peso, altura e idade. Só mande para quem você confia.</p>
+    <label>Achar nos bytes o peso do visor (kg)<input id="find" type="text" inputmode="decimal" placeholder="ex.: 80,5"></label>
+    <pre id="found">Digite o peso depois de uma pesagem.</pre>
+  </details>
+  <textarea id="fallback" hidden readonly aria-label="Texto para copiar"></textarea>
+</section>
+</main>
+<nav aria-label="Seções">
+  <button type="button" data-t="painel">Painel</button>
+  <button type="button" data-t="analise">Análise</button>
+  <button type="button" data-t="pesar">Medir</button>
+  <button type="button" data-t="ajustes">Ajustes</button>
+</nav>

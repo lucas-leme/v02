@@ -1,9 +1,8 @@
-// ---- Telas. Início em dois jeitos: "quadro" (uma linha por métrica) e "foco" (um assunto, um gráfico)
+// ---- Telas. O início mostra um assunto por vez: frase, gráfico e as métricas do assunto
 const NM = { kg: 'Peso', fat: 'Gordura', cm: 'Cintura', bike: 'Bike', run: 'Corrida', vo2: 'VO2 máx', hrv: 'HRV', fc: 'FC de repouso', sono: 'Sono', treino: 'Treino' };
 const GR = { corpo: ['Corpo', ['kg', 'fat', 'cm']], cond: ['Condicionamento', ['bike', 'run', 'vo2', 'treino']], recup: ['Recuperação', ['hrv', 'fc', 'sono']] }, DIA = ['hrv', 'fc', 'sono'];
 const grupo = k => Object.keys(GR).find(g => GR[g][1].includes(k)), mes = t => new Date(t).toLocaleDateString('pt-BR', { month: 'long' }), hm = min => min >= 60 ? `${Math.floor(min / 60)}h${String(Math.round(min % 60)).padStart(2, '0')}` : `${Math.round(min)} min`;
-let modo = (/[?&]inicio=(quadro|foco)\b/.exec(location.search) || [])[1] || null, foco = 'kg', aberto = null;
-const jeito = () => modo || (['quadro', 'foco'].includes(db.home) ? db.home : 'quadro');
+let foco = 'kg', aberto = null;
 const p1 = (t, c) => he('p', c || '', t), lista = L => L.length > 1 ? L.slice(0, -1).join(', ') + ' e ' + L[L.length - 1] : L[0];
 
 /** Últimos 7 dias contra a faixa dos 60 dias anteriores: média mais ou menos meio desvio. */
@@ -39,23 +38,9 @@ function leitura(k, L) {
   const on = ['abaixo da', 'dentro da', 'acima da'][f.lado + 1]; return { ...o, val: br(f.v, s.d), f, ruim, bom: f.lado && !ruim, st: ['abaixo do normal', 'dentro do normal', 'acima do normal'][f.lado + 1], fr: `${k === 'sono' ? 'Seu sono' : k === 'hrv' ? 'Sua HRV' : 'Sua FC de repouso'} está ${on} sua faixa.`, ap: `Média de 7 dias: ${val(s, f.v)}. Nos 60 dias antes, o normal era de ${fx}.${ruim && k === 'hrv' ? ' Prefira um treino leve hoje.' : ''}` };
 }
 const mesc = d => new Date(at12(d)).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '');
-/** A resposta do dia: o que mudou de verdade e o que fazer hoje. O que está sem dado aparece só na linha. */
-function resumo(L, R) {
-  const N = { bike: 'a bike', run: 'a corrida', vo2: 'o VO2' }, q = f => Object.keys(N).filter(k => R[k] && f(R[k])).map(k => N[k]), up = q(r => r.melhor && !r.sinal), si = q(r => r.melhor && r.sinal), dn = q(r => r.pior), cap = t => t[0].toUpperCase() + t.slice(1), A = [];
-  if (up.length) A.push(`${cap(lista(up))} ${up.length > 1 ? 'melhoraram' : 'melhorou'}.`); if (si.length) A.push(`${cap(lista(si))} ${si.length > 1 ? 'dão' : 'dá'} sinal de melhora.`); if (dn.length) A.push(`${cap(lista(dn))} ${dn.length > 1 ? 'pioraram' : 'piorou'}.`);
-  const p = R.kg; if (A.length < 2 && p && (p.sobe || p.cai)) A.push(p.sobe ? 'O peso subiu.' : 'O peso caiu.'); if (!A.length) A.push(p && !p.falta ? p.fr : 'Pese-se para começar.');
-  const h = R.hrv, f = R.fc; return { t: A.slice(0, 2).join(' '), ap: h && h.ruim ? `${f && f.ruim ? 'HRV baixa e FC de repouso alta' : 'HRV baixa'}: prefira um treino leve hoje.` : h && h.f ? 'Recuperação normal: hoje cabe um treino forte.' : '' };
-}
 // ---- Gráficos
 /** Trechos com medida. Mais de 45 dias sem medida (20 no peso) separa: o vazio fica vazio. */
 const trechos = (P, k) => P.reduce((r, p) => { const u = r[r.length - 1]; if (u && p.t - u[u.length - 1].t <= (['kg', 'fat'].includes(k) ? 20 : 45) * DAY) u.push(p); else r.push([p]); return r; }, []);
-function mini(k, L, R) {
-  const W = 92, H = 30, g = sv('svg', { class: 'mini', width: W, height: H, viewBox: `0 0 ${W} ${H}`, 'aria-hidden': 'true' }), dia = DIA.includes(k), t1 = L.end;
-  if (k === 'treino') { const w = semanas(t1 - 83 * DAY, t1).slice(-12), mx = Math.max(1, ...w.map(q => q.bike + q.corrida + q.outro)), b = (W - 4) / w.length; w.forEach((q, i) => { const h = Math.max(1.5, (q.bike + q.corrida + q.outro) / mx * (H - 4)); g.append(sv('rect', { class: i === w.length - 1 ? 'fim' : 'brr', x: i * b, y: H - 2 - h, width: b - 2.5, height: h, rx: 1 })); }); return g; }
-  const s = L.by[k], t0 = dia ? t1 - 60 * DAY : Math.max(L.ini, t1 - 365 * DAY), P = s.tudo.filter(p => p.t >= t0); if (P.length < 2) return g; const q = P.map(p => p.m), f = R.f; if (f) q.push(f.lo, f.hi); let lo = Math.min(...q), hi = Math.max(...q); const mn = { kg: 1, cm: 1, fat: 1, vo2: 1.5, run: .8, bike: 12, hrv: 10, fc: 4, sono: 1 }[k]; if (hi - lo < mn) { const c = (hi + lo) / 2; lo = c - mn / 2; hi = c + mn / 2; }
-  const x = t => 1 + (t - t0) / (t1 - t0) * (W - 6), y = v => 4 + (hi - v) / (hi - lo) * (H - 8); if (f) g.append(sv('rect', { class: 'fx', x: 0, width: W, y: y(f.hi), height: y(f.lo) - y(f.hi), rx: 2 }));
-  trechos(P, k).forEach(T => g.append(T.length > 1 ? sv('path', { class: 'ln', d: curve(T.map(p => [x(p.t), y(p.m)])) }) : sv('circle', { class: 'so', cx: x(T[0].t), cy: y(T[0].m), r: 1.6 }))); const e = P[P.length - 1]; g.append(sv('circle', { class: R.velho ? 'so' : 'fim', cx: x(e.t), cy: y(e.m), r: R.velho ? 2 : 3 })); return g;
-}
 /** Gráfico grande. show(p) avisa qual ponto está sob o dedo. */
 function grafico(el, s, o, show) {
   el.textContent = ''; el.onpointermove = el.onpointerdown = el.onpointerleave = el.onpointercancel = el.onkeydown = el.onblur = null; el.removeAttribute('tabindex'); const P = s.pts;
@@ -82,17 +67,13 @@ function barras(el, L, show) {
   el.onpointermove = el.onpointerdown = e => { const i = Math.max(0, Math.min(w.length - 1, Math.floor((e.clientX - el.getBoundingClientRect().left) / b))); [...g.querySelectorAll('.bw')].forEach((c, j) => c.setAttribute('opacity', j === i ? 1 : .35)); show(w[i]); }; el.onpointerleave = el.onpointercancel = () => { g.querySelectorAll('.bw').forEach(c => c.removeAttribute('opacity')); show(null); };
 }
 // ---- Início
-function linhaBt(k, r, L, extra) { const b = he('button', 'lin' + (r.velho || r.falta ? ' velho' : '')), a = he('span', 'a'), v = he('span', 'v', r.val || ''); b.type = 'button'; if (r.val) v.append(he('small', '', k === 'treino' ? '' : r.un)); const st = he('span', 's', r.st); if (r.ruim) st.classList.add('at'); a.append(he('span', 'n', NM[k]), st); b.append(a, ...(extra ? [] : [mini(k, L, r)]), v); b.dataset.k = k; b.onclick = () => r.falta && k === 'cm' ? goWaist() : extra ? extra(k) : abrir(k); return b; }
+function linhaBt(k, r) { const b = he('button', 'lin' + (r.velho || r.falta ? ' velho' : '')), a = he('span', 'a'), v = he('span', 'v', r.val || ''), s = he('span', 's', r.st); b.type = 'button'; if (r.val) v.append(he('small', '', k === 'treino' ? '' : r.un)); if (r.ruim) s.classList.add('at'); a.append(he('span', 'n', NM[k]), s); b.append(a, v); b.dataset.k = k; b.setAttribute('aria-pressed', k === foco); b.onclick = () => { if (r.falta && k === 'cm') return goWaist(); foco = k; inicio(); }; return b; }
 function inicio() {
-  const L = linha(), el = $('home'), R = {}; Object.keys(NM).forEach(k => { if (L.by[k] || L.g) R[k] = leitura(k, L); }); el.textContent = ''; el.className = jeito(); if (jeito() === 'foco') return focoTela(el, L, R);
-  const q = resumo(L, R), cab = he('div', 'cab'); cab.append(he('h1', '', q.t)); if (q.ap) cab.append(p1(q.ap)); el.append(cab); const bl = (t, ks) => { const L2 = ks.filter(k => R[k] && (L.g || !['bike', 'run', 'vo2', 'hrv', 'fc', 'sono', 'treino'].includes(k)) && !(R[k].falta && k !== 'cm' && k !== 'kg')), ord = [...L2.filter(k => !R[k].velho && !R[k].falta), ...L2.filter(k => R[k].velho), ...L2.filter(k => R[k].falta)]; if (!ord.length) return; const s = he('section', 'bl'); s.append(he('h2', '', t)); ord.forEach(k => s.append(linhaBt(k, R[k], L))); el.append(s); };
-  bl('Evolução', ['kg', 'fat', 'cm', 'bike', 'run', 'vo2']); bl('Últimos 7 dias', ['hrv', 'fc', 'sono', 'treino']); if (!L.g) el.append(p1('Para ver bike, corrida, VO2 e recuperação, entre com o Google e ligue o Garmin em Ajustes.', 'mut'));
-}
-function focoTela(el, L, R) {
+  const L = linha(), el = $('home'), R = {}; Object.keys(NM).forEach(k => { if (L.by[k] || L.g) R[k] = leitura(k, L); }); el.textContent = '';
   const tem = k => R[k] && (k === 'kg' || k === 'cm' || !R[k].falta), G = Object.keys(GR).filter(g => GR[g][1].some(tem)); if (!G.includes(grupo(foco))) foco = GR[G[0] || 'corpo'][1][0]; const seg = he('div', 'ab'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Assunto');
   G.forEach(g => { const b = he('button', '', GR[g][0]); b.type = 'button'; b.setAttribute('aria-pressed', g === grupo(foco)); b.onclick = () => { foco = GR[g][1].find(k => tem(k) && !R[k].velho && !R[k].falta) || GR[g][1].find(tem); inicio(); }; seg.append(b); }); el.append(seg);
-  cartaz(el, foco, L, R[foco]); const s = he('section', 'bl'); GR[grupo(foco)][1].filter(tem).forEach(k => { const b = linhaBt(k, R[k], L, q => { foco = q; inicio(); }); b.setAttribute('aria-pressed', k === foco); s.append(b); }); el.append(s);
-  const m = he('button', 'mais', `Mais sobre ${NM[foco] === 'Sono' || NM[foco] === 'Treino' || NM[foco] === 'Peso' ? NM[foco].toLowerCase() : NM[foco]}`); m.type = 'button'; m.onclick = () => abrir(foco); el.append(m);
+  cartaz(el, foco, L, R[foco]); const s = he('section', 'bl'); GR[grupo(foco)][1].filter(tem).forEach(k => s.append(linhaBt(k, R[k]))); el.append(s);
+  const m = he('button', 'mais', `Mais sobre ${NM[foco] === 'Sono' || NM[foco] === 'Treino' || NM[foco] === 'Peso' ? NM[foco].toLowerCase() : NM[foco]}`); m.type = 'button'; m.onclick = () => abrir(foco); el.append(m); if (!L.g) el.append(p1('Para ver bike, corrida, VO2 e recuperação, entre com o Google e ligue o Garmin em Ajustes.', 'mut nt'));
 }
 /** Frase, número, gráfico e período: a parte de cima do detalhe, e o centro do jeito "foco". */
 function cartaz(el, k, L, r) {
@@ -142,5 +123,5 @@ const COMO = { kg: PESO, fat: PESO, cm: PESO.slice(0, 1), hrv: NOITE, fc: NOITE,
   treino: ['Tempo de todos os treinos do relógio. O efeito na noite seguinte vem de uma regressão nos seus dias, com intervalo de 90%.', 'Suor medido: 90% da perda de peso entre a pesagem antes e a de depois. Sem as duas, vale a estimativa do Garmin, que errou cerca de um terço num teste de outro modelo.'] };
 function render() {
   const g = Garmin.data(), src = demo ? demo.items : db.items, tem = src.length || g; $('demobar').hidden = !demo; $('gmbar').hidden = !!demo || !g || ($('tab-painel').hidden && $('tab-causas').hidden); if (g && !demo) { $('gmtxt').textContent = Garmin.status(); $('gmnow').disabled = Garmin.busy(); }
-  if (!$('tab-metrica').hidden) return metrica(); if (!$('tab-causas').hidden) return causas(); if (!$('tab-acao').hidden) return acaoPg(); $('empty').hidden = !!tem; $('home').hidden = !tem; if (tem && !$('tab-painel').hidden) inicio();
+  if (!$('tab-metrica').hidden) { $('home').textContent = ''; return metrica(); } $('m-corpo').textContent = ''; if (!$('tab-causas').hidden) return causas(); if (!$('tab-acao').hidden) return acaoPg(); $('empty').hidden = !!tem; $('home').hidden = !tem; if (tem && !$('tab-painel').hidden) inicio();
 }

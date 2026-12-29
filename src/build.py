@@ -1,6 +1,6 @@
 import pathlib,sys
 d=pathlib.Path(__file__).parent; r=lambda n:(d/n).read_text(encoding='utf8')
-app=r('app.js').replace('/*BLE*/',r('ble.js')).replace('/*DRIVE*/',r('drive.js')).replace('/*GARMIN*/',r('garmin.js')).replace('/*ANALISE*/',r('analise.js')).replace('/*SERIES*/',r('series.js')).replace('/*INICIO*/',r('inicio.js')).replace('/*ASSUNTOS*/',r('assuntos.js'))
+app=r('app.js').replace('/*BLE*/',r('ble.js')).replace('/*DRIVE*/',r('drive.js')).replace('/*GARMIN*/',r('garmin.js')).replace('/*ANALISE*/',r('analise.js')).replace('/*SERIES*/',r('series.js')).replace('/*TELA*/',r('tela.js')).replace('/*CAUSAS*/',r('causas.js'))
 cid=(d/'client_id.txt').read_text().strip() if (d/'client_id.txt').exists() else ''
 app=app.replace("const CLIENT_ID = '';",f"const CLIENT_ID = '{cid}';")
 import base64
@@ -31,15 +31,15 @@ for look in ('grade',):
   Fontes embutidas, licença SIL OFL 1.1: Archivo (Omnibus-Type)
 -->
 <style>
-{fonts[look]}{r('base.css')}{r('look-'+look+'.css')}</style>
+{fonts[look]}{r('estilo.css')}</style>
 </head>
 <body>
-{r('body.html').replace('{{dash}}',r(f'painel-{look}.html')).replace('{{seg}}',SEG)}
+{r('body.html')}
 <script id="core">
 {r('core.js')}</script>
 <script>
 (() => {{
-{app.replace('/*PANEL*/',r(f'painel-{look}.js'))}}})();
+{app}}})();
 </script>
 </body>
 </html>

@@ -142,6 +142,7 @@ const Core = (() => {
     let r = null, formula = null;
     if (segOk(e.seg)) { r = wla25(p.h, e.kg, e.seg); formula = 'WLA25'; }
     else if (ohm1(e.ohm)) { r = sun(p, e.kg, e.ohm); formula = 'Sun2003+Janssen2000'; }
+    else if (e.fatScale && /^historico da Liti/.test(e.src || '')) { r = derive(e.kg, e.kg * e.fatScale / 100, e.fatScale); formula = 'Liti'; } // a conta do fabricante reproduz o músculo que a Liti mostra
     else if (e.fatScale) { const f = e.kg * e.fatScale / 100; r = { fatPct: e.fatScale, fatKg: f, ffm: e.kg - f, waterPct: null, skeletalPct: null, skeletalKg: null, visceral: null, bmr: null }; formula = 'balanca'; }
     return { bmi, formula: r ? formula : null, ...(r || {}) };
   }

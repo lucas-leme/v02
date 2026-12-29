@@ -3,7 +3,8 @@ const gmx = () => { const g = Garmin.data(); return g && g.evolucao || null; }, 
 /** Medidas da balança mais os pesos digitados no Garmin, nos dias em que a balança não tem peso. */
 function corpo() { const src = demo ? demo.items : db.items, tem = new Set(src.filter(e => e.kg).map(e => day(e.ts))), x = gmx(); return [...src, ...((x && x.pesos) || []).filter(p => !tem.has(p[0])).map(p => ({ ts: at12(p[0]), kg: p[1], src: 'Garmin', gm: 1 }))].sort((a, b) => a.ts - b.ts); }
 /** Média das medidas nos n dias até cada ponto. */
-const movel = (p, n) => p.map(q => { const w = p.filter(z => z.t <= q.t && z.t > q.t - n * DAY); return { ...q, m: w.reduce((a, z) => a + z.v, 0) / w.length }; });
+const suave = (p, h) => p.map(q => { let a = 0, b = 0; p.forEach(z => { const w = Math.exp(-(((z.t - q.t) / DAY / h) ** 2) / 2); a += w * z.v; b += w; }); return { ...q, m: a / b }; }); // tendência para séries com poucos treinos
+const movel = (p, n) => n === 42 ? suave(p, 18) : p.map(q => { const w = p.filter(z => z.t <= q.t && z.t > q.t - n * DAY); return { ...q, m: w.reduce((a, z) => a + z.v, 0) / w.length }; });
 const GM = [
   { k: 'vo2', n: 'VO2 máx', u: '', d: 1, sm: 1, pg: 'folego', f: (g, x) => (x ? x.vo2 : []).map(q => ({ t: at12(q[0]), v: q[1] })) },
   { k: 'run', n: 'Corrida', u: 'km/h', d: 1, sm: 42, pg: 'corrida', f: (g, x) => (x ? x.corrida.treinos : []).filter(q => q.ok).map(q => ({ t: +new Date(q.ini), v: q.v155 })) },
@@ -19,7 +20,7 @@ function linha() {
   const end = ts.length ? Math.max(...ts) : Date.now(), ini = Math.min(...ts, end - 7 * DAY), from = days ? Math.max(ini, end - days * DAY) : ini;
   S.forEach(s => { s.pts = s.tudo.filter(p => p.t >= from); s.dom = [from, end]; }); const p = demo ? demo.profile : db.profile || {};
   S.forEach(s => { s.goal = { kg: p.g, cm: p.gc, vo2: p.gv }[s.k] || null; });
-  return { A, S, by: Object.fromEntries(S.map(s => [s.k, s])), from, end, g, x };
+  return { ini, A, S, by: Object.fromEntries(S.map(s => [s.k, s])), from, end, g, x };
 }
 /** Linha da média. Onde falta medida por mais de 45 dias, só um tracejado: não dá para saber o que houve no meio. */
 function traco(g, P, x, y) {

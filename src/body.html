@@ -1,32 +1,26 @@
-<header>
-  <h1>Minha balança</h1>
+<header id="topo">
+  <span id="hoje"></span>
   <button type="button" id="chip" class="chip" data-s="off"><i></i><span>Conectar Drive</span></button>
 </header>
 <main>
 <div class="demo" id="demobar" hidden><span>Dados de exemplo</span><button type="button" id="demooff">Sair</button></div>
-<div id="periodo" hidden>{{seg}}</div>
 <section id="tab-painel" aria-label="Resumo">
   <div class="empty" id="empty" hidden>
-    <h2>Sua primeira medida aparece aqui</h2>
+    <h1>Sua primeira medida aparece aqui</h1>
     <p>Abra a aba Medir, conecte a balança e suba descalço.</p>
     <div class="row"><button type="button" class="pri" id="gopesar">Ir para Medir</button><button type="button" id="demoon">Ver com dados de exemplo</button></div>
   </div>
   <div id="home" hidden></div>
 </section>
 
-<section id="tab-assunto" aria-label="Assunto" hidden>
-  <div id="subs" role="group" aria-label="Assunto"><button type="button" id="volta" aria-label="Voltar ao resumo"><svg width="11" height="18" viewBox="0 0 11 18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9.5 1.5 2 9l7.5 7.5"/></svg></button><button type="button" data-t="corpo">Corpo</button><button type="button" data-t="folego">Fôlego</button><button type="button" data-t="corrida">Corrida</button><button type="button" data-t="bike">Bike</button><button type="button" data-t="recup">Recuperação</button></div>
-  <div id="p-corpo">
-    <div class="empty" id="p-vazio" hidden><h2>Ainda sem peso</h2><p>Pese-se ou registre a cintura na aba Medir.</p></div>
-    <div id="dash">
-{{dash}}
-      <div class="an" id="a-cal"></div>
-      <div class="an" id="a-agua"></div>
-      <details class="panel" id="table"><summary>Medidas do período</summary><div id="list"></div></details>
-    </div>
-  </div>
-  <div id="p-outro"></div>
-  <details class="panel" id="como"><summary>Como é calculado</summary><div id="como-t"></div></details>
+<section id="tab-metrica" aria-label="Detalhe" hidden>
+  <div class="vt"><button type="button" id="volta" class="volta" aria-label="Voltar ao resumo"><svg width="11" height="18" viewBox="0 0 11 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 1.5 2 9l7.5 7.5"/></svg></button><span id="m-nome"></span></div>
+  <div id="m-corpo"></div>
+</section>
+<section id="tab-causas" aria-label="Causas" hidden><div id="c-corpo"></div></section>
+<section id="tab-acao" aria-label="Efeito" hidden>
+  <div class="vt"><button type="button" id="volta2" class="volta" aria-label="Voltar às causas"><svg width="11" height="18" viewBox="0 0 11 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 1.5 2 9l7.5 7.5"/></svg></button><span id="a-nome"></span></div>
+  <div id="a-corpo"></div>
 </section>
 <div class="demo" id="gmbar" hidden><span id="gmtxt" role="status"></span><button type="button" id="gmnow">Atualizar Garmin</button></div>
 
@@ -75,7 +69,7 @@
 <section id="tab-ajustes" aria-label="Ajustes" hidden>
   <div class="panel" id="jeito">
     <h2>Tela de início</h2>
-    <div class="row"><button type="button" data-j="linha">Linha do tempo</button><button type="button" data-j="respostas">Respostas</button></div>
+    <div class="row"><button type="button" data-j="quadro">Quadro</button><button type="button" data-j="foco">Um de cada vez</button></div>
   </div>
   <div class="panel" id="drive">
     <h2>Google Drive</h2>
@@ -111,7 +105,8 @@
 </section>
 </main>
 <nav aria-label="Seções">
-  <button type="button" data-t="painel">Resumo</button>
-  <button type="button" data-t="pesar">Medir</button>
-  <button type="button" data-t="ajustes">Ajustes</button>
+  <button type="button" data-t="painel"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16.5 8.5 10l4 3.5L21 5"/><path d="M3 21h18"/></svg>Resumo</button>
+  <button type="button" data-t="causas"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="12" r="2.8"/><circle cx="18.5" cy="5.5" r="2.3"/><circle cx="18.5" cy="18.5" r="2.3"/><path d="M8.2 10.7l8-4M8.2 13.3l8 4"/></svg>Causas</button>
+  <button type="button" data-t="pesar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 8.6a6 6 0 0 1 8 0l-2.6 3a2.2 2.2 0 0 0-2.8 0z"/></svg>Medir</button>
+  <button type="button" data-t="ajustes"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h10M19 7h2M3 17h2M11 17h10"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>Ajustes</button>
 </nav>

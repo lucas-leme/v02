@@ -29,7 +29,6 @@ const M = [
   { k: 'sk', n: 'Músculo esquelético', u: 'kg', f: (e, c) => c.skeletalKg },
   { k: 'h2o', n: 'Água', u: '%', f: (e, c) => c.waterPct },
   { k: 'vis', n: 'Gordura visceral', u: '', d: 0, f: (e, c) => c.visceral }];
-let metric = 'kg';
 /** Curva monotônica: passa pelos pontos sem inventar picos. */
 function curve(P) {
   if (P.length < 3) return P.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
@@ -38,33 +37,11 @@ function curve(P) {
   let o = `M${P[0][0].toFixed(1)} ${P[0][1].toFixed(1)}`; for (let i = 0; i < n - 1; i++) { const h = (P[i + 1][0] - P[i][0]) / 3; o += `C${(P[i][0] + h).toFixed(1)} ${(P[i][1] + m[i] * h).toFixed(1)} ${(P[i + 1][0] - h).toFixed(1)} ${(P[i + 1][1] - m[i + 1] * h).toFixed(1)} ${P[i + 1][0].toFixed(1)} ${P[i + 1][1].toFixed(1)}`; }
   return o;
 }
-/** Tudo que o painel precisa: as medidas do período e, por métrica, os pontos com a média de 7 dias. */
-function data() {
-  const L = linha(), S = L.S.slice(0, M.length), C = L.A.filter(({ e }) => e.ts >= L.from);
-  const m = S.find(x => x.k === metric && x.pts.length) || S.find(x => x.pts.length) || S.find(x => x.tudo.length) || S[0], goal = (demo ? demo.profile.g : db.profile && db.profile.g) || null;
-  return { C, S, m, goal: m.goal, kgGoal: goal };
-}
 const val = (m, v) => br(v, m.d) + (m.u ? ' ' + m.u : '');
-const choose = m => { if (m.pts.length) { metric = m.k; render(); } else if (m.k === 'cm') goWaist(); else if (m.k === 'bmi') $('editp').click(); };
-/*PANEL*/
 /*SERIES*/
-/*INICIO*/
 /*ANALISE*/
-/*ASSUNTOS*/
-function render() {
-  const g = Garmin.data(), src = demo ? demo.items : db.items, tem = src.length || g; $('demobar').hidden = !demo; document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.d === days));
-  $('gmbar').hidden = !!demo || !g; if (g && !demo) { $('gmtxt').textContent = Garmin.status(); $('gmnow').disabled = Garmin.busy(); }
-  if (!$('tab-assunto').hidden) return assunto(aberto);
-  $('empty').hidden = !!tem; $('home').hidden = !tem; $('periodo').hidden = !tem || $('tab-painel').hidden; if (tem && !$('tab-painel').hidden) inicio();
-}
-function corpoPg() {
-  const D = data(), l = $('list'); panel(D); analyse(); l.textContent = '';
-  [...D.C].reverse().forEach(({ e, c }) => {
-    const r = he('div', 'item'), d = he('div'), what = e.cm ? 'cintura' : 'pesagem', b = he('b', '', e.cm ? br(e.cm) + ' cm' : br(e.kg) + ' kg'), s = he('span', 'mut', (e.gm ? dshort(e.ts) + ' · Garmin' : dlong(e.ts)) + (e.gm ? '' : e.cm ? ' · cintura' : c.formula ? ` · ${br(c.fatPct)}% gordura` : '')); d.append(b, s); r.append(d);
-    if (!demo && !e.gm) { const x = he('button', 'danger', 'Apagar'); x.type = 'button'; x.setAttribute('aria-label', `Apagar ${what} de ${dlong(e.ts)}`); x.onclick = () => { if (x.dataset.ok) { db.items = db.items.filter(i => i !== e); (db.gone = db.gone || []).push({ ts: e.ts, ...(e.cm ? { cm: e.cm } : { kg: e.kg }), ...(e.up || e.js ? {} : { up: 1 }) }); save(); render(); Drive.push(); } else { x.dataset.ok = 1; x.textContent = 'Confirmar'; setTimeout(() => { delete x.dataset.ok; x.textContent = 'Apagar'; }, 4000); } }; r.append(x); }
-    l.append(r);
-  });
-}
+/*TELA*/
+/*CAUSAS*/
 // ---- Cintura, medida à mão
 const day = t => Core.isoLocal(t).slice(0, 10);
 function goWaist() { tab('pesar'); $('cintura').scrollIntoView({ block: 'center' }); $('c-cm').focus(); }
@@ -84,20 +61,18 @@ function example() { // série inventada, sempre rotulada como exemplo
 }
 async function copy(text, msg) { try { await navigator.clipboard.writeText(text); msg.textContent = 'Copiado.'; } catch (_) { const f = $('fallback'); f.hidden = false; f.value = text; f.scrollIntoView(); f.focus(); f.select(); msg.textContent = 'Não consegui copiar sozinho. Selecione o texto no fim da página e copie.'; } }
 function tab(t) {
-  const s = !!NM[t], v = s ? 'assunto' : t; for (const k of ['painel', 'assunto', 'pesar', 'ajustes']) $('tab-' + k).hidden = k !== v; if (s) aberto = t; const casa = v === 'painel' || s; $('periodo').hidden = !casa; $('gmbar').hidden = !casa;
-  document.querySelectorAll('nav button').forEach(b => b.dataset.t === (casa ? 'painel' : t) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); if (casa) { render(); Garmin.pull(); } if (t === 'ajustes') { Drive.show(); Garmin.show(); } scrollTo(0, 0);
+  for (const k of ['painel', 'metrica', 'causas', 'acao', 'pesar', 'ajustes']) $('tab-' + k).hidden = k !== t; const casa = t === 'painel' || t === 'metrica'; $('topo').hidden = t === 'metrica' || t === 'acao';
+  document.querySelectorAll('nav button').forEach(b => b.dataset.t === (casa ? 'painel' : t === 'acao' ? 'causas' : t) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); render(); if (casa || t === 'causas') Garmin.pull(); if (t === 'ajustes') { Drive.show(); Garmin.show(); } scrollTo(0, 0);
 }
-document.querySelectorAll('#subs button').forEach(b => { b.onclick = () => tab(b.dataset.t); }); $('volta').onclick = () => tab('painel');
-document.querySelectorAll('#jeito button').forEach(b => { b.onclick = () => { db.home = b.dataset.j; modo = null; save(); jeitos(); }; });
-const jeitos = () => document.querySelectorAll('#jeito button').forEach(b => b.setAttribute('aria-pressed', b.dataset.j === jeito())); jeitos();
-document.querySelectorAll('nav button').forEach(b => { b.onclick = () => tab(b.dataset.t); });
-document.querySelectorAll('.seg button').forEach(b => { b.onclick = () => { days = +b.dataset.d; if (!demo) { db.days = days; save(); } render(); }; });
+document.querySelectorAll('nav button').forEach(b => { b.onclick = () => tab(b.dataset.t); }); $('volta').onclick = () => tab('painel'); $('volta2').onclick = () => tab('causas');
+const jeitos = () => document.querySelectorAll('#jeito button').forEach(b => b.setAttribute('aria-pressed', b.dataset.j === jeito()));
+document.querySelectorAll('#jeito button').forEach(b => { b.onclick = () => { db.home = b.dataset.j; modo = null; save(); jeitos(); }; }); jeitos();
 const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : null; };
 const fillP = () => { const p = db.profile; $('perfil').hidden = !!p; if (p) { $('p-h').value = p.h; $('p-y').value = p.y; $('p-s').value = p.s; for (const [k, q] of [['g', 'g'], ['gc', 'gc'], ['gv', 'gv']]) $('p-' + k).value = p[q] ? String(p[q]).replace('.', ',') : ''; } };
 $('perfil').onsubmit = ev => { ev.preventDefault(); const g = num($('p-g').value), gc = num($('p-gc').value), gv = num($('p-gv').value); db.profile = { h: +$('p-h').value, y: +$('p-y').value, s: $('p-s').value, g: g > 30 && g < 300 ? g : null, gc: gc > 40 && gc < 200 ? gc : null, gv: gv > 15 && gv < 90 ? gv : null }; save(); fillP(); say('Perfil salvo. Acorde a balança e toque em Conectar.'); };
-$('gowaist').onclick = goWaist; $('c-dia').value = $('c-dia').max = day(Date.now());
+$('c-dia').value = $('c-dia').max = day(Date.now());
 $('cintura').onsubmit = ev => { ev.preventDefault(); const cm = Math.round(num($('c-cm').value) * 10) / 10, d = $('c-dia').value, m = $('c-msg'), hoje = day(Date.now()); if (!Core.okCm(cm)) { m.textContent = 'Digite a cintura em centímetros, entre 40 e 200.'; return; } if (!d || d > hoje) { m.textContent = 'Escolha uma data até hoje.'; return; }
-  if (demo) demo = null; add({ ts: d === hoje ? Date.now() : +new Date(d + 'T12:00:00'), cm, src: 'manual' }, false) ? (m.textContent = `${br(cm)} cm guardado em ${dshort(+new Date(d + 'T12:00:00'))}.`, $('c-cm').value = '', metric = 'cm') : m.textContent = 'Essa medida já estava guardada.'; };
+  if (demo) demo = null; add({ ts: d === hoje ? Date.now() : +new Date(d + 'T12:00:00'), cm, src: 'manual' }, false) ? (m.textContent = `${br(cm)} cm guardado em ${dshort(+new Date(d + 'T12:00:00'))}.`, $('c-cm').value = '') : m.textContent = 'Essa medida já estava guardada.'; };
 $('editp').onclick = () => { tab('pesar'); $('perfil').hidden = false; $('p-h').focus(); };
 $('gopesar').onclick = () => tab('pesar'); $('demoon').onclick = () => { demo = example(); render(); }; $('demooff').onclick = () => { demo = null; render(); };
 $('connect').onclick = () => connect(false); $('cfilter').onclick = () => connect(false); $('call').onclick = () => connect(true);
@@ -116,5 +91,6 @@ $('impf').onchange = async () => { const f = $('impf').files[0]; if (!f) return;
 $('chip').onclick = () => Drive.login(); $('g-sync').onclick = () => Drive.login(); $('g-out').onclick = () => Drive.out();
 const bt = () => { $('nobt').hidden = !!navigator.bluetooth; $('connect').disabled = !navigator.bluetooth; }; bt(); [300, 1500, 4000].forEach(t => setTimeout(bt, t)); // a extensão pode entrar depois
 let rw = innerWidth; addEventListener('resize', () => { if (innerWidth !== rw) { rw = innerWidth; render(); } });
+$('hoje').textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, c => c.toUpperCase());
 fillP(); Garmin.wire(); $('gmnow').onclick = () => Garmin.pull(true); tab('painel'); Garmin.pull(); Drive.show(); Drive.ready();
 if (/[?&]exemplo\b/.test(location.search)) { demo = example(); render(); }

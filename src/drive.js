@@ -113,11 +113,16 @@ const Drive = (() => {
     return b && { h: b.h, y: b.y, s: b.s, g: null, gc: null, gv: null, der: 1 };
   }
   async function perfil(top) {
-    const a = (await api(`${DR}/${top}?fields=appProperties`)).appProperties || {}, v = (a.perfil || '').split('|'), r = v.length === 7 && +v[0] > 0 ? { h: +v[0], y: +v[1], s: v[2], g: +v[3] || null, gc: +v[4] || null, gv: +v[5] || null, at: +v[6] || 0 } : null, p = db.profile;
+    const a = (await api(`${DR}/${top}?fields=appProperties`)).appProperties || {}; await semana(top, a); const v = (a.perfil || '').split('|'), r = v.length === 7 && +v[0] > 0 ? { h: +v[0], y: +v[1], s: v[2], g: +v[3] || null, gc: +v[4] || null, gv: +v[5] || null, at: +v[6] || 0 } : null, p = db.profile;
     if (r && (!p || p.der || r.at > (p.at || 0))) { db.profile = r; save(); return; }
     if (!p || p.der) return;
     const t = [p.h, p.y, p.s, p.g || '', p.gc || '', p.gv || '', p.at || 0].join('|');
     if (t !== a.perfil && (!r || (p.at || 0) > r.at)) await api(`${DR}/${top}`, 'PATCH', { appProperties: { perfil: t } });
+  }
+  /** Minutos planejados: vale o que foi mudado por último, em qualquer aparelho. "x" é a volta ao calendário. */
+  async function semana(top, a) {
+    const r = /^x\|/.test(a.semana || '') ? { x: 1, at: parseInt(a.semana.slice(2), 36) } : semLe(a.semana), at = db.sem ? db.sem.at : db.semx || 0;
+    if (r && r.at > at) { if (r.x) { db.sem = null; db.semx = r.at; } else db.sem = r; save(); } else if (at && (!r || at > r.at)) await api(`${DR}/${top}`, 'PATCH', { appProperties: { semana: db.sem ? semTexto(db.sem) : 'x|' + at.toString(36) } });
   }
   // ---- Acesso ao Garmin: fica no Drive, então só aparece depois do login desta conta
   async function access(top) {

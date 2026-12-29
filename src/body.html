@@ -3,35 +3,32 @@
   <button type="button" id="chip" class="chip" data-s="off"><i></i><span>Conectar Drive</span></button>
 </header>
 <main>
-<section id="tab-painel" aria-label="Painel">
-  <div class="demo" id="demobar" hidden><span>Dados de exemplo</span><button type="button" id="demooff">Sair</button></div>
+<div class="demo" id="demobar" hidden><span>Dados de exemplo</span><button type="button" id="demooff">Sair</button></div>
+<div id="periodo" hidden>{{seg}}</div>
+<section id="tab-painel" aria-label="Resumo">
   <div class="empty" id="empty" hidden>
     <h2>Sua primeira medida aparece aqui</h2>
     <p>Abra a aba Medir, conecte a balança e suba descalço.</p>
     <div class="row"><button type="button" class="pri" id="gopesar">Ir para Medir</button><button type="button" id="demoon">Ver com dados de exemplo</button></div>
   </div>
-  <div id="dash" hidden>
-{{dash}}
-    <details class="panel" id="table"><summary>Todas as medidas</summary><div id="list"></div></details>
-  </div>
+  <div id="home" hidden></div>
 </section>
 
-<section id="tab-analise" aria-label="Análise" hidden>
-  <div class="demo" id="demobar2" hidden><span>Dados de exemplo</span></div>
-  <div class="demo" id="gmbar" hidden><span id="gmtxt" role="status"></span><button type="button" id="gmnow">Atualizar Garmin</button></div>
-  <div class="an" id="a-cal"></div>
-  <div class="an" id="a-agua"></div>
-  <div class="an" id="a-suor"></div>
-  <div class="an" id="a-ef"></div>
-  <details class="panel" id="como"><summary>Como é calculado</summary>
-    <p class="mut"><strong>Excesso de calorias.</strong> Inclinação do peso da manhã em 28 dias vezes 7.400 kcal por kg. É o que o corpo guardou, então já desconta o gasto. Hall e Chow 2011; Sanghvi e outros 2015.</p>
-    <p class="mut"><strong>Repouso e treinos.</strong> Repouso: 500 + 22 por kg de massa magra (Cunningham 1980). Treinos: calorias líquidas do Garmin vezes 0,72, porque o corpo compensa em média 28% do gasto (Careau e outros 2021). A ingestão tem margem de uns 600 kcal.</p>
-    <p class="mut"><strong>Inchaço.</strong> Peso de hoje menos a tendência dos 28 dias anteriores, em desvios da sua própria variação (Cheuvront e outros 2004). A impedância só ajuda a interpretar: ela não mede litros nem detecta desidratação depois do treino (Wagner 2022).</p>
-    <p class="mut"><strong>Suor.</strong> Medido: 90% da perda de peso entre a pesagem antes e a de depois, sem contar o que você bebeu. Sem as duas pesagens, vale a estimativa do Garmin, que errou cerca de um terço num teste de outro modelo.</p>
-    <p class="mut"><strong>Efeito dos treinos.</strong> Regressão ajustada pelos seus dias anteriores, sono, estresse, dia da semana e tendência, com intervalo de 90%. "Provável" exige passar num corte para muitas contas, num teste com a manhã antes do treino e numa conta só com dias parecidos. Sem sorteio, não prova causa (Daza 2018). Álcool e jantar tarde não estão nos dados e podem confundir.</p>
-    <p class="mut">Uso pessoal, sem valor clínico.</p>
-  </details>
+<section id="tab-assunto" aria-label="Assunto" hidden>
+  <div id="subs" role="group" aria-label="Assunto"><button type="button" id="volta" aria-label="Voltar ao resumo"><svg width="11" height="18" viewBox="0 0 11 18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9.5 1.5 2 9l7.5 7.5"/></svg></button><button type="button" data-t="corpo">Corpo</button><button type="button" data-t="folego">Fôlego</button><button type="button" data-t="corrida">Corrida</button><button type="button" data-t="bike">Bike</button><button type="button" data-t="recup">Recuperação</button></div>
+  <div id="p-corpo">
+    <div class="empty" id="p-vazio" hidden><h2>Ainda sem peso</h2><p>Pese-se ou registre a cintura na aba Medir.</p></div>
+    <div id="dash">
+{{dash}}
+      <div class="an" id="a-cal"></div>
+      <div class="an" id="a-agua"></div>
+      <details class="panel" id="table"><summary>Medidas do período</summary><div id="list"></div></details>
+    </div>
+  </div>
+  <div id="p-outro"></div>
+  <details class="panel" id="como"><summary>Como é calculado</summary><div id="como-t"></div></details>
 </section>
+<div class="demo" id="gmbar" hidden><span id="gmtxt" role="status"></span><button type="button" id="gmnow">Atualizar Garmin</button></div>
 
 <section id="tab-pesar" aria-label="Medir" hidden>
   <div class="panel warn" id="nobt" hidden>
@@ -45,7 +42,9 @@
       <label>Altura (cm)<input id="p-h" type="number" inputmode="numeric" min="100" max="230" required></label>
       <label>Ano de nascimento<input id="p-y" type="number" inputmode="numeric" min="1920" max="2016" required></label>
       <label>Sexo usado na fórmula<select id="p-s" required><option value="">Escolha</option><option value="m">Masculino</option><option value="f">Feminino</option></select></label>
-      <label>Meta (kg, opcional)<input id="p-g" type="text" inputmode="decimal"></label>
+      <label>Meta de peso (kg, opcional)<input id="p-g" type="text" inputmode="decimal"></label>
+      <label>Meta de cintura (cm, opcional)<input id="p-gc" type="text" inputmode="decimal"></label>
+      <label>Meta de VO2 (opcional)<input id="p-gv" type="text" inputmode="decimal"></label>
     </div>
     <button class="pri" type="submit">Salvar perfil</button>
   </form>
@@ -74,6 +73,10 @@
 </section>
 
 <section id="tab-ajustes" aria-label="Ajustes" hidden>
+  <div class="panel" id="jeito">
+    <h2>Tela de início</h2>
+    <div class="row"><button type="button" data-j="linha">Linha do tempo</button><button type="button" data-j="respostas">Respostas</button></div>
+  </div>
   <div class="panel" id="drive">
     <h2>Google Drive</h2>
     <p id="g-state" role="status"></p>
@@ -108,8 +111,7 @@
 </section>
 </main>
 <nav aria-label="Seções">
-  <button type="button" data-t="painel">Painel</button>
-  <button type="button" data-t="analise">Análise</button>
+  <button type="button" data-t="painel">Resumo</button>
   <button type="button" data-t="pesar">Medir</button>
   <button type="button" data-t="ajustes">Ajustes</button>
 </nav>

@@ -1,7 +1,7 @@
 // ---- Painel "Grade": régua à direita, hastes ligando cada medida à média de 7 dias
 function panel({ S, m, goal }) {
   const t = $('tabs'); t.textContent = '';
-  S.slice(0, 4).forEach(x => { const b = he('button', 'tab'), L = x.pts[x.pts.length - 1], n = he('span', 'nm', x.n); if (x.u) n.append(he('small', '', x.u)); b.type = 'button'; b.setAttribute('aria-pressed', x === m); b.append(n, he('span', 'val', L ? br(L.v, x.d) : x.k === 'cm' ? 'medir' : '–')); b.onclick = () => choose(x); t.append(b); });
+  S.slice(0, 4).forEach(x => { const b = he('button', 'tab'), L = x.pts[x.pts.length - 1], n = he('span', 'nm', x.n), txt = !L && x.k === 'cm'; if (x.u) n.append(he('small', '', x.u)); b.type = 'button'; b.setAttribute('aria-pressed', x === m); b.append(n, he('span', 'val' + (txt ? ' tx' : ''), L ? br(L.v, x.d) : txt ? 'medir' : '–')); b.onclick = () => choose(x); t.append(b); });
   const show = p => { const q = p || m.pts[m.pts.length - 1]; $('read').textContent = ''; $('read').append(he('b', '', val(m, q.v)), he('span', '', dlong(q.t)), he('span', '', `média ${val(m, q.m)}`)); };
   show(null); ruler($('chart'), m, goal, show);
   const all = S.filter(x => x.pts.length > 1), r = $('rows'); r.textContent = ''; const base = S.find(x => x.pts.length > 1);
@@ -14,8 +14,8 @@ function ruler(el, m, goal, show) {
   const W = Math.max(280, el.clientWidth || 390), H = Math.round(Math.min(380, Math.max(300, W * 0.86))), R = 74, T = 26, B = 14, last = pts[pts.length - 1];
   const vs = pts.flatMap(p => [p.v, p.m]); if (goal && Math.abs(goal - last.v) < 12) vs.push(goal);
   let lo = Math.min(...vs), hi = Math.max(...vs); const pad = Math.max(0.3, (hi - lo) * 0.08); lo -= pad; hi += pad;
-  const t0 = pts[0].t, t1 = last.t, X1 = W - R - 10, x = t => 16 + (t - t0) / (t1 - t0 || 1) * (X1 - 16), y = v => T + (hi - v) / (hi - lo) * (H - T - B), px = (H - T - B) / (hi - lo);
-  const s = sv('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': `${m.n}: média de 7 dias foi de ${val(m, pts[0].m)} para ${val(m, last.m)}, ${pts.length} medidas` });
+  const t0 = m.dom ? m.dom[0] : pts[0].t, t1 = m.dom ? m.dom[1] : last.t, X1 = W - R - 10, x = t => 16 + (t - t0) / (t1 - t0 || 1) * (X1 - 16), y = v => T + (hi - v) / (hi - lo) * (H - T - B), px = (H - T - B) / (hi - lo);
+  const s = sv('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': `${m.n}: foi de ${val(m, pts[0].m)} para ${val(m, last.m)}, ${pts.length} medidas` });
   // meses
   const d = new Date(t0); d.setDate(1); d.setHours(0, 0, 0, 0); const months = []; while (+d <= t1) { months.push(+d); d.setMonth(d.getMonth() + 1); }
   const every = Math.ceil(months.length / 6); let lastX = -99;
@@ -24,9 +24,10 @@ function ruler(el, m, goal, show) {
   const step = [0.1, 0.2, 0.5, 1, 2].find(q => q * px >= 4.5) || 5, big = [0.5, 1, 2, 5, 10, 20].find(q => q * px >= 34 && q >= step * 5) || step * 10, rx = W - R;
   for (let n = Math.ceil(lo / step - 1e-6); n * step <= hi + 1e-6; n++) { const v = n * step, M10 = Math.abs(v / big - Math.round(v / big)) < 1e-6, M5 = Math.abs(v / big * 2 - Math.round(v / big * 2)) < 1e-6; s.append(sv('line', { class: M10 ? 'tk tk1' : 'tk', x1: rx, x2: rx + (M10 ? 22 : M5 ? 14 : 8), y1: y(v), y2: y(v) })); if (M10 && Math.abs(y(v) - y(last.m)) > 19) s.append(sv('text', { class: 'ax', x: rx + 29, y: y(v) + 4.5 }, br(v, big % 1 ? 1 : 0))); }
   if (goal && goal > lo && goal < hi) s.append(sv('line', { class: 'goal', x1: 0, x2: rx, y1: y(goal), y2: y(goal) }), sv('text', { class: 'ax', x: 16, y: y(goal) - 7 }, `meta ${br(goal, goal % 1 ? 1 : 0)}`));
+  if (m.faixa) s.append(sv('rect', { class: 'fx', x: x(Math.max(t0, t1 - 67 * DAY)), width: X1 - x(Math.max(t0, t1 - 67 * DAY)), y: y(Math.min(hi, m.faixa[1])), height: Math.max(0, y(Math.max(lo, m.faixa[0])) - y(Math.min(hi, m.faixa[1]))) }));
   // cada medida, presa à média por uma haste
   pts.forEach(p => s.append(sv('line', { class: 'st', x1: x(p.t), x2: x(p.t), y1: y(p.v), y2: y(p.m) }), sv('circle', { class: 'pt', cx: x(p.t), cy: y(p.v), r: pts.length > 90 ? 1.5 : 2.2 })));
-  s.append(sv('path', { class: 'ln', d: curve(pts.map(p => [x(p.t), y(p.m)])) }));
+  traco(s, pts, x, y);
   if (pts.length <= 20) pts.forEach(p => s.append(sv('circle', { class: 'pt', cx: x(p.t), cy: y(p.v), r: 4 })));
   const g = sv('g', { class: 'now' }), Y = y(last.m), lab = br(last.m, m.d), w = 58; g.append(sv('line', { x1: x(last.t), x2: rx + 14, y1: Y, y2: Y }), sv('path', { d: `M${rx + 8} ${Y}l8 -14H${rx + 16 + w}V${Y + 14}H${rx + 16}Z` }), sv('text', { x: rx + 16 + w / 2 - 1, y: Y + 6.5, 'text-anchor': 'middle' }, lab)); s.append(g);
   const cur = sv('g', { class: 'cur', visibility: 'hidden' }), vl = sv('line', { y1: 0, y2: H }), cp = sv('circle', { r: 5 }); cur.append(vl, cp); s.append(cur); el.append(s); let at = pts.length - 1;

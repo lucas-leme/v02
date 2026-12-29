@@ -35,10 +35,10 @@ const Garmin = (() => {
   }
   const when = () => G().at ? `Atualizado ${Core.isoLocal(G().at).slice(0, 10) === Core.isoLocal(Date.now()).slice(0, 10) ? '' : dshort(G().at) + ', '}às ${Core.isoLocal(G().at).slice(11, 16)}.` : '';
   const status = () => msg || when();
-  function redraw() { show(); if (!$('tab-analise').hidden) analyse(); }
+  function redraw() { show(); if (!$('tab-painel').hidden || !$('tab-assunto').hidden) render(); }
   function show() {
     const g = G(), on = !!db.on; $('gm-in').hidden = !on || !!g.tok; $('gm-out').hidden = !g.tok; $('gm-save').hidden = !on; $('gm-save').disabled = !!busy; $('gm-save').textContent = g.tok ? 'Atualizar agora' : 'Ligar o Garmin';
-    $('gm-state').textContent = !on ? 'Entre com o Google primeiro. O Garmin só aparece para a sua conta.' : msg || (g.tok ? 'Ligado. ' + when() : 'Ligue para ver calorias dos treinos, suor e o efeito de cada treino.');
+    $('gm-state').textContent = !on ? 'Entre com o Google primeiro. O Garmin só aparece para a sua conta.' : msg || (g.tok ? 'Ligado. ' + when() : 'Ligue para ver VO2, corrida, bike e recuperação junto do seu peso.');
     if (!$('gm-repo').value) $('gm-repo').value = g.repo || guess();
   }
   async function link() {

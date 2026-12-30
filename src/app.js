@@ -62,7 +62,7 @@ function tab(t, volta) {
   for (const k of ['painel', 'metrica', 'causas', 'acao', 'plano', 'pesar', 'ajustes']) $('tab-' + k).hidden = k !== t; const casa = t === 'painel' || t === 'metrica'; $('topo').hidden = t === 'metrica' || t === 'acao';
   document.querySelectorAll('nav button').forEach(b => b.dataset.t === (casa ? 'painel' : t === 'acao' ? 'causas' : t) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); render(); if (casa || t === 'causas' || t === 'plano') Garmin.pull(); if (t === 'ajustes') { Drive.show(); Garmin.show(); } scrollTo(0, volta && lugar[t] || 0);
 }
-document.querySelectorAll('nav button').forEach(b => { b.onclick = () => tab(b.dataset.t); }); $('volta').onclick = () => tab('painel', 1); $('volta2').onclick = () => tab('causas', 1);
+document.querySelectorAll('nav button').forEach(b => { b.onclick = () => tab(b.dataset.t); }); $('volta').onclick = sobe; $('volta2').onclick = () => tab('causas', 1);
 const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : null; };
 const fillP = () => { const p = db.profile; $('perfil').hidden = !!p; if (p) { $('p-h').value = p.h; $('p-y').value = p.y; $('p-s').value = p.s; for (const [k, q] of [['g', 'g'], ['gc', 'gc'], ['gv', 'gv']]) $('p-' + k).value = p[q] ? String(p[q]).replace('.', ',') : ''; } };
 $('perfil').onsubmit = ev => { ev.preventDefault(); const g = num($('p-g').value), gc = num($('p-gc').value), gv = num($('p-gv').value); db.profile = { h: +$('p-h').value, y: +$('p-y').value, s: $('p-s').value, g: g > 30 && g < 300 ? g : null, gc: gc > 40 && gc < 200 ? gc : null, gv: gv > 15 && gv < 90 ? gv : null, at: Date.now() }; save(); fillP(); Drive.push(); recado = ''; render(); };

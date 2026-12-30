@@ -43,6 +43,7 @@ const val = (m, v) => br(v, m.d) + (m.u ? ' ' + m.u : '');
 /*ANALISE*/
 /*TELA*/
 /*CAUSAS*/
+/*CORRIDA*/
 /*PLANO*/
 /*MEDIR*/
 // ---- Cintura, medida à mão

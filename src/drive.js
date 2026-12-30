@@ -155,13 +155,14 @@ const Drive = (() => {
     }
     db.items.forEach(e => { e.up = 1; }); save(); return send.length;
   }
+  let denovo = 0; // mudança que chegou durante uma gravação vai na seguinte
   function run(login) {
-    if (busy) return busy;
+    if (busy) { denovo = 1; return busy; }
     if (!cid()) { tab('ajustes'); show(); return Promise.resolve(); }
     busy = (async () => {
       try { if (!token || Date.now() > until) { if (!login) return; msg = 'Abrindo o login do Google.'; show(); await signIn(); } msg = 'Salvando no Drive.'; show(); await sync(); db.on = 1; last = Date.now(); save(); msg = ''; fillP(); render(); Garmin.show(); Garmin.pull(); }
       catch (e) { msg = e.message; log('drive: ' + e.message); }
-    })().finally(() => { busy = null; show(); });
+    })().finally(() => { busy = null; show(); if (denovo) { denovo = 0; if (token && Date.now() < until && pending()) run(false); } });
     show(); return busy;
   }
   function show() {

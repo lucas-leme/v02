@@ -63,9 +63,11 @@ table{width:100%;border-collapse:collapse}th,td{text-align:right;font-weight:400
 .fr{display:grid;grid-template-columns:86px minmax(0,1fr) 66px;column-gap:12px;align-items:center;padding:8px 0}.fr .nm small{display:block;line-height:16px}.fr .rg{margin:0}.fr>b{text-align:right;font-weight:400;color:var(--mut)}.fr.on>b{color:var(--ink);font-weight:600}.fr .vd{grid-column:2/-1;font-size:13px;line-height:18px;color:var(--mut)}.seg3{display:flex;gap:22px}.an .mut{margin-top:10px}.cmp th small{margin-left:6px}
 /* medir e ajustes */
 label{display:block;margin-bottom:12px}input,select{display:block;width:100%;margin-top:4px;font:inherit;font-size:17px;min-height:48px;padding:10px 12px;border:0;border-radius:10px;background:var(--up);color:var(--ink)}input[type=date]{-webkit-appearance:none;appearance:none}
-.panel{padding:0;margin:0 0 40px}details.panel{margin-bottom:0}.panel h2{font-size:17px}.warn.panel{padding:16px;border-radius:12px;background:var(--up)}#tab-pesar,#tab-ajustes{padding-top:8px}
-.huge{font-size:88px;line-height:92px;font-weight:600;letter-spacing:-.035em;margin:8px 0 20px}.huge small{font-size:17px;letter-spacing:0;margin-left:8px}.scale .off span{opacity:.25}.scale .pri{width:100%;min-height:54px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 12px}.grid:not(:empty){margin:24px 0 12px}.grid b{display:block;font-weight:600}.grid span{font-size:13px;color:var(--mut)}
+.panel{padding:0;margin:0 0 40px}details.panel{margin-bottom:0}.panel h2{font-size:17px}.warn.panel{padding:16px;border-radius:12px;background:var(--up)}#tab-pesar,#tab-ajustes{padding-top:8px}details.panel>form{padding:2px 0 24px}#medir{margin-bottom:28px}
+.huge{font-size:88px;line-height:92px;font-weight:600;letter-spacing:-.035em;margin:8px 0 20px}.huge small{font-size:17px;letter-spacing:0;margin-left:8px}.scale .off span{opacity:.25}.scale>button,.scale>.btn{width:100%;min-height:54px}#m-tit{margin:12px 0 10px}.scale[data-e=antes] #state{color:var(--mut);margin-bottom:24px}#note:empty{display:none}#note{margin-top:14px}
+#anel{position:relative;width:min(272px,76vw);margin:36px auto 28px}#anel svg{display:block;width:100%;transform:rotate(-90deg)}#anel circle{fill:none;stroke:var(--soft);stroke-width:8}#anel #arco{stroke:var(--acc);stroke-dasharray:703.72;stroke-dashoffset:703.72;transition:stroke-dashoffset .3s linear}#anel .huge{position:absolute;inset:0;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:60px;line-height:64px}#anel .huge small{margin:2px 0 0;line-height:22px}.scale[data-e=anel] #state{text-align:center;font-weight:600;margin-bottom:4px}#sub{text-align:center;min-height:22px;margin-bottom:28px}
+#dia .huge{font-size:64px;line-height:68px;margin:12px 0 2px}#dia .huge small{line-height:1}.mud{margin-top:28px}.mud h2{margin-bottom:10px}.mud p{margin:14px 0 0}.mud h2+.mut{margin:-6px 0 10px}.mb{display:grid;gap:4px;height:28px}.mb i{background:var(--mid)}.mb .mt{background:var(--acc)}.mb.op{position:relative;gap:6px}.mb.op i:first-child{position:relative}.mb.op i:first-child::after{content:"";position:absolute;right:-4px;top:-5px;bottom:-5px;width:2px;background:var(--ink)}.ml{display:grid;margin-top:12px}.ml b{display:block;font-weight:600}.ml .mt b{color:var(--acc)}.ml span{display:block;font-size:13px;line-height:18px;color:var(--mut)}
+.mds{margin:26px 0 24px;padding-top:8px;border-top:1px solid var(--soft)}.mds>*{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:48px;padding:0;background:none;border-radius:6px;font-weight:400;text-align:left}.mds span{color:var(--mut)}.mds small{margin-left:8px}.mds b{font-weight:600}
 .steps{padding-left:20px;color:var(--mut);font-size:15px;line-height:22px}.steps li{margin-bottom:8px}#c-msg:empty{display:none}#c-msg{margin-top:10px}#g-setup{margin-bottom:12px}
 pre,textarea{width:100%;font:13px/19px ui-monospace,Menlo,Consolas,monospace;background:var(--up);color:var(--ink);border:0;border-radius:10px;padding:12px;margin:12px 0}pre{max-height:46vh;overflow:auto;white-space:pre-wrap;word-break:break-all}textarea{height:140px}
 nav{position:fixed;z-index:5;inset:auto 0 0;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);display:flex;justify-content:center;padding:6px 8px calc(4px + env(safe-area-inset-bottom))}nav button{flex:0 1 180px;flex-direction:column;gap:2px;background:none;color:var(--mut);font-size:12px;line-height:16px;font-weight:400;min-height:52px;padding:4px;border-radius:6px}nav button[aria-current]{color:var(--ink)}
@@ -131,15 +133,26 @@ nav{position:fixed;z-index:5;inset:auto 0 0;background:color-mix(in srgb,var(--b
     </div>
     <button class="pri" type="submit">Salvar perfil</button>
   </form>
-  <div class="panel scale" id="medir">
-    <p id="state" role="status" aria-live="polite">Feche o app da Liti antes de conectar.</p>
-    <p class="huge off"><span id="kg">0,0</span><small>kg</small></p>
+  <div class="panel scale" id="medir" data-e="antes">
+    <h1 id="m-tit">Sem pesagem hoje</h1>
+    <div id="anel" hidden><svg viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="112"/><circle id="arco" cx="120" cy="120" r="112"/></svg><p class="huge off"><span id="kg">0,0</span><small>kg</small></p></div>
+    <p id="state" role="status" aria-live="polite"></p>
+    <p class="mut" id="sub" hidden></p>
+    <div id="dia" hidden></div>
     <button type="button" class="pri" id="connect">Conectar à balança</button>
-    <div class="grid" id="result"></div>
+    <a class="btn" id="safari2" hidden>Pesar de novo no Safari</a>
+    <button type="button" id="cancela" hidden>Cancelar</button>
     <p class="mut" id="note"></p>
   </div>
-  <form class="panel" id="cintura" novalidate>
-    <h2>Cintura</h2>
+  <details class="panel" id="como"><summary>Como pesar</summary>
+    <ol class="steps">
+      <li>Feche o app da Liti por completo. A balança só fala com um aparelho por vez.</li>
+      <li>Toque na balança com o pé para ligar o visor e, em seguida, em Conectar.</li>
+      <li>Suba descalço e fique parado até o anel fechar. Costuma levar uns 20 segundos depois que o peso trava.</li>
+    </ol>
+  </details>
+  <details class="panel" id="cinturad"><summary>Registrar cintura</summary>
+  <form id="cintura" novalidate>
     <p class="mut">Meça sempre no mesmo ponto, depois de soltar o ar.</p>
     <div class="row">
       <label>Medida (cm)<input id="c-cm" type="text" inputmode="decimal" autocomplete="off" placeholder="ex.: 88,5"></label>
@@ -147,12 +160,7 @@ nav{position:fixed;z-index:5;inset:auto 0 0;background:color-mix(in srgb,var(--b
     </div>
     <button class="pri" type="submit">Salvar cintura</button>
     <p class="mut" id="c-msg" role="status"></p>
-  </form>
-  <ol class="panel steps">
-    <li>Feche o app da Liti por completo. A balança só fala com um aparelho por vez.</li>
-    <li>Toque na balança com o pé para ligar o visor e, em seguida, em Conectar.</li>
-    <li>Suba descalço e fique parado até aparecer "Pesagem salva". Pode levar uns 25 segundos depois que o peso trava.</li>
-  </ol>
+  </form></details>
 </section>
 
 <section id="tab-ajustes" aria-label="Ajustes" hidden>
@@ -458,12 +466,26 @@ const Core = (() => {
     const I = prev(last).map(imp).filter(v => v != null), now = imp(D[last]); let zi = null; if (now != null && I.length >= 10) zi = (now - med(I)) / Math.max(mad(I), 0.01);
     return { f, z: f / sd, zi, ts: D[last].ts, kg };
   }
+  /** A medida de cada manhã (4h às 12h): a primeira pesagem ou, se repetida em até 30 min, a última delas. */
+  function mornings(items) {
+    const M = new Map(); [...items].filter(e => e.kg).sort((a, b) => a.ts - b.ts).forEach(e => { const h = new Date(e.ts).getHours(); if (h < 4 || h >= 12) return; const d = Math.floor((e.ts - new Date(e.ts).getTimezoneOffset() * 60000) / 864e5), x = M.get(d); if (!x) M.set(d, { d, kg: e.kg, ts: e.ts, t0: e.ts }); else if (e.ts - x.t0 <= 18e5) { x.kg = e.kg; x.ts = e.ts; } });
+    return [...M.values()];
+  }
+  const pctl = (a, p) => { const s = [...a].sort((x, y) => x - y), i = p * (s.length - 1), k = Math.floor(i); return s[k] + (i - k) * ((s[k + 1] ?? s[k]) - s[k]); };
+  /** Mudança do dia. Tendência: média das manhãs com peso exp(-dias/7), em 42 dias. mt = tendência com o dia menos sem ele. lim = meia faixa entre os percentis 5 e 95 do desvio nas últimas 30 manhãs. */
+  function dayShift(items, ts) {
+    const D = mornings(items), d = Math.floor((ts - new Date(ts).getTimezoneOffset() * 60000) / 864e5), i = D.findIndex(x => x.d === d); if (i < 0) return D.some(x => x.d < d) ? { tarde: 1 } : null; if (!i) return null;
+    const ant = (j, com) => D.filter((x, k) => (k < j || com && k === j) && x.d >= D[j].d - 42), tr = (j, com) => { let a = 0, b = 0; ant(j, com).forEach(x => { const w = Math.exp((x.d - D[j].d) / 7); a += w * x.kg; b += w; }); return a / b; };
+    const o = { tot: D[i].kg - D[i - 1].kg, ts: D[i].ts, desde: D[i - 1].ts, ontem: D[i - 1].d === d - 1 }, n = ant(i).length; if (n < 4) return { ...o, falta: 4 - n };
+    const R = []; for (let j = i - 1; j >= 0 && R.length < 30; j--) if (ant(j).length >= 4) R.push(D[j].kg - tr(j)); const t = tr(i);
+    return { ...o, mt: tr(i, 1) - t, dev: D[i].kg - t, lim: R.length >= 10 ? (pctl(R, .95) - pctl(R, .05)) / 2 : null };
+  }
   /** Suor medido: pesagem até 2 h antes e até 90 min depois do treino. 10% da perda é respiração e metabolismo. */
   function sweat(a, items) {
     const t0 = +new Date(a.inicio), t1 = t0 + a.min * 60000, W = items.filter(e => e.kg).sort((x, y) => x.ts - y.ts), pre = W.filter(e => e.ts <= t0 + 6e5 && e.ts >= t0 - 72e5).pop(), pos = W.find(e => e.ts >= t1 - 6e5 && e.ts <= t1 + 54e5 && e !== pre);
     if (!pre || !pos || pos.ts <= pre.ts) return null; const dm = pre.kg - pos.kg; return { l: 0.9 * dm, pct: 100 * dm / pre.kg };
   }
-  return { med, mad, daily, balance, offTrend, sweat, same, okCm, isoLocal, toDoc, fromDoc, SHEET, toRow, fromRow, avg7, slope, hex, unhex, Decoder, advert, seqFrame, b1, b2, ac02Hello, ac27Hello, wla25, sun, derive, compose, segOk, ohm1, toCSV, fromCSV, findWeight, okSeq, COLS };
+  return { med, mad, daily, balance, offTrend, mornings, dayShift, sweat, same, okCm, isoLocal, toDoc, fromDoc, SHEET, toRow, fromRow, avg7, slope, hex, unhex, Decoder, advert, seqFrame, b1, b2, ac02Hello, ac27Hello, wla25, sun, derive, compose, segOk, ohm1, toCSV, fromCSV, findWeight, okSeq, COLS };
 })();
 if (typeof module !== 'undefined') module.exports = Core;
 </script>
@@ -500,8 +522,8 @@ const bytes = v => new Uint8Array(v.buffer.slice(v.byteOffset, v.byteOffset + v.
 
 function ingest(s, r, b, from) {
   if (!r) return;
-  if (r.t === 'live') { if (r.kg > 0) { showKg(r.kg); say('Medindo. Fique parado.'); } if (r.kg < 5 && s.saved) { s.saved = false; s.kg = s.ohm = null; } return; }
-  if (r.t === 'settled') { if (!(r.kg > 5)) return; if (!s.saved && s.kg == null) { s.kg = r.kg; showKg(r.kg); say('Peso travado. Continue em cima até medir a impedância.'); clearTimeout(s.timer); s.timer = setTimeout(() => finish(s), 40000); } else if (!s.saved) s.kg = r.kg; if (s.ohm != null) finish(s); return; }
+  if (r.t === 'live') { if (r.kg > 0) { if (r.kg > 5 && !s.saved && !anel && s.fez) abreAnel(s); showKg(r.kg); if (!s.saved && s.kg == null) etapa('peso'); } if (r.kg < 5 && s.saved) { s.saved = false; s.kg = s.ohm = null; } return; }
+  if (r.t === 'settled') { if (!(r.kg > 5)) return; if (!s.saved && s.kg == null) { if (!anel && s.fez) abreAnel(s); s.kg = r.kg; s.lockAt = Date.now(); showKg(r.kg); etapa('trava'); clearTimeout(s.timer); s.timer = setTimeout(() => finish(s), 40000); } else if (!s.saved) s.kg = r.kg; if (s.ohm != null) finish(s); return; }
   if (r.t === 'imp') { if (r.ohm > 0 && !s.saved) { s.ohm = r.ohm; if (s.kg != null) finish(s); } return; }
   if (r.t === 'stored') { if (r.kg > 5 && r.ts > 1577836800 && r.ts * 1000 < Date.now() + 864e5) add({ ts: r.ts * 1000, kg: r.kg, ohm: Core.ohm1(r.ohm), seg: Core.segOk(r.seg) ? r.seg : null, hr: r.hr || null, alg: r.alg, dev: s.dev.name, src: 'memoria da balanca' }, true) && keepRaw(r.ts * 1000, s, s.raw.filter(q => q[5].slice(0, 2) === s.raw[s.raw.length - 1][5].slice(0, 2)).slice(-3), 0); return; }
   if (r.t === 'result') {
@@ -512,11 +534,10 @@ function ingest(s, r, b, from) {
   }
 }
 function finish(s) {
-  clearTimeout(s.timer); if (s.saved || s.kg == null) return; s.saved = true;
+  clearTimeout(s.timer); if (s.saved || s.kg == null) return; s.saved = s.fez = true;
   const e = { ts: Date.now(), kg: s.kg, ohm: Core.ohm1(s.ohm), seg: Core.segOk(s.seg) ? s.seg : null, hr: s.hr || null, alg: s.alg, dev: s.dev.name, fatScale: s.fatScale || null, src: 'ao vivo' };
   log(`PESAGEM ${JSON.stringify(e)}`); add(e, false); keepRaw(e.ts, s, s.raw, 4000); showKg(e.kg);
-  say(e.ohm || e.seg || e.fatScale ? 'Pesagem salva.' : 'Peso salvo, sem impedância. Pés descalços e secos ajudam.');
-  showResult(e); s.kg = s.ohm = s.seg = s.hr = s.fatScale = null;
+  pronto(s, e); s.kg = s.ohm = s.seg = s.hr = s.fatScale = null;
 }
 const raw = (s, ch, r, b) => { s.raw.push([Date.now() - s.t0, ch, r ? r.t : '', r && r.kg != null ? r.kg : '', r && r.ohm != null ? r.ohm : '', Core.hex(b)]); if (s.raw.length > 3000) s.raw.shift(); };
 /** Guarda as mensagens da sessão junto da pesagem. Espera um pouco para pegar as que chegam depois do resultado. */
@@ -527,7 +548,7 @@ function add(e, quiet) {
   const same = x => Core.same(x, e);
   if (db.items.some(same) || (db.gone || []).some(same)) return false;
   e.id = e.ts + '-' + (e.cm ? 'c' : Math.round(e.kg * 1000)); db.items.push(e); save(); render(); Drive.push();
-  if (quiet) $('note').textContent = 'Também recuperei pesagens que estavam na memória da balança. Estão no Painel.';
+  if (quiet) { recado = 'Também recuperei uma pesagem que estava na memória da balança.'; }
   return true;
 }
 
@@ -546,7 +567,7 @@ async function hello(s, kind) {
   } else for (const f of kind === 'AC27' ? Core.ac27Hello(p, now(), off()) : Core.ac02Hello(p, new Date())) if (!await writeTo(s.w, f, kind + ' perfil')) return;
 }
 function onFrame(s, ch, b) {
-  const r = s.dec.feed(b); frames.push(b); if (frames.length > 3000) frames.shift();
+  if (s.cancel) return; s.rxAt = Date.now(); const r = s.dec.feed(b); frames.push(b); if (frames.length > 3000) frames.shift();
   raw(s, short(ch), r, b);
   log(`rx ${short(ch)} ${Core.hex(b)}${r ? ' ' + r.t + (r.kg ? ' ' + r.kg + 'kg' : '') + (r.ohm ? ' ' + r.ohm + 'ohm' : '') + (r.seg ? ' ' + r.seg.join('/') : '') : ''}`);
   s.got = true;
@@ -573,28 +594,29 @@ async function service(s, svc) {
   return chs;
 }
 async function connect(all) {
-  if (!navigator.bluetooth) { $('nobt').hidden = false; tab('pesar'); return; }
-  if (!db.profile) { tab('pesar'); $('perfil').hidden = false; $('p-h').focus(); say('Preencha o perfil primeiro.'); return; }
-  if (sess && sess.dev.gatt && sess.dev.gatt.connected) { sess.dev.gatt.disconnect(); return; }
+  if (!navigator.bluetooth) { pediuBt = true; tab('pesar'); return; }
+  if (!db.profile) { tab('pesar'); $('perfil').hidden = false; $('p-h').focus(); recado = 'Preencha o perfil primeiro.'; say(recado); return; }
+  if (sess) solta(sess); // cada pesagem começa numa conexão nova
   let dev;
   try {
     const opt = all ? { acceptAllDevices: true, optionalServices: SVC } : { filters: [{ services: [SVC[0]] }, ...NAMES.map(namePrefix => ({ namePrefix }))], optionalServices: SVC };
     if (/Chrome\//.test(navigator.userAgent)) opt.optionalManufacturerData = [0xa0ac, 0x28ac, 0x27ac, 0x02ac, 0x20ca, 0x11ca];
-    say('Escolha a balança na lista.'); dev = await navigator.bluetooth.requestDevice(opt);
-  } catch (e) { log(`escolha: ${e.name} ${e.message}`); say(e.name === 'NotFoundError' ? 'Nenhuma balança escolhida. Se ela não apareceu, use "Mostrar todos os aparelhos" em Ajustes.' : `O Bluetooth respondeu: ${e.name}: ${e.message}`); return; }
+    recado = ''; say('Escolha a balança na lista.'); dev = await navigator.bluetooth.requestDevice(opt);
+  } catch (e) { log(`escolha: ${e.name} ${e.message}`); fechaAnel(e.name === 'NotFoundError' ? 'Nenhuma balança escolhida. Se ela não apareceu, use "Mostrar todos os aparelhos" em Ajustes.' : `O Bluetooth respondeu: ${e.name}: ${e.message}`); return; }
   const s = sess = { dev, dec: new Core.Decoder(), seq: 0, kg: null, ohm: null, saved: false, raw: [], t0: Date.now() };
-  log(`==== aparelho "${dev.name || 'sem nome'}" | ${navigator.userAgent}`); $('note').textContent = ''; $('result').textContent = ''; showKg(null);
-  dev.addEventListener('gattserverdisconnected', () => { log('desconectou'); $('connect').textContent = 'Conectar à balança'; if (s.kg != null) finish(s); else if (!s.saved) say(s.got ? 'A balança desligou.' : 'A balança desligou antes de mandar dados.'); });
+  log(`==== aparelho "${dev.name || 'sem nome'}" | ${navigator.userAgent}`); demo = null; $('perfil').hidden = true; abreAnel(s);
+  dev.addEventListener('gattserverdisconnected', () => { log('desconectou'); if (s.cancel) return; if (s.kg != null) finish(s); else if (anel && anel.s === s && !s.saved) fechaAnel(s.fez ? '' : 'A balança desligou antes de travar o peso. Toque nela com o pé e tente de novo.'); });
   try {
-    dev.addEventListener('advertisementreceived', ev => { try { ev.manufacturerData && ev.manufacturerData.forEach((v, id) => { const b = bytes(v), k = id + Core.hex(b); if (k === s.lastAdv) return; s.lastAdv = k; frames.push(b); const r = Core.advert(id, b); raw(s, 'anuncio ' + id.toString(16).padStart(4, '0'), r, b); log(`anuncio id=${id.toString(16).padStart(4, '0')} ${Core.hex(b)}${r ? ' ' + JSON.stringify(r) : ''}`); ingest(s, r, b, 'adv'); }); } catch (e) { log('anuncio: ' + e.message); } });
+    dev.addEventListener('advertisementreceived', ev => { try { ev.manufacturerData && ev.manufacturerData.forEach((v, id) => { const b = bytes(v), k = id + Core.hex(b); if (k === s.lastAdv || s.cancel) return; s.lastAdv = k; frames.push(b); const r = Core.advert(id, b); raw(s, 'anuncio ' + id.toString(16).padStart(4, '0'), r, b); log(`anuncio id=${id.toString(16).padStart(4, '0')} ${Core.hex(b)}${r ? ' ' + JSON.stringify(r) : ''}`); ingest(s, r, b, 'adv'); }); } catch (e) { log('anuncio: ' + e.message); } });
     if (dev.watchAdvertisements) dev.watchAdvertisements().then(() => log('ouvindo anúncios'), e => log('anúncios indisponíveis: ' + e.message));
   } catch (e) { log('anúncios: ' + e.message); }
   let srv = null, why = '';
-  for (let i = 0; i < 3 && !srv; i++) try { say('Conectando. Suba na balança.'); srv = await dev.gatt.connect(); } catch (e) { why = `${e.name}: ${e.message}`; log(`conexão ${i + 1}: ${why}`); await wait(600); }
-  if (!srv) { say(`Não consegui conectar. Outro app pode estar usando a balança: feche o da Liti e o beacio, acorde a balança com o pé e tente de novo. (${why})`); return; }
-  $('connect').textContent = 'Desconectar'; log('conectado');
+  for (let i = 0; i < 3 && !srv && !s.cancel; i++) try { srv = await dev.gatt.connect(); } catch (e) { why = `${e.name}: ${e.message}`; log(`conexão ${i + 1}: ${why}`); await wait(600); }
+  if (s.cancel) { try { dev.gatt.disconnect(); } catch (_) {} return; }
+  if (!srv) { s.cancel = true; fechaAnel(`Não consegui conectar. Outro app pode estar usando a balança: feche o da Liti e o beacio, acorde a balança com o pé e tente de novo. (${why})`); return; }
+  s.rxAt = Date.now(); log('conectado');
   let main = null;
-  try { main = await gatt(() => srv.getPrimaryService(SVC[0])); await service(s, main); say('Conectado. Suba descalço e fique parado.'); } catch (e) { log('FFB0: ' + e.message); say('Conectei, mas não achei os dados da balança. (' + e.message + ')'); }
+  try { main = await gatt(() => srv.getPrimaryService(SVC[0])); await service(s, main); if (anel && anel.k === 'conectando') etapa('conectada'); } catch (e) { log('FFB0: ' + e.message); s.why = e.message; }
   if (main && s.w) { // sem quadros, tenta os cumprimentos das famílias antigas
     setTimeout(() => { if (!s.got && dev.gatt.connected) hello(s, s.third ? 'FFB3' : 'AC02'); }, 4000);
     if (!s.third) setTimeout(() => { if (!s.got && dev.gatt.connected) { s.hello = null; hello(s, 'AC27'); } }, 9000);
@@ -605,7 +627,7 @@ async function connect(all) {
     const chs = await service(s, o);
     if (short(o.uuid) === '180a') for (const c of chs) if (['2a24', '2a26', '2a27', '2a28', '2a29'].includes(short(c.uuid)) && c.properties.read) try { const b = bytes(await gatt(() => c.readValue())); log(`info ${short(c.uuid)} "${new TextDecoder().decode(b)}"`); } catch (_) {}
   } catch (e) { log(`serviço ${short(o.uuid)}: ${e.message}`); }
-  if (!main) say(s.w || others.length ? 'Conectei, mas não li os dados da balança. Copie o registro em Ajustes.' : 'Este aparelho não parece ser a balança.');
+  if (!main && !s.cancel && !s.got) desiste(s.w || others.length ? 'Conectei, mas não li os dados da balança. Copie o registro em Ajustes.' : 'Este aparelho não parece ser a balança.');
 }
 
 
@@ -766,13 +788,14 @@ const Drive = (() => {
     }
     db.items.forEach(e => { e.up = 1; }); save(); return send.length;
   }
+  let denovo = 0; // mudança que chegou durante uma gravação vai na seguinte
   function run(login) {
-    if (busy) return busy;
+    if (busy) { denovo = 1; return busy; }
     if (!cid()) { tab('ajustes'); show(); return Promise.resolve(); }
     busy = (async () => {
       try { if (!token || Date.now() > until) { if (!login) return; msg = 'Abrindo o login do Google.'; show(); await signIn(); } msg = 'Salvando no Drive.'; show(); await sync(); db.on = 1; last = Date.now(); save(); msg = ''; fillP(); render(); Garmin.show(); Garmin.pull(); }
       catch (e) { msg = e.message; log('drive: ' + e.message); }
-    })().finally(() => { busy = null; show(); });
+    })().finally(() => { busy = null; show(); if (denovo) { denovo = 0; if (token && Date.now() < until && pending()) run(false); } });
     show(); return busy;
   }
   function show() {
@@ -1116,6 +1139,7 @@ let noLugar = 0; function firme(f) {
 }
 const render = () => firme(desenha);
 function desenha() {
+  if (!$('tab-pesar').hidden) medir();
   const g = Garmin.data(), src = demo ? demo.items : db.items, tem = src.length || g; $('demobar').hidden = !demo; $('gmbar').hidden = !!demo || !g || ($('tab-painel').hidden && $('tab-causas').hidden && $('tab-plano').hidden); if (g && !demo) { $('gmtxt').textContent = Garmin.status(); $('gmnow').disabled = Garmin.busy(); }
   if (!$('tab-metrica').hidden) { $('home').textContent = ''; return metrica(); } $('m-corpo').textContent = ''; if (!$('tab-causas').hidden) return causas(); if (!$('tab-plano').hidden) return plano(); if (!$('tab-acao').hidden) return acaoPg(); $('empty').hidden = !!tem; $('home').hidden = !tem; if (tem && !$('tab-painel').hidden) inicio();
 }
@@ -1260,17 +1284,71 @@ const dia7 = t => { const d = new Date(t).getDay(); return (d === 0 || d === 6 ?
 /** Calendário inventado, só para os dados de exemplo. */
 function demoPlano() { const h = zero(Date.now()), s = soma(h, -((new Date(h).getDay() + 6) % 7) - 7); return { ini: day(s), semanas: Array.from({ length: 12 }, (_, i) => [[2, 'corrida', 25 + Math.min(15, i * 2), 'leve'], [6, 'bike', 90 + Math.min(60, i * 10), 'z2'], [0, 'corrida', 30, 'leve']]) }; }
 
+// ---- Medir: antes de pesar, o anel enquanto a balança mede, e a medida do dia até a meia-noite
+let anel = null, recado = '', pediuBt = false, diaAt = '';
+const PASSO = { conectando: [.04, 'Conectando', 'Suba descalço e fique parado.'], conectada: [.1, 'Balança conectada', 'Suba descalço e fique parado.'], peso: [.16, 'Medindo o peso', 'Fique parado.'], trava: [.22, 'Medindo gordura e músculo', 'Continue parado, descalço.'], fim: [1, 'Pesagem salva', ''] };
+const VOLTA = 2 * Math.PI * 112, sub = t => { if ($('sub').textContent !== t) $('sub').textContent = t; };
+/** A balança não diz quanto falta. O tempo vem das últimas pesagens deste aparelho; sem nenhuma, 18 s. */
+const espera = () => db.tl && db.tl.length ? Math.max(8, Math.min(35, Core.med(db.tl))) : 18;
+function gira(p) { $('arco').style.strokeDashoffset = VOLTA * (1 - p); }
+function abreAnel(s) {
+  if (anel) clearInterval(anel.i); recado = ''; pediuBt = false; anel = { s, at: Date.now(), k: null }; anel.i = setInterval(bate, 250); showKg(null); etapa('conectando'); medir(); if (!$('tab-pesar').hidden) scrollTo(0, 0);
+}
+function etapa(k) { if (!anel || anel.k === k) return; anel.k = k; anel.kAt = Date.now(); say(PASSO[k][1]); sub(PASSO[k][2]); gira(PASSO[k][0]); }
+function bate() {
+  const a = anel, s = a.s, t = (Date.now() - a.kAt) / 1000;
+  if (a.k === 'trava') { const T = espera(), b = PASSO.trava[0]; gira(t < T ? b + (.92 - b) * t / T : .92 + .05 * (1 - Math.exp((T - t) / 10))); if (t > T + 5) sub('Está demorando um pouco mais. Continue parado.'); return; } // só fecha quando os dados chegam
+  if (a.k === 'conectando' && t > 45) return desiste('A balança não respondeu. Toque nela com o pé e tente de novo.');
+  const q = (Date.now() - (s.rxAt || a.kAt)) / 1000; if (a.k === 'conectada' || a.k === 'peso') { if (q > 90) desiste('A balança parou de responder. Tente de novo.'); else if (q > 20) sub('Nada da balança ainda. Toque nela com o pé.'); else sub(PASSO[a.k][2]); }
+}
+/** Sai do anel. Com mensagem, ela aparece na tela que ficar: a de antes de pesar ou a medida do dia. */
+function fechaAnel(m) { if (anel) clearInterval(anel.i); anel = null; recado = m || ''; if (m) say(m); medir(); }
+function solta(s) { s.cancel = true; clearTimeout(s.timer); s.kg = null; try { if (s.dev.gatt.connected) s.dev.gatt.disconnect(); } catch (_) {} }
+function desiste(m) { if (anel) solta(anel.s); fechaAnel(m); }
+function pronto(s, e) { if (!anel || anel.s !== s) return; if (e.ohm || e.seg || e.fatScale) { const t = s.lockAt && (Date.now() - s.lockAt) / 1000; if (t > 3 && t < 40) { db.tl = [...(db.tl || []), Math.round(t * 10) / 10].slice(-5); save(); } } etapa('fim'); const a = anel; setTimeout(() => { if (anel === a) { fechaAnel(recado); scrollTo(0, 0); } }, 1100); }
+
+const hh = t => { const d = new Date(t); return `${d.getHours()}h${String(d.getMinutes()).padStart(2, '0')}`; }, ddmm = t => new Date(t).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+/** A pesagem mais nova de hoje. */
+const doDia = () => (demo ? demo.items : db.items).filter(e => e.kg && day(e.ts) === day(Date.now())).reduce((a, b) => a && a.ts > b.ts ? a : b, null);
+function medir() {
+  const e = anel ? 'anel' : doDia() ? 'dia' : 'antes', b = !!navigator.bluetooth, a = APP && !b, vis = (id, v) => { $(id).hidden = !v; };
+  vis('nobt', !b && !a && (e === 'antes' || pediuBt)); vis('noapp', a && e === 'antes'); vis('medir', !a || e === 'dia'); $('medir').dataset.e = e;
+  vis('m-tit', e === 'antes'); vis('anel', e === 'anel'); vis('state', e !== 'dia'); vis('sub', e === 'anel'); vis('dia', e === 'dia'); vis('connect', e !== 'anel' && !a); vis('safari2', a && e === 'dia'); vis('cancela', e === 'anel'); vis('como', e === 'antes' && !a); vis('cinturad', e !== 'anel');
+  if (e === 'antes' && !recado) say('Feche o app da Liti antes de conectar.');
+  $('connect').textContent = e === 'dia' ? 'Pesar de novo' : recado ? 'Tentar de novo' : 'Conectar à balança'; $('connect').classList.toggle('pri', e !== 'dia'); $('connect').disabled = !b && e === 'antes'; $('note').textContent = e === 'dia' ? recado : '';
+  if (e === 'dia') diaUi($('dia'), doDia());
+}
+function diaUi(el, e) {
+  const c = Core.compose(e, profAt(e)) || {}, src = demo ? demo.items : db.items, n = he('p', 'huge'), R = he('div', 'mds'), L = (a, v, s) => { const d = he('div'); d.append(he('span', '', a), he('b', '', v)); if (s) d.firstChild.append(he('small', '', s)); R.append(d); return d; };
+  el.textContent = ''; n.append(he('span', '', br(e.kg)), he('small', '', 'kg')); el.append(n, he('p', 'mut', `Medido às ${hh(e.ts)}`)); mudanca(el, src, e);
+  if (c.formula) { L('Gordura', br(c.fatPct) + '%'); if (c.skeletalKg) L('Músculo', br(c.skeletalKg) + ' kg'); }
+  const w = src.filter(x => x.cm).reduce((a, b) => a && a.ts > b.ts ? a : b, null), k = he('button'); k.type = 'button'; k.onclick = goWaist; k.append(he('span', '', 'Cintura'), he('b', '', w ? br(w.cm, w.cm % 1 ? 1 : 0) + ' cm' : 'Registrar')); if (w && day(w.ts) !== day(e.ts)) k.firstChild.append(he('small', '', dshort(w.ts))); R.append(k); el.append(R);
+  if (!c.formula) el.append(he('p', 'mut', db.profile || demo ? 'Desta vez a balança não mediu gordura e músculo. Pés descalços e secos ajudam.' : 'Preencha o perfil para ver gordura e músculo.'));
+}
+/** Quanto da mudança desde a pesagem anterior mexeu na tendência, e quanto foi oscilação. */
+function mudanca(el, src, e) {
+  const q = Core.dayShift(src, e.ts), s = he('section', 'mud'), r1 = v => Math.round(v * 10) / 10 + 0; if (!q) return; el.append(s);
+  if (q.tarde) return s.append(p1('A comparação usa só pesagens da manhã, até o meio-dia.', 'mut'));
+  const tot = r1(q.tot), kg = v => `${sgn(v)} kg`, h = he('h2', '', `${q.ontem ? 'De ontem para hoje' : 'Desde ' + ddmm(q.desde)}: ${tot ? kg(tot) : 'sem mudança'}`); s.append(h); if (q.ts !== e.ts) s.append(p1(`Na pesagem das ${hh(q.ts)}, a primeira do dia.`, 'mut'));
+  if (q.mt == null) return s.append(p1(`A divisão entre tendência e oscilação aparece depois de mais ${q.falta} ${q.falta === 1 ? 'manhã' : 'manhãs'} com pesagem.`, 'mut'));
+  const mt = r1(q.mt), os = r1(tot - mt), P = [['mt', mt, 'mudou a tendência'], ['os', os, 'oscilação do dia']], op = mt * os < 0; if (op && mt > 0) P.reverse(); const soma2 = Math.abs(mt) + Math.abs(os);
+  if (soma2) {
+    const f = Math.abs(P[0][1]) / soma2, x = P[0][1] && P[1][1] ? Math.max(.03, Math.min(.97, f)) : f, b = he('div', 'mb' + (op ? ' op' : '')), t = he('div', 'ml'); b.setAttribute('aria-hidden', 'true'); b.style.gridTemplateColumns = x === 0 || x === 1 ? '1fr' : `${x}fr ${1 - x}fr`; t.style.gridTemplateColumns = `${Math.max(.44, Math.min(.56, x))}fr ${1 - Math.max(.44, Math.min(.56, x))}fr`;
+    P.forEach(([k, v, n]) => { if (v) b.append(he('i', k)); const d = he('div', k); d.append(he('b', '', kg(v)), he('span', '', n)); t.append(d); }); s.append(b, t);
+  }
+  const fr = frase(q, tot, mt, os); if (fr) s.append(p1(fr));
+}
+/** "Normal" é a faixa do peso em volta da tendência, tirada das últimas 30 manhãs. */
+function frase(q, tot, mt, os) {
+  if (Math.abs(tot) <= .1 && Math.abs(mt) >= .2) return `O peso quase não mudou, mas a tendência ${mt > 0 ? 'subiu' : 'desceu'}.`; if (q.lim == null) return '';
+  const fora = Math.abs(q.dev) > q.lim, grande = Math.abs(os) > q.lim; if (fora) return grande && os * q.dev > 0 ? 'Oscilação maior que o seu normal.' : `O peso está ${q.dev > 0 ? 'acima' : 'abaixo'} do seu normal.`; return grande ? 'O peso voltou para perto da tendência.' : 'Dentro do seu normal.';
+}
+/** Virada do dia: a data muda e a tela volta ao começo, mesmo com o app aberto. */
+function viraDia() { const d = day(Date.now()); if (d === diaAt) return; const era = diaAt; diaAt = d; $('hoje').textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, c => c.toUpperCase()); if (!$('c-dia').value || $('c-dia').value === era) $('c-dia').value = d; $('c-dia').max = d; if (era) { recado = ''; render(); } }
+
 // ---- Cintura, medida à mão
 const day = t => Core.isoLocal(t).slice(0, 10);
-function goWaist() { tab('pesar'); $('cintura').scrollIntoView({ block: 'center' }); $('c-cm').focus(); }
-function cell(l, v) { const d = he('div'); d.append(he('b', '', v), he('span', '', l)); return d; }
-function showResult(e) {
-  const c = Core.compose(e, profAt(e)), g = $('result'); g.textContent = ''; if (!c) return;
-  g.append(cell('IMC', br(c.bmi)));
-  if (c.formula) { g.append(cell('Gordura', br(c.fatPct) + '%'), cell('Massa magra', br(c.ffm) + ' kg')); if (c.skeletalKg) g.append(cell('Músculo', br(c.skeletalKg) + ' kg')); if (c.visceral) g.append(cell('Visceral', br(c.visceral, 0))); if (c.waterPct) g.append(cell('Água', br(c.waterPct) + '%')); }
-  if (e.ohm) g.append(cell('Impedância', br(e.ohm, 0) + ' Ω')); if (e.hr) g.append(cell('Batimentos', br(e.hr, 0)));
-  $('note').textContent = c.formula === 'WLA25' ? 'Gordura calculada com a fórmula WLA25 do fabricante. Compare com o app da Liti.' : c.formula === 'Sun2003+Janssen2000' ? 'Estimativa por fórmulas publicadas (Sun 2003 e Janssen 2000), feitas para medição mão a pé. Pode diferir do app da Liti; olhe a tendência.' : c.formula ? 'Gordura informada pela própria balança.' : '';
-}
+function goWaist() { tab('pesar'); $('cinturad').open = true; $('cintura').scrollIntoView({ block: 'center' }); $('c-cm').focus(); }
 function example() { // série inventada, sempre rotulada como exemplo
   let s = 7; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647, items = [], now = new Date(); now.setHours(7, 10, 0, 0);
   for (let d = 200; d >= 0; d--) { if (rnd() < (d < 30 ? 0.12 : 0.42)) continue; const k = 1 - d / 200, kg = 78 - 5.2 * k + 0.5 * Math.sin(d / 9) + (rnd() - .5) * 0.9, f = (0.245 - 0.045 * k) * kg + (rnd() - .5) * 0.5; items.push({ ts: +now - d * DAY + Math.round(rnd() * 40) * 6e4, kg: Math.round(kg * 100) / 100, fatEx: f, src: 'exemplo' }); if (d % 9 === 2) items.push({ ts: +now - d * DAY + 36e5, cm: Math.round((91 - 5.5 * k + (rnd() - .5) * 1.1) * 2) / 2, src: 'manual' }); }
@@ -1287,8 +1365,7 @@ function tab(t, volta) {
 document.querySelectorAll('nav button').forEach(b => { b.onclick = () => tab(b.dataset.t); }); $('volta').onclick = () => tab('painel', 1); $('volta2').onclick = () => tab('causas', 1);
 const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : null; };
 const fillP = () => { const p = db.profile; $('perfil').hidden = !!p; if (p) { $('p-h').value = p.h; $('p-y').value = p.y; $('p-s').value = p.s; for (const [k, q] of [['g', 'g'], ['gc', 'gc'], ['gv', 'gv']]) $('p-' + k).value = p[q] ? String(p[q]).replace('.', ',') : ''; } };
-$('perfil').onsubmit = ev => { ev.preventDefault(); const g = num($('p-g').value), gc = num($('p-gc').value), gv = num($('p-gv').value); db.profile = { h: +$('p-h').value, y: +$('p-y').value, s: $('p-s').value, g: g > 30 && g < 300 ? g : null, gc: gc > 40 && gc < 200 ? gc : null, gv: gv > 15 && gv < 90 ? gv : null, at: Date.now() }; save(); fillP(); Drive.push(); say('Perfil salvo. Acorde a balança e toque em Conectar.'); };
-$('c-dia').value = $('c-dia').max = day(Date.now());
+$('perfil').onsubmit = ev => { ev.preventDefault(); const g = num($('p-g').value), gc = num($('p-gc').value), gv = num($('p-gv').value); db.profile = { h: +$('p-h').value, y: +$('p-y').value, s: $('p-s').value, g: g > 30 && g < 300 ? g : null, gc: gc > 40 && gc < 200 ? gc : null, gv: gv > 15 && gv < 90 ? gv : null, at: Date.now() }; save(); fillP(); Drive.push(); recado = ''; render(); };
 $('cintura').onsubmit = ev => { ev.preventDefault(); const cm = Math.round(num($('c-cm').value) * 10) / 10, d = $('c-dia').value, m = $('c-msg'), hoje = day(Date.now()); if (!Core.okCm(cm)) { m.textContent = 'Digite a cintura em centímetros, entre 40 e 200.'; return; } if (!d || d > hoje) { m.textContent = 'Escolha uma data até hoje.'; return; }
   if (demo) demo = null; add({ ts: d === hoje ? Date.now() : +new Date(d + 'T12:00:00'), cm, src: 'manual' }, false) ? (m.textContent = `${br(cm)} cm guardado em ${dshort(+new Date(d + 'T12:00:00'))}.`, $('c-cm').value = '') : m.textContent = 'Essa medida já estava guardada.'; };
 $('editp').onclick = () => { tab('pesar'); $('perfil').hidden = false; $('p-h').focus(); };
@@ -1308,14 +1385,14 @@ $('csvcopy').onclick = () => copy(csv(), $('dmsg')); $('imp').onclick = () => $(
 $('impf').onchange = async () => { const f = $('impf').files[0]; if (!f) return; try { const L = Core.fromCSV(await f.text()), k = L.filter(e => add(e, false)).length; $('dmsg').textContent = `${k} de ${L.length} medidas importadas.`; } catch (e) { $('dmsg').textContent = e.message; } $('impf').value = ''; };
 $('chip').onclick = () => Drive.login(); $('g-sync').onclick = () => Drive.login(); $('g-out').onclick = () => Drive.out();
 // Como app da tela inicial, o iPhone não carrega extensões: a pesagem abre no Safari e o resto funciona aqui
-$('nosafari').href = 'x-safari-' + location.href.split(/[?#]/)[0] + '#medir'; $('entrar').onclick = () => Drive.login();
+$('safari2').href = $('nosafari').href = 'x-safari-' + location.href.split(/[?#]/)[0] + '#medir'; $('entrar').onclick = () => Drive.login();
 if (APP && !db.on) { $('entrar').hidden = false; $('gopesar').hidden = true; $('e-t').textContent = 'Entre para ver seus dados'; $('e-p').textContent = 'O histórico, o perfil e o Garmin vêm do seu Drive.'; }
-const bt = () => { const b = !!navigator.bluetooth, a = APP && !b; $('nobt').hidden = b || a; $('noapp').hidden = !a; $('medir').hidden = a; $('connect').disabled = !b; }; bt(); [300, 1500, 4000].forEach(t => setTimeout(bt, t)); // a extensão pode entrar depois
+$('cancela').onclick = () => desiste('Pesagem cancelada.'); [300, 1500, 4000].forEach(t => setTimeout(medir, t)); // a extensão pode entrar depois
 let rw = innerWidth; addEventListener('resize', () => { if (innerWidth !== rw) { rw = innerWidth; render(); } });
-$('hoje').textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, c => c.toUpperCase());
+viraDia(); setInterval(viraDia, 3e4);
 fillP(); Garmin.wire(); $('gmnow').onclick = () => Garmin.pull(true); if (APP && !navigator.bluetooth) $('perfil').hidden = true; tab(location.hash === '#medir' ? 'pesar' : 'painel'); Garmin.pull(); Drive.show(); Drive.ready();
 addEventListener('hashchange', () => { if (location.hash === '#medir') tab('pesar'); });
-document.addEventListener('visibilitychange', () => { if (!document.hidden && Drive.live() && Date.now() - Drive.last() > 6e4) Drive.push(); }); // voltou da pesagem no Safari
+document.addEventListener('visibilitychange', () => { if (!document.hidden) viraDia(); if (!document.hidden && Drive.live() && Date.now() - Drive.last() > 6e4) Drive.push(); }); // voltou da pesagem no Safari
 if (/[?&]exemplo\b/.test(location.search)) { demo = example(); render(); }
 })();
 </script>

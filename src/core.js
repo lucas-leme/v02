@@ -258,11 +258,25 @@ const Core = (() => {
     const I = prev(last).map(imp).filter(v => v != null), now = imp(D[last]); let zi = null; if (now != null && I.length >= 10) zi = (now - med(I)) / Math.max(mad(I), 0.01);
     return { f, z: f / sd, zi, ts: D[last].ts, kg };
   }
+  /** A medida de cada manhã (4h às 12h): a primeira pesagem ou, se repetida em até 30 min, a última delas. */
+  function mornings(items) {
+    const M = new Map(); [...items].filter(e => e.kg).sort((a, b) => a.ts - b.ts).forEach(e => { const h = new Date(e.ts).getHours(); if (h < 4 || h >= 12) return; const d = Math.floor((e.ts - new Date(e.ts).getTimezoneOffset() * 60000) / 864e5), x = M.get(d); if (!x) M.set(d, { d, kg: e.kg, ts: e.ts, t0: e.ts }); else if (e.ts - x.t0 <= 18e5) { x.kg = e.kg; x.ts = e.ts; } });
+    return [...M.values()];
+  }
+  const pctl = (a, p) => { const s = [...a].sort((x, y) => x - y), i = p * (s.length - 1), k = Math.floor(i); return s[k] + (i - k) * ((s[k + 1] ?? s[k]) - s[k]); };
+  /** Mudança do dia. Tendência: média das manhãs com peso exp(-dias/7), em 42 dias. mt = tendência com o dia menos sem ele. lim = meia faixa entre os percentis 5 e 95 do desvio nas últimas 30 manhãs. */
+  function dayShift(items, ts) {
+    const D = mornings(items), d = Math.floor((ts - new Date(ts).getTimezoneOffset() * 60000) / 864e5), i = D.findIndex(x => x.d === d); if (i < 0) return D.some(x => x.d < d) ? { tarde: 1 } : null; if (!i) return null;
+    const ant = (j, com) => D.filter((x, k) => (k < j || com && k === j) && x.d >= D[j].d - 42), tr = (j, com) => { let a = 0, b = 0; ant(j, com).forEach(x => { const w = Math.exp((x.d - D[j].d) / 7); a += w * x.kg; b += w; }); return a / b; };
+    const o = { tot: D[i].kg - D[i - 1].kg, ts: D[i].ts, desde: D[i - 1].ts, ontem: D[i - 1].d === d - 1 }, n = ant(i).length; if (n < 4) return { ...o, falta: 4 - n };
+    const R = []; for (let j = i - 1; j >= 0 && R.length < 30; j--) if (ant(j).length >= 4) R.push(D[j].kg - tr(j)); const t = tr(i);
+    return { ...o, mt: tr(i, 1) - t, dev: D[i].kg - t, lim: R.length >= 10 ? (pctl(R, .95) - pctl(R, .05)) / 2 : null };
+  }
   /** Suor medido: pesagem até 2 h antes e até 90 min depois do treino. 10% da perda é respiração e metabolismo. */
   function sweat(a, items) {
     const t0 = +new Date(a.inicio), t1 = t0 + a.min * 60000, W = items.filter(e => e.kg).sort((x, y) => x.ts - y.ts), pre = W.filter(e => e.ts <= t0 + 6e5 && e.ts >= t0 - 72e5).pop(), pos = W.find(e => e.ts >= t1 - 6e5 && e.ts <= t1 + 54e5 && e !== pre);
     if (!pre || !pos || pos.ts <= pre.ts) return null; const dm = pre.kg - pos.kg; return { l: 0.9 * dm, pct: 100 * dm / pre.kg };
   }
-  return { med, mad, daily, balance, offTrend, sweat, same, okCm, isoLocal, toDoc, fromDoc, SHEET, toRow, fromRow, avg7, slope, hex, unhex, Decoder, advert, seqFrame, b1, b2, ac02Hello, ac27Hello, wla25, sun, derive, compose, segOk, ohm1, toCSV, fromCSV, findWeight, okSeq, COLS };
+  return { med, mad, daily, balance, offTrend, mornings, dayShift, sweat, same, okCm, isoLocal, toDoc, fromDoc, SHEET, toRow, fromRow, avg7, slope, hex, unhex, Decoder, advert, seqFrame, b1, b2, ac02Hello, ac27Hello, wla25, sun, derive, compose, segOk, ohm1, toCSV, fromCSV, findWeight, okSeq, COLS };
 })();
 if (typeof module !== 'undefined') module.exports = Core;

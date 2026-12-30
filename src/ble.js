@@ -17,8 +17,8 @@ const bytes = v => new Uint8Array(v.buffer.slice(v.byteOffset, v.byteOffset + v.
 
 function ingest(s, r, b, from) {
   if (!r) return;
-  if (r.t === 'live') { if (r.kg > 0) { showKg(r.kg); say('Medindo. Fique parado.'); } if (r.kg < 5 && s.saved) { s.saved = false; s.kg = s.ohm = null; } return; }
-  if (r.t === 'settled') { if (!(r.kg > 5)) return; if (!s.saved && s.kg == null) { s.kg = r.kg; showKg(r.kg); say('Peso travado. Continue em cima até medir a impedância.'); clearTimeout(s.timer); s.timer = setTimeout(() => finish(s), 40000); } else if (!s.saved) s.kg = r.kg; if (s.ohm != null) finish(s); return; }
+  if (r.t === 'live') { if (r.kg > 0) { if (r.kg > 5 && !s.saved && !anel && s.fez) abreAnel(s); showKg(r.kg); if (!s.saved && s.kg == null) etapa('peso'); } if (r.kg < 5 && s.saved) { s.saved = false; s.kg = s.ohm = null; } return; }
+  if (r.t === 'settled') { if (!(r.kg > 5)) return; if (!s.saved && s.kg == null) { if (!anel && s.fez) abreAnel(s); s.kg = r.kg; s.lockAt = Date.now(); showKg(r.kg); etapa('trava'); clearTimeout(s.timer); s.timer = setTimeout(() => finish(s), 40000); } else if (!s.saved) s.kg = r.kg; if (s.ohm != null) finish(s); return; }
   if (r.t === 'imp') { if (r.ohm > 0 && !s.saved) { s.ohm = r.ohm; if (s.kg != null) finish(s); } return; }
   if (r.t === 'stored') { if (r.kg > 5 && r.ts > 1577836800 && r.ts * 1000 < Date.now() + 864e5) add({ ts: r.ts * 1000, kg: r.kg, ohm: Core.ohm1(r.ohm), seg: Core.segOk(r.seg) ? r.seg : null, hr: r.hr || null, alg: r.alg, dev: s.dev.name, src: 'memoria da balanca' }, true) && keepRaw(r.ts * 1000, s, s.raw.filter(q => q[5].slice(0, 2) === s.raw[s.raw.length - 1][5].slice(0, 2)).slice(-3), 0); return; }
   if (r.t === 'result') {
@@ -29,11 +29,10 @@ function ingest(s, r, b, from) {
   }
 }
 function finish(s) {
-  clearTimeout(s.timer); if (s.saved || s.kg == null) return; s.saved = true;
+  clearTimeout(s.timer); if (s.saved || s.kg == null) return; s.saved = s.fez = true;
   const e = { ts: Date.now(), kg: s.kg, ohm: Core.ohm1(s.ohm), seg: Core.segOk(s.seg) ? s.seg : null, hr: s.hr || null, alg: s.alg, dev: s.dev.name, fatScale: s.fatScale || null, src: 'ao vivo' };
   log(`PESAGEM ${JSON.stringify(e)}`); add(e, false); keepRaw(e.ts, s, s.raw, 4000); showKg(e.kg);
-  say(e.ohm || e.seg || e.fatScale ? 'Pesagem salva.' : 'Peso salvo, sem impedância. Pés descalços e secos ajudam.');
-  showResult(e); s.kg = s.ohm = s.seg = s.hr = s.fatScale = null;
+  pronto(s, e); s.kg = s.ohm = s.seg = s.hr = s.fatScale = null;
 }
 const raw = (s, ch, r, b) => { s.raw.push([Date.now() - s.t0, ch, r ? r.t : '', r && r.kg != null ? r.kg : '', r && r.ohm != null ? r.ohm : '', Core.hex(b)]); if (s.raw.length > 3000) s.raw.shift(); };
 /** Guarda as mensagens da sessão junto da pesagem. Espera um pouco para pegar as que chegam depois do resultado. */
@@ -44,7 +43,7 @@ function add(e, quiet) {
   const same = x => Core.same(x, e);
   if (db.items.some(same) || (db.gone || []).some(same)) return false;
   e.id = e.ts + '-' + (e.cm ? 'c' : Math.round(e.kg * 1000)); db.items.push(e); save(); render(); Drive.push();
-  if (quiet) $('note').textContent = 'Também recuperei pesagens que estavam na memória da balança. Estão no Painel.';
+  if (quiet) { recado = 'Também recuperei uma pesagem que estava na memória da balança.'; }
   return true;
 }
 
@@ -63,7 +62,7 @@ async function hello(s, kind) {
   } else for (const f of kind === 'AC27' ? Core.ac27Hello(p, now(), off()) : Core.ac02Hello(p, new Date())) if (!await writeTo(s.w, f, kind + ' perfil')) return;
 }
 function onFrame(s, ch, b) {
-  const r = s.dec.feed(b); frames.push(b); if (frames.length > 3000) frames.shift();
+  if (s.cancel) return; s.rxAt = Date.now(); const r = s.dec.feed(b); frames.push(b); if (frames.length > 3000) frames.shift();
   raw(s, short(ch), r, b);
   log(`rx ${short(ch)} ${Core.hex(b)}${r ? ' ' + r.t + (r.kg ? ' ' + r.kg + 'kg' : '') + (r.ohm ? ' ' + r.ohm + 'ohm' : '') + (r.seg ? ' ' + r.seg.join('/') : '') : ''}`);
   s.got = true;
@@ -90,28 +89,29 @@ async function service(s, svc) {
   return chs;
 }
 async function connect(all) {
-  if (!navigator.bluetooth) { $('nobt').hidden = false; tab('pesar'); return; }
-  if (!db.profile) { tab('pesar'); $('perfil').hidden = false; $('p-h').focus(); say('Preencha o perfil primeiro.'); return; }
-  if (sess && sess.dev.gatt && sess.dev.gatt.connected) { sess.dev.gatt.disconnect(); return; }
+  if (!navigator.bluetooth) { pediuBt = true; tab('pesar'); return; }
+  if (!db.profile) { tab('pesar'); $('perfil').hidden = false; $('p-h').focus(); recado = 'Preencha o perfil primeiro.'; say(recado); return; }
+  if (sess) solta(sess); // cada pesagem começa numa conexão nova
   let dev;
   try {
     const opt = all ? { acceptAllDevices: true, optionalServices: SVC } : { filters: [{ services: [SVC[0]] }, ...NAMES.map(namePrefix => ({ namePrefix }))], optionalServices: SVC };
     if (/Chrome\//.test(navigator.userAgent)) opt.optionalManufacturerData = [0xa0ac, 0x28ac, 0x27ac, 0x02ac, 0x20ca, 0x11ca];
-    say('Escolha a balança na lista.'); dev = await navigator.bluetooth.requestDevice(opt);
-  } catch (e) { log(`escolha: ${e.name} ${e.message}`); say(e.name === 'NotFoundError' ? 'Nenhuma balança escolhida. Se ela não apareceu, use "Mostrar todos os aparelhos" em Ajustes.' : `O Bluetooth respondeu: ${e.name}: ${e.message}`); return; }
+    recado = ''; say('Escolha a balança na lista.'); dev = await navigator.bluetooth.requestDevice(opt);
+  } catch (e) { log(`escolha: ${e.name} ${e.message}`); fechaAnel(e.name === 'NotFoundError' ? 'Nenhuma balança escolhida. Se ela não apareceu, use "Mostrar todos os aparelhos" em Ajustes.' : `O Bluetooth respondeu: ${e.name}: ${e.message}`); return; }
   const s = sess = { dev, dec: new Core.Decoder(), seq: 0, kg: null, ohm: null, saved: false, raw: [], t0: Date.now() };
-  log(`==== aparelho "${dev.name || 'sem nome'}" | ${navigator.userAgent}`); $('note').textContent = ''; $('result').textContent = ''; showKg(null);
-  dev.addEventListener('gattserverdisconnected', () => { log('desconectou'); $('connect').textContent = 'Conectar à balança'; if (s.kg != null) finish(s); else if (!s.saved) say(s.got ? 'A balança desligou.' : 'A balança desligou antes de mandar dados.'); });
+  log(`==== aparelho "${dev.name || 'sem nome'}" | ${navigator.userAgent}`); demo = null; $('perfil').hidden = true; abreAnel(s);
+  dev.addEventListener('gattserverdisconnected', () => { log('desconectou'); if (s.cancel) return; if (s.kg != null) finish(s); else if (anel && anel.s === s && !s.saved) fechaAnel(s.fez ? '' : 'A balança desligou antes de travar o peso. Toque nela com o pé e tente de novo.'); });
   try {
-    dev.addEventListener('advertisementreceived', ev => { try { ev.manufacturerData && ev.manufacturerData.forEach((v, id) => { const b = bytes(v), k = id + Core.hex(b); if (k === s.lastAdv) return; s.lastAdv = k; frames.push(b); const r = Core.advert(id, b); raw(s, 'anuncio ' + id.toString(16).padStart(4, '0'), r, b); log(`anuncio id=${id.toString(16).padStart(4, '0')} ${Core.hex(b)}${r ? ' ' + JSON.stringify(r) : ''}`); ingest(s, r, b, 'adv'); }); } catch (e) { log('anuncio: ' + e.message); } });
+    dev.addEventListener('advertisementreceived', ev => { try { ev.manufacturerData && ev.manufacturerData.forEach((v, id) => { const b = bytes(v), k = id + Core.hex(b); if (k === s.lastAdv || s.cancel) return; s.lastAdv = k; frames.push(b); const r = Core.advert(id, b); raw(s, 'anuncio ' + id.toString(16).padStart(4, '0'), r, b); log(`anuncio id=${id.toString(16).padStart(4, '0')} ${Core.hex(b)}${r ? ' ' + JSON.stringify(r) : ''}`); ingest(s, r, b, 'adv'); }); } catch (e) { log('anuncio: ' + e.message); } });
     if (dev.watchAdvertisements) dev.watchAdvertisements().then(() => log('ouvindo anúncios'), e => log('anúncios indisponíveis: ' + e.message));
   } catch (e) { log('anúncios: ' + e.message); }
   let srv = null, why = '';
-  for (let i = 0; i < 3 && !srv; i++) try { say('Conectando. Suba na balança.'); srv = await dev.gatt.connect(); } catch (e) { why = `${e.name}: ${e.message}`; log(`conexão ${i + 1}: ${why}`); await wait(600); }
-  if (!srv) { say(`Não consegui conectar. Outro app pode estar usando a balança: feche o da Liti e o beacio, acorde a balança com o pé e tente de novo. (${why})`); return; }
-  $('connect').textContent = 'Desconectar'; log('conectado');
+  for (let i = 0; i < 3 && !srv && !s.cancel; i++) try { srv = await dev.gatt.connect(); } catch (e) { why = `${e.name}: ${e.message}`; log(`conexão ${i + 1}: ${why}`); await wait(600); }
+  if (s.cancel) { try { dev.gatt.disconnect(); } catch (_) {} return; }
+  if (!srv) { s.cancel = true; fechaAnel(`Não consegui conectar. Outro app pode estar usando a balança: feche o da Liti e o beacio, acorde a balança com o pé e tente de novo. (${why})`); return; }
+  s.rxAt = Date.now(); log('conectado');
   let main = null;
-  try { main = await gatt(() => srv.getPrimaryService(SVC[0])); await service(s, main); say('Conectado. Suba descalço e fique parado.'); } catch (e) { log('FFB0: ' + e.message); say('Conectei, mas não achei os dados da balança. (' + e.message + ')'); }
+  try { main = await gatt(() => srv.getPrimaryService(SVC[0])); await service(s, main); if (anel && anel.k === 'conectando') etapa('conectada'); } catch (e) { log('FFB0: ' + e.message); s.why = e.message; }
   if (main && s.w) { // sem quadros, tenta os cumprimentos das famílias antigas
     setTimeout(() => { if (!s.got && dev.gatt.connected) hello(s, s.third ? 'FFB3' : 'AC02'); }, 4000);
     if (!s.third) setTimeout(() => { if (!s.got && dev.gatt.connected) { s.hello = null; hello(s, 'AC27'); } }, 9000);
@@ -122,6 +122,6 @@ async function connect(all) {
     const chs = await service(s, o);
     if (short(o.uuid) === '180a') for (const c of chs) if (['2a24', '2a26', '2a27', '2a28', '2a29'].includes(short(c.uuid)) && c.properties.read) try { const b = bytes(await gatt(() => c.readValue())); log(`info ${short(c.uuid)} "${new TextDecoder().decode(b)}"`); } catch (_) {}
   } catch (e) { log(`serviço ${short(o.uuid)}: ${e.message}`); }
-  if (!main) say(s.w || others.length ? 'Conectei, mas não li os dados da balança. Copie o registro em Ajustes.' : 'Este aparelho não parece ser a balança.');
+  if (!main && !s.cancel && !s.got) desiste(s.w || others.length ? 'Conectei, mas não li os dados da balança. Copie o registro em Ajustes.' : 'Este aparelho não parece ser a balança.');
 }
 

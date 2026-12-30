@@ -48,15 +48,26 @@
     </div>
     <button class="pri" type="submit">Salvar perfil</button>
   </form>
-  <div class="panel scale" id="medir">
-    <p id="state" role="status" aria-live="polite">Feche o app da Liti antes de conectar.</p>
-    <p class="huge off"><span id="kg">0,0</span><small>kg</small></p>
+  <div class="panel scale" id="medir" data-e="antes">
+    <h1 id="m-tit">Sem pesagem hoje</h1>
+    <div id="anel" hidden><svg viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="112"/><circle id="arco" cx="120" cy="120" r="112"/></svg><p class="huge off"><span id="kg">0,0</span><small>kg</small></p></div>
+    <p id="state" role="status" aria-live="polite"></p>
+    <p class="mut" id="sub" hidden></p>
+    <div id="dia" hidden></div>
     <button type="button" class="pri" id="connect">Conectar à balança</button>
-    <div class="grid" id="result"></div>
+    <a class="btn" id="safari2" hidden>Pesar de novo no Safari</a>
+    <button type="button" id="cancela" hidden>Cancelar</button>
     <p class="mut" id="note"></p>
   </div>
-  <form class="panel" id="cintura" novalidate>
-    <h2>Cintura</h2>
+  <details class="panel" id="como"><summary>Como pesar</summary>
+    <ol class="steps">
+      <li>Feche o app da Liti por completo. A balança só fala com um aparelho por vez.</li>
+      <li>Toque na balança com o pé para ligar o visor e, em seguida, em Conectar.</li>
+      <li>Suba descalço e fique parado até o anel fechar. Costuma levar uns 20 segundos depois que o peso trava.</li>
+    </ol>
+  </details>
+  <details class="panel" id="cinturad"><summary>Registrar cintura</summary>
+  <form id="cintura" novalidate>
     <p class="mut">Meça sempre no mesmo ponto, depois de soltar o ar.</p>
     <div class="row">
       <label>Medida (cm)<input id="c-cm" type="text" inputmode="decimal" autocomplete="off" placeholder="ex.: 88,5"></label>
@@ -64,12 +75,7 @@
     </div>
     <button class="pri" type="submit">Salvar cintura</button>
     <p class="mut" id="c-msg" role="status"></p>
-  </form>
-  <ol class="panel steps">
-    <li>Feche o app da Liti por completo. A balança só fala com um aparelho por vez.</li>
-    <li>Toque na balança com o pé para ligar o visor e, em seguida, em Conectar.</li>
-    <li>Suba descalço e fique parado até aparecer "Pesagem salva". Pode levar uns 25 segundos depois que o peso trava.</li>
-  </ol>
+  </form></details>
 </section>
 
 <section id="tab-ajustes" aria-label="Ajustes" hidden>

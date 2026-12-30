@@ -44,17 +44,10 @@ const val = (m, v) => br(v, m.d) + (m.u ? ' ' + m.u : '');
 /*TELA*/
 /*CAUSAS*/
 /*PLANO*/
+/*MEDIR*/
 // ---- Cintura, medida à mão
 const day = t => Core.isoLocal(t).slice(0, 10);
-function goWaist() { tab('pesar'); $('cintura').scrollIntoView({ block: 'center' }); $('c-cm').focus(); }
-function cell(l, v) { const d = he('div'); d.append(he('b', '', v), he('span', '', l)); return d; }
-function showResult(e) {
-  const c = Core.compose(e, profAt(e)), g = $('result'); g.textContent = ''; if (!c) return;
-  g.append(cell('IMC', br(c.bmi)));
-  if (c.formula) { g.append(cell('Gordura', br(c.fatPct) + '%'), cell('Massa magra', br(c.ffm) + ' kg')); if (c.skeletalKg) g.append(cell('Músculo', br(c.skeletalKg) + ' kg')); if (c.visceral) g.append(cell('Visceral', br(c.visceral, 0))); if (c.waterPct) g.append(cell('Água', br(c.waterPct) + '%')); }
-  if (e.ohm) g.append(cell('Impedância', br(e.ohm, 0) + ' Ω')); if (e.hr) g.append(cell('Batimentos', br(e.hr, 0)));
-  $('note').textContent = c.formula === 'WLA25' ? 'Gordura calculada com a fórmula WLA25 do fabricante. Compare com o app da Liti.' : c.formula === 'Sun2003+Janssen2000' ? 'Estimativa por fórmulas publicadas (Sun 2003 e Janssen 2000), feitas para medição mão a pé. Pode diferir do app da Liti; olhe a tendência.' : c.formula ? 'Gordura informada pela própria balança.' : '';
-}
+function goWaist() { tab('pesar'); $('cinturad').open = true; $('cintura').scrollIntoView({ block: 'center' }); $('c-cm').focus(); }
 function example() { // série inventada, sempre rotulada como exemplo
   let s = 7; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647, items = [], now = new Date(); now.setHours(7, 10, 0, 0);
   for (let d = 200; d >= 0; d--) { if (rnd() < (d < 30 ? 0.12 : 0.42)) continue; const k = 1 - d / 200, kg = 78 - 5.2 * k + 0.5 * Math.sin(d / 9) + (rnd() - .5) * 0.9, f = (0.245 - 0.045 * k) * kg + (rnd() - .5) * 0.5; items.push({ ts: +now - d * DAY + Math.round(rnd() * 40) * 6e4, kg: Math.round(kg * 100) / 100, fatEx: f, src: 'exemplo' }); if (d % 9 === 2) items.push({ ts: +now - d * DAY + 36e5, cm: Math.round((91 - 5.5 * k + (rnd() - .5) * 1.1) * 2) / 2, src: 'manual' }); }
@@ -71,8 +64,7 @@ function tab(t, volta) {
 document.querySelectorAll('nav button').forEach(b => { b.onclick = () => tab(b.dataset.t); }); $('volta').onclick = () => tab('painel', 1); $('volta2').onclick = () => tab('causas', 1);
 const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : null; };
 const fillP = () => { const p = db.profile; $('perfil').hidden = !!p; if (p) { $('p-h').value = p.h; $('p-y').value = p.y; $('p-s').value = p.s; for (const [k, q] of [['g', 'g'], ['gc', 'gc'], ['gv', 'gv']]) $('p-' + k).value = p[q] ? String(p[q]).replace('.', ',') : ''; } };
-$('perfil').onsubmit = ev => { ev.preventDefault(); const g = num($('p-g').value), gc = num($('p-gc').value), gv = num($('p-gv').value); db.profile = { h: +$('p-h').value, y: +$('p-y').value, s: $('p-s').value, g: g > 30 && g < 300 ? g : null, gc: gc > 40 && gc < 200 ? gc : null, gv: gv > 15 && gv < 90 ? gv : null, at: Date.now() }; save(); fillP(); Drive.push(); say('Perfil salvo. Acorde a balança e toque em Conectar.'); };
-$('c-dia').value = $('c-dia').max = day(Date.now());
+$('perfil').onsubmit = ev => { ev.preventDefault(); const g = num($('p-g').value), gc = num($('p-gc').value), gv = num($('p-gv').value); db.profile = { h: +$('p-h').value, y: +$('p-y').value, s: $('p-s').value, g: g > 30 && g < 300 ? g : null, gc: gc > 40 && gc < 200 ? gc : null, gv: gv > 15 && gv < 90 ? gv : null, at: Date.now() }; save(); fillP(); Drive.push(); recado = ''; render(); };
 $('cintura').onsubmit = ev => { ev.preventDefault(); const cm = Math.round(num($('c-cm').value) * 10) / 10, d = $('c-dia').value, m = $('c-msg'), hoje = day(Date.now()); if (!Core.okCm(cm)) { m.textContent = 'Digite a cintura em centímetros, entre 40 e 200.'; return; } if (!d || d > hoje) { m.textContent = 'Escolha uma data até hoje.'; return; }
   if (demo) demo = null; add({ ts: d === hoje ? Date.now() : +new Date(d + 'T12:00:00'), cm, src: 'manual' }, false) ? (m.textContent = `${br(cm)} cm guardado em ${dshort(+new Date(d + 'T12:00:00'))}.`, $('c-cm').value = '') : m.textContent = 'Essa medida já estava guardada.'; };
 $('editp').onclick = () => { tab('pesar'); $('perfil').hidden = false; $('p-h').focus(); };
@@ -92,12 +84,12 @@ $('csvcopy').onclick = () => copy(csv(), $('dmsg')); $('imp').onclick = () => $(
 $('impf').onchange = async () => { const f = $('impf').files[0]; if (!f) return; try { const L = Core.fromCSV(await f.text()), k = L.filter(e => add(e, false)).length; $('dmsg').textContent = `${k} de ${L.length} medidas importadas.`; } catch (e) { $('dmsg').textContent = e.message; } $('impf').value = ''; };
 $('chip').onclick = () => Drive.login(); $('g-sync').onclick = () => Drive.login(); $('g-out').onclick = () => Drive.out();
 // Como app da tela inicial, o iPhone não carrega extensões: a pesagem abre no Safari e o resto funciona aqui
-$('nosafari').href = 'x-safari-' + location.href.split(/[?#]/)[0] + '#medir'; $('entrar').onclick = () => Drive.login();
+$('safari2').href = $('nosafari').href = 'x-safari-' + location.href.split(/[?#]/)[0] + '#medir'; $('entrar').onclick = () => Drive.login();
 if (APP && !db.on) { $('entrar').hidden = false; $('gopesar').hidden = true; $('e-t').textContent = 'Entre para ver seus dados'; $('e-p').textContent = 'O histórico, o perfil e o Garmin vêm do seu Drive.'; }
-const bt = () => { const b = !!navigator.bluetooth, a = APP && !b; $('nobt').hidden = b || a; $('noapp').hidden = !a; $('medir').hidden = a; $('connect').disabled = !b; }; bt(); [300, 1500, 4000].forEach(t => setTimeout(bt, t)); // a extensão pode entrar depois
+$('cancela').onclick = () => desiste('Pesagem cancelada.'); [300, 1500, 4000].forEach(t => setTimeout(medir, t)); // a extensão pode entrar depois
 let rw = innerWidth; addEventListener('resize', () => { if (innerWidth !== rw) { rw = innerWidth; render(); } });
-$('hoje').textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, c => c.toUpperCase());
+viraDia(); setInterval(viraDia, 3e4);
 fillP(); Garmin.wire(); $('gmnow').onclick = () => Garmin.pull(true); if (APP && !navigator.bluetooth) $('perfil').hidden = true; tab(location.hash === '#medir' ? 'pesar' : 'painel'); Garmin.pull(); Drive.show(); Drive.ready();
 addEventListener('hashchange', () => { if (location.hash === '#medir') tab('pesar'); });
-document.addEventListener('visibilitychange', () => { if (!document.hidden && Drive.live() && Date.now() - Drive.last() > 6e4) Drive.push(); }); // voltou da pesagem no Safari
+document.addEventListener('visibilitychange', () => { if (!document.hidden) viraDia(); if (!document.hidden && Drive.live() && Date.now() - Drive.last() > 6e4) Drive.push(); }); // voltou da pesagem no Safari
 if (/[?&]exemplo\b/.test(location.search)) { demo = example(); render(); }

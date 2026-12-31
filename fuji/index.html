@@ -127,29 +127,29 @@ body.comb{padding-bottom:calc(210px + env(safe-area-inset-bottom))}body.semb{pad
   <div id="hist"><h2>Cópias neste iPhone</h2><div id="copias"></div></div>
 </section>
 <section data-t="gravar" hidden>
-  <h1>Gravar Sol Alto na C4</h1>
-  <p class="mut">Primeiro teste de gravação, só na C4. A câmera recebe todos os ajustes de volta, com a C4 trocada. Nada é enviado antes de você confirmar na próxima tela.</p>
+  <h1 id="g-h"></h1>
+  <p class="mut" id="g-p"></p>
   <ol class="portas">
     <li id="g2"><strong id="g2-s"></strong><span id="g2-t" class="mut">Em <b>IMAGE QUALITY SETTING</b>, <b>EDIT/SAVE CUSTOM SETTING</b>, crie a C4 com qualquer ajuste. Se ela já existir, mude só o Color. Comparando as duas leituras, a página confere a proteção do arquivo sem enviar nada.</span><span id="g2-n" class="ruim" hidden>A última comparação não fechou. Copie o registro e me mande antes de seguir.</span><button type="button" id="g2-b">Ler de novo</button></li>
     <li id="g1"><strong id="g1-s"></strong><button type="button" id="g1-b">Guardar cópia</button></li>
   </ol>
-  <h2>O que muda na C4</h2><dl id="g-dl"></dl><p class="ruim" id="g-por" hidden></p>
+  <h2 id="g-h2"></h2><dl id="g-dl"></dl><p class="ruim" id="g-por" hidden></p>
   <p class="nota" id="g-sub" hidden></p>
   <button type="button" class="pri" id="g-ir">Continuar</button>
-  <div class="dupla"><button type="button" class="txt" id="g-sai">Voltar</button><button type="button" class="txt" id="g-volta" hidden>Voltar a C4 como estava</button></div>
+  <div class="dupla"><button type="button" class="txt" id="g-sai">Voltar</button><button type="button" class="txt" id="g-volta" hidden>Desfazer a última gravação</button></div>
 </section>
 <section data-t="confirma" hidden>
   <h1>Enviar para a câmera?</h1>
-  <p>Isto grava a receita Sol Alto na C4 e reenvia todos os outros ajustes como estão agora.</p>
+  <p id="c-p"></p>
   <p class="nota" id="c-sub" hidden></p>
-  <p class="nota"><strong>Não encontrei nenhum teste publicado de gravação na X-T30 II.</strong> A página lê a câmera antes, guarda a cópia e confere depois. Se a câmera aceitar um arquivo errado, os ajustes podem ficar diferentes, e a volta pela cópia também não foi testada neste modelo.</p>
+  <p class="nota" id="c-n"><strong>Não encontrei nenhum teste publicado de gravação na X-T30 II.</strong> A página lê a câmera antes, guarda a cópia e confere depois. Se a câmera aceitar um arquivo errado, os ajustes podem ficar diferentes, e a volta pela cópia também não foi testada neste modelo.</p>
   <ol class="prep"><li>Bateria cheia e cabo USB fora da câmera.</li><li>Câmera ligada, fora do menu e perto do iPhone.</li><li>Esta tela aberta até o fim.</li></ol>
   <button type="button" class="pri" id="c-envia">Enviar para a câmera</button><div class="dupla"><button type="button" class="txt" id="c-volta">Ainda não</button></div>
 </section>
 <section data-t="feito" hidden>
   <h1 id="f-t"></h1><ul id="f-l"></ul>
   <p id="f-p" class="mut">Agora desligue e ligue a câmera, abra a C4 e veja se os ajustes continuam lá.</p>
-  <button type="button" class="pri" id="f-ver">Ver receitas</button><button type="button" id="f-inteira" hidden>Devolver a cópia de antes</button><button type="button" id="f-volta" hidden>Voltar a C4 como estava</button><button type="button" id="f-reg">Copiar registro</button>
+  <button type="button" class="pri" id="f-ver">Ver receitas</button><button type="button" id="f-plano" hidden>Escolher outras receitas</button><button type="button" id="f-inteira" hidden>Devolver a cópia de antes</button><button type="button" id="f-volta" hidden>Desfazer esta gravação</button><button type="button" id="f-reg">Copiar registro</button>
 </section>
 <details id="diag"><summary>Registro técnico</summary><pre id="log"></pre><button type="button" id="copialog">Copiar registro</button><label class="arq">Abrir cópia guardada<input type="file" id="importa" accept=".json,application/json"></label></details>
 </main>
@@ -289,31 +289,35 @@ const Core = (() => {
     const b = a.slice(); let d = 0; for (const [i, v] of Object.entries(W)) { d += v - b[i]; b[i] = v; }
     const s = (u16(a, SOMA) + d) & 0xffff; b[SOMA] = s & 255; b[SOMA + 1] = s >> 8; return b;
   }
-  /** Última trava: compara o que vai sair com o que a câmera acabou de mandar. Fora da C4 e da soma, tudo tem de ser igual. */
-  function guarda(novo, atual) {
+  /** Última trava: compara o que vai sair com o que a câmera acabou de mandar. Fora das memórias pedidas (M) e da soma, tudo tem de ser igual. */
+  const lugares = M => M.map(n => 'C' + n).join(', ').replace(/, ([^,]*)$/, ' e $1');
+  function guarda(novo, atual, M = [4]) {
+    if (!M.length || M.some(n => !(Number.isInteger(n) && n >= 1 && n <= 7))) throw Error('memória inválida');
     if (!confere(novo).ok || !mesma(novo, atual)) throw Error('o arquivo não é desta câmera');
-    const [p, q] = banco(4), fora = difere(novo, atual).filter(i => !(i >= p && i < q) && i !== SOMA && i !== SOMA + 1);
-    if (fora.length) throw Error(`${fora.length} bytes fora da C4 mudariam`);
+    const B = M.map(banco), fora = difere(novo, atual).filter(i => !B.some(([p, q]) => i >= p && i < q) && i !== SOMA && i !== SOMA + 1);
+    if (fora.length) throw Error(`${fora.length} bytes fora de ${lugares(M)} mudariam`);
     if (constante(novo) !== constante(atual)) throw Error('a soma de controle não fecha');
     const nomes = memorias(novo).reduce((n, m) => n + (m.nome || '').length, 0); if (nomes > 95) throw Error('os nomes das memórias somam letras demais');
     return true;
   }
   const plano = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).sort()) : x);
-  /** Receita na C4. Devolve o arquivo novo, já conferido e lido de volta. */
-  function planeja(a, nome, s) {
-    const novo = troca(a, codifica(4, nome, s)); guarda(novo, a);
-    const m = memoria(novo, 4); if (m.estado !== 'lida' || m.nome !== nome || plano(m.s) !== plano(s)) throw Error('o arquivo novo não abre como a receita');
+  /** Receitas em uma ou mais memórias: L = [{ n, nome, s }]. Devolve o arquivo novo, já conferido e lido de volta. */
+  function planejaVarias(a, L) {
+    const M = L.map(x => x.n); if (new Set(M).size !== M.length) throw Error('memória repetida');
+    const novo = troca(a, Object.assign({}, ...L.map(x => codifica(x.n, x.nome, x.s)))); guarda(novo, a, M);
+    for (const { n, nome, s } of L) { const m = memoria(novo, n); if (m.estado !== 'lida' || m.nome !== nome || plano(m.s) !== plano(s)) throw Error(`o arquivo novo não abre como a receita da C${n}`); }
     return novo;
   }
-  /** A C4 de uma cópia antiga, dentro do arquivo de agora. */
-  function volta(a, antiga) {
+  const planeja = (a, nome, s) => planejaVarias(a, [{ n: 4, nome, s }]);
+  /** As memórias M de uma cópia antiga, dentro do arquivo de agora. */
+  function volta(a, antiga, M = [4]) {
     if (!mesma(a, antiga)) throw Error('a cópia é de outra câmera');
-    const [p, q] = banco(4), W = {}; for (let i = p; i < q; i++) if (a[i] !== antiga[i]) W[i] = antiga[i];
-    const novo = troca(a, W); guarda(novo, a); return novo;
+    const W = {}; for (const [p, q] of M.map(banco)) for (let i = p; i < q; i++) if (a[i] !== antiga[i]) W[i] = antiga[i];
+    const novo = troca(a, W); guarda(novo, a, M); return novo;
   }
-  /** Depois de gravar: a C4 ficou como pedida? As outras seis ficaram iguais? E o resto? */
-  function compara(lido, novo, antes) {
-    return { c4: bancoIgual(lido, novo, 4), outras: [1, 2, 3, 5, 6, 7].filter(n => !bancoIgual(lido, antes, n)), fora: difere(lido, antes).filter(i => i < BANCO0 && (i < SOMA || i >= SOMA + 4)) };
+  /** Depois de gravar: as memórias pedidas ficaram certas? As outras ficaram iguais? E o resto? */
+  function compara(lido, novo, antes, M = [4]) {
+    return { erradas: M.filter(n => !bancoIgual(lido, novo, n)), outras: [1, 2, 3, 4, 5, 6, 7].filter(n => !M.includes(n) && !bancoIgual(lido, antes, n)), fora: difere(lido, antes).filter(i => i < BANCO0 && (i < SOMA || i >= SOMA + 4)) };
   }
 
   // ---- envio
@@ -357,7 +361,7 @@ const Core = (() => {
     return L;
   }
   const texto = M => M.map(m => `C${m.n}${m.nome ? ' ' + m.nome : ''}\n` + (m.estado === 'vazia' ? 'vazia' : m.estado === 'duvida' ? `não lida: ${m.por}` : linhas(m).map(l => `${l[0]}: ${l[1]}`).join('\n'))).join('\n\n');
-  return { TAM, hex, u16, u32, junta, b64, deB64, anuncio, digitado, pedaco, monta, abre, confere, constante, mesma, prova, codifica, troca, guarda, planeja, volta, compara, fecha, folga, quadros, ficha, bancoIgual, memoria, memorias, linhas, texto, TIT, branco, desvio, n1, BANCO0, BANCO, SOMA, FILMES, WB, COR, GRAO, DR, PRI, FORCA };
+  return { TAM, hex, u16, u32, junta, b64, deB64, anuncio, digitado, pedaco, monta, abre, confere, constante, mesma, prova, codifica, troca, guarda, planeja, planejaVarias, lugares, volta, compara, fecha, folga, quadros, ficha, bancoIgual, memoria, memorias, linhas, texto, TIT, branco, desvio, n1, BANCO0, BANCO, SOMA, FILMES, WB, COR, GRAO, DR, PRI, FORCA };
 })();
 
 // Conversa por Bluetooth: parear, baixar a cópia dos ajustes e, só com um envio aprovado, devolver o arquivo com a C4 trocada.
@@ -500,10 +504,10 @@ const Camera = (() => {
     }
 
     /** Envia um arquivo inteiro. `atual` é a cópia que a câmera acabou de mandar nesta mesma conexão.
-     *  inteira = false: só passa se a única diferença for a C4 e a soma. inteira = true: devolve uma cópia feita pela própria câmera. */
-    async function enviar(z, atual, inteira) {
+     *  inteira = false: só passa se a única diferença forem as memórias M e a soma. inteira = true: devolve uma cópia feita pela própria câmera. */
+    async function enviar(z, atual, inteira, M) {
       z = Core.folga(z); const a = await Core.abre(z);
-      try { if (inteira) { if (!Core.confere(a).ok || !Core.mesma(a, atual)) throw Error('a cópia não é desta câmera'); } else Core.guarda(a, atual); } catch (e) { throw new Falha('trava', e.message); }
+      try { if (inteira) { if (!Core.confere(a).ok || !Core.mesma(a, atual)) throw Error('a cópia não é desta câmera'); } else Core.guarda(a, atual, M); } catch (e) { throw new Falha('trava', e.message); }
       let Q; try { Q = Core.quadros(z); } catch (_) { throw new Falha('tamanho', 'O arquivo não coube nos pedaços.'); }
       const F = Core.ficha(z.length); let n = 0, comecou = false, fim = false;
       livre = (u, v) => u === U.resultado ? igual([2, 0])(v) : u === U.pedidoG ? igual([1, 0])(v) : u === U.ficha ? igual(F)(v) : u === U.dados ? n < Q.length && igual(Q[n])(v) : false;
@@ -535,11 +539,11 @@ const Camera = (() => {
   async function ler(dev, id, o) { const s = await abrir(dev, id, o); try { return await s.baixar(); } finally { s.fechar(); } }
 
   /** Lê, deixa `prepara(leitura)` montar o que vai (ou desistir com erro), envia e lê de novo. */
-  async function gravar(dev, id, o, prepara, inteira) {
+  async function gravar(dev, id, o, prepara, inteira, M) {
     let s = await abrir(dev, id, o, true), erro = null, lido = null; const antes = await s.baixar().catch(e => { s.fechar(); throw e; });
     try {
       const z = await prepara(antes);
-      try { await s.enviar(z, antes.arquivo, inteira); } catch (e) { if (!e.comecou) throw e; erro = e; o.log(`envio parou: ${e.tipo || e.name} ${e.message}`); }
+      try { await s.enviar(z, antes.arquivo, inteira, M); } catch (e) { if (!e.comecou) throw e; erro = e; o.log(`envio parou: ${e.tipo || e.name} ${e.message}`); }
       o.passo('conferir');
       for (const t of [2000, 3000, 6000]) {
         await espera(t);
@@ -568,7 +572,7 @@ function mostra() {
   const M = atual.M, lidas = M.filter(m => m.estado === 'lida').length, duv = M.filter(m => m.estado === 'duvida').length;
   $('aviso').hidden = !duv; $('aviso').textContent = duv ? `Não entendi ${duv === 1 ? 'uma memória' : duv + ' memórias'}. A cópia está inteira mesmo assim: copie o registro e me mande.` : '';
   $('titulo').textContent = lidas === 7 ? 'Suas sete receitas' : lidas === 1 ? 'Uma receita na câmera' : lidas ? `${lidas} receitas na câmera` : 'Nenhuma receita lida';
-  desenha(M); $('irgravar').hidden = false; $('hist').hidden = exemplo || db.copias.length < 2; const ul = $('copias'); ul.replaceChildren();
+  desenha(M); $('irgravar').textContent = testada() ? 'Escolher receitas para enviar' : 'Gravar na C4'; $('hist').hidden = exemplo || db.copias.length < 2; const ul = $('copias'); ul.replaceChildren();
   db.copias.forEach((c, i) => { const b = el('button', 'linha', null); b.type = 'button'; b.append(el('span', '', quando(c.ts)), el('span', 'mut', c.ts === atual.ts ? 'aberta' : 'abrir')); b.onclick = () => abreCopia(i); ul.append(b); });
   tela('receitas');
 }
@@ -607,7 +611,7 @@ let PASSOS = LER, acao = null;
 function passo(k, n, de) {
   $('cancela').hidden = ['enviar', 'conferir'].includes(k); $('naofeche').hidden = !['preparar', 'enviar', 'conferir'].includes(k);
   const at = PASSOS.findIndex(p => p[0] === k); $('passos').replaceChildren(...PASSOS.map(([, t], i) => { const li = el('li', i < at ? 'ok' : i === at ? 'agora' : '', t); if (i === at) li.setAttribute('aria-current', 'step'); return li; }));
-  $('fase').textContent = k === 'enviar' ? `Parte ${n} de ${de}` : k === 'conferir' ? 'Conferindo se só a C4 mudou' : k === 'codigo' ? 'Procurando o código de pareamento' : k === 'baixar' && n ? `Baixando, parte ${n}` : k === 'parear' ? 'Se aparecer um número, confirme no iPhone e na câmera' : k === 'pedir' || k === 'preparar' ? 'Saia do menu da câmera e aperte o disparador até a metade' : 'Deixe a câmera perto do iPhone';
+  $('fase').textContent = k === 'enviar' ? `Parte ${n} de ${de}` : k === 'conferir' ? `Conferindo se só ${acao && acao.M ? Core.lugares(acao.M) : 'a C4'} ${acao && acao.M && acao.M.length > 1 ? 'mudaram' : 'mudou'}` : k === 'codigo' ? 'Procurando o código de pareamento' : k === 'baixar' && n ? `Baixando, parte ${n}` : k === 'parear' ? 'Se aparecer um número, confirme no iPhone e na câmera' : k === 'pedir' || k === 'preparar' ? 'Saia do menu da câmera e aperte o disparador até a metade' : 'Deixe a câmera perto do iPhone';
 }
 const ERROS = {
   conexao: 'Não consegui conectar. Feche o aplicativo da Fujifilm e o app Beacio, ligue a câmera e tente de novo.',
@@ -644,8 +648,16 @@ async function seguir(id) {
   } catch (e) { if (s.cancelada) return falhou({ tipo: 'cancelada', message: 'pelo botão' }, s); if (e.tipo === 'sem-chave') { tela('codigo'); return; } if (e.tipo === 'chave') { db.id = null; salva(); } falhou(e, s); }
 }
 
-// ---- gravar: só a C4, só depois da prova e do toque em Enviar
-const RECEITA = { nome: 'SOL ALTO', s: {"filmSimulation": "VELVIA", "dynamicRange": "DR200", "dRangePriority": "OFF", "grain": {"strength": "OFF"}, "colorChromeEffect": "STRONG", "colorChromeFXBlue": "WEAK", "whiteBalance": {"mode": "DAYLIGHT", "shiftRed": 0, "shiftBlue": -1}, "highlightTone": -1.5, "shadowTone": 0.5, "color": 2, "sharpness": 1, "highISONR": -4, "clarity": 0} };
+// ---- gravar: só depois da prova da soma e do toque em Enviar. A primeira vez é só na C4; as outras memórias abrem quando a página confere que ela deu certo
+const RECEITA = { n: 4, nome: 'SOL ALTO', rotulo: 'Sol Alto', s: {"filmSimulation": "VELVIA", "dynamicRange": "DR200", "dRangePriority": "OFF", "grain": {"strength": "OFF"}, "colorChromeEffect": "STRONG", "colorChromeFXBlue": "WEAK", "whiteBalance": {"mode": "DAYLIGHT", "shiftRed": 0, "shiftBlue": -1}, "highlightTone": -1.5, "shadowTone": 0.5, "color": 2, "sharpness": 1, "highISONR": -4, "clarity": 0} };
+/** O que vai na próxima gravação: [{ n, nome, rotulo, s }]. */
+let pedido = [RECEITA];
+const testada = () => !!db.testada && !!db.copias[0] && db.testada.firmware === db.copias[0].firmware, M7 = () => pedido.map(x => x.n);
+/** O teste pode ter sido feito na versão anterior da página, que não anotava o resultado: a cópia de antes e a de depois mostram. */
+async function achaTeste() {
+  if (db.testada || !db.antes) return; try { const a = await abreDe(db.antes), alvo = Core.planeja(a, RECEITA.nome, RECEITA.s); if (Core.bancoIgual(a, alvo, 4)) return;
+    for (const c of db.copias) if (c.ts > db.antes.ts) { const d = await abreDe(c); if (Core.mesma(a, d) && [1, 2, 3, 4, 5, 6, 7].every(n => Core.bancoIgual(d, alvo, n))) { db.testada = { ts: c.ts, firmware: c.firmware }; log('teste da C4 achado nas cópias'); salva(); return; } } } catch (e) { log('teste: ' + e.message); }
+}
 let voltaG = false;
 const abreDe = c => Core.abre(Core.deB64(c.z));
 /** Procura, nas cópias guardadas, uma leitura anterior que prove a regra da soma com a de agora. */
@@ -660,16 +672,18 @@ async function provar(a) {
 const provada = c => !!db.prova && db.prova.firmware === c.firmware;
 async function irGravar() {
   const c = db.copias[0]; if (!c) return; let a, novo, por = '';
-  try { a = await abreDe(c); novo = Core.planeja(a, RECEITA.nome, RECEITA.s); } catch (e) { por = e.message; log('plano: ' + por); }
-  const g1 = !!c.guardada, g2 = provada(c), m = a && Core.memoria(a, 4), feito = novo && Core.bancoIgual(a, novo, 4);
+  try { a = await abreDe(c); novo = Core.planejaVarias(a, pedido); } catch (e) { por = e.message; log('plano: ' + por); }
+  const g1 = !!c.guardada, g2 = provada(c), so = pedido.length === 1 && pedido[0], m = a && so && Core.memoria(a, so.n), feito = novo && pedido.every(x => Core.bancoIgual(a, novo, x.n)), lug = Core.lugares(M7()), teste = !testada();
+  $('g-h').textContent = so ? `Gravar ${so.rotulo} na C${so.n}` : `Gravar ${pedido.length} receitas`; $('g-p').textContent = (teste ? 'Primeiro teste de gravação, só na C4. Quando ele der certo, o envio das outras memórias é liberado. ' : '') + `A câmera recebe todos os ajustes de volta, com ${so ? 'a ' : ''}${lug} ${so ? 'trocada' : 'trocadas'}. Nada é enviado antes de você confirmar na próxima tela.`; $('g-h2').textContent = `O que muda ${so ? 'na' : 'em'} ${lug}`; $('c-p').textContent = so ? `Isto grava a receita ${so.rotulo} na C${so.n} e reenvia todos os outros ajustes como estão agora.` : `Isto grava ${pedido.length} receitas, em ${lug}, e reenvia todos os outros ajustes como estão agora.`; $('c-n').hidden = !teste;
   $('g1').className = g1 ? 'ok' : ''; $('g2').className = g2 ? 'ok' : ''; $('g1-b').hidden = g1; $('g2-b').hidden = $('g2-t').hidden = g2; $('g2-n').hidden = g2 || !db.falhou;
   $('g1-s').textContent = g1 ? 'Cópia guardada fora do Safari' : 'Guarde a cópia fora do Safari'; $('g2-s').textContent = g2 ? 'Regra de proteção conferida na sua câmera' : 'Crie a C4 na câmera e leia de novo';
   const dl = $('g-dl'); dl.replaceChildren();
-  if (novo) { const A = m.estado === 'lida' ? Object.fromEntries(Core.linhas(m).map(l => [l[0], l[1]])) : {}, L = [['Nome', m.nome || 'sem nome', RECEITA.nome], ...Core.linhas(Core.memoria(novo, 4)).map(l => [l[0], A[l[0]] || '?', l[1]])];
+  if (novo && !so) for (const x of pedido) { const v = Core.memoria(a, x.n), r = el('div'), d = el('dd'); d.append(el('span', 'mut', nome(v) + ' → '), x.rotulo); r.append(el('dt', '', 'C' + x.n), d); dl.append(r); }
+  if (novo && so) { const A = m.estado === 'lida' ? Object.fromEntries(Core.linhas(m).map(l => [l[0], l[1]])) : {}, L = [['Nome', m.nome || 'sem nome', so.nome], ...Core.linhas(Core.memoria(novo, so.n)).map(l => [l[0], A[l[0]] || '?', l[1]])];
     for (const [k, x, y] of L) if (x !== y) { const r = el('div'), d = el('dd'); d.append(el('span', 'mut', x + ' → '), y); r.append(el('dt', '', k), d); dl.append(r); } }
-  $('g-por').hidden = !por && !feito; $('g-por').textContent = por ? `Não consigo preparar a gravação: ${por}.` : feito ? 'A C4 já está com esta receita.' : '';
+  $('g-por').hidden = !por && !feito; $('g-por').textContent = por ? `Não consigo preparar a gravação: ${por}.` : feito ? (so ? `A C${so.n} já está com esta receita.` : 'A câmera já está com estas receitas.') : '';
   // o que ele tiver posto na C4 sai: diz o nome, para a troca nunca ser surpresa
-  const f = m && m.estado === 'lida' && !m.nome && m.s.filmSimulation === 'PROVIA' && !m.s.color && !m.s.highlightTone && !m.s.shadowTone, sai = !m || feito || m.estado === 'vazia' || f ? '' : m.estado === 'lida' ? `A C4 tem hoje ${m.nome ? 'a receita ' + m.nome : 'uma receita sem nome'}. A Sol Alto entra no lugar dela. A cópia guarda a de agora, e a volta pela cópia ainda não foi testada na sua câmera: se quiser ficar com ela, anote os ajustes antes.` : 'Não consegui ler o que está na C4 hoje. A Sol Alto entra no lugar.';
+  const f = m && m.estado === 'lida' && !m.nome && m.s.filmSimulation === 'PROVIA' && !m.s.color && !m.s.highlightTone && !m.s.shadowTone, volta = testada() ? 'A cópia guarda a de agora.' : 'A cópia guarda a de agora, e a volta pela cópia ainda não foi testada na sua câmera: se quiser ficar com ela, anote os ajustes antes.', sai = !so ? 'As receitas que saem ficam guardadas na cópia.' : !m || feito || m.estado === 'vazia' || f ? '' : m.estado === 'lida' ? `A C${so.n} tem hoje ${m.nome ? 'a receita ' + m.nome : 'uma receita sem nome'}. A ${so.rotulo} entra no lugar dela. ${volta}` : `Não consegui ler o que está na C${so.n} hoje. A ${so.rotulo} entra no lugar.`;
   for (const k of ['g-sub', 'c-sub']) { $(k).hidden = !sai; $(k).textContent = sai; }
   $('g-ir').disabled = !(g1 && g2 && novo && !feito); $('g-volta').hidden = !db.antes; recado(''); tela('gravar');
 }
@@ -689,40 +703,41 @@ async function grava(id, s) {
       let z;
       try {
         if (A.tipo === 'inteira') { z = Core.deB64(A.copia.z); alvo = await Core.abre(z); }
-        else { alvo = A.tipo === 'receita' ? Core.planeja(lida.arquivo, RECEITA.nome, RECEITA.s) : Core.volta(lida.arquivo, await abreDe(A.copia)); z = await Core.fecha(alvo); }
+        else { if (A.tipo === 'receita' && A.L.some(x => x.n !== 4) && !testada()) throw Error('o teste da C4 ainda não passou'); alvo = A.tipo === 'receita' ? Core.planejaVarias(lida.arquivo, A.L) : Core.volta(lida.arquivo, await abreDe(A.copia), A.M); z = await Core.fecha(alvo); }
       } catch (e) { throw new Camera.Falha('trava', e.message); }
-      if (A.tipo === 'receita') db.antes = copiaAntes;
+      if (A.tipo === 'receita') { copiaAntes.M = A.M; db.antes = copiaAntes; }
       copiaAntes.guardada = !!(db.copias[0] && db.copias[0].guardada && db.copias[0].z === copiaAntes.z);
       if (db.copias[0] && db.copias[0].z === copiaAntes.z) db.copias[0].ts = copiaAntes.ts; else db.copias.unshift(copiaAntes);
       db.copias.length = Math.min(db.copias.length, 20); if (!salva()) throw new Camera.Falha('guardar', 'localStorage cheio');
       return z;
-    }, A.tipo === 'inteira');
+    }, A.tipo === 'inteira', A.M);
     const itens = []; let bom = false;
     if (!r.lido) itens.push([false, 'Não consegui ler a câmera de novo. Desligue e ligue a câmera e toque em "Ler de novo".']);
     else {
-      const x = Core.compara(r.lido.arquivo, alvo, A.tipo === 'inteira' ? alvo : r.antes.arquivo), nada = !Core.compara(r.lido.arquivo, r.antes.arquivo, r.antes.arquivo).c4;
+      const x = Core.compara(r.lido.arquivo, alvo, A.tipo === 'inteira' ? alvo : r.antes.arquivo, A.M), nada = !Core.compara(r.lido.arquivo, r.antes.arquivo, r.antes.arquivo, A.M).erradas.length, certo = !x.erradas.length, uma = A.M.length === 1, lug = Core.lugares(A.M);
       db.copias.unshift({ ts: Date.now(), modelo: r.lido.modelo, firmware: r.lido.firmware, z: Core.b64(r.lido.z) }); db.copias.length = Math.min(db.copias.length, 20); salva();
-      itens.push([x.c4, x.c4 ? A.certo : nada ? 'A C4 ficou diferente do pedido.' : 'A câmera não gravou. A C4 continua como estava.']);
-      itens.push([!x.outras.length, x.outras.length ? `Mudaram também: ${x.outras.map(n => 'C' + n).join(', ')}.` : 'As outras seis memórias estão iguais.']);
+      itens.push([certo, certo ? A.certo : !nada ? (uma ? `A ${lug} ficou diferente do pedido.` : `Diferente do pedido: ${Core.lugares(x.erradas)}.`) : uma ? `A câmera não gravou. A ${lug} continua como estava.` : 'A câmera não gravou. As memórias continuam como estavam.']);
+      itens.push([!x.outras.length, x.outras.length ? `Mudaram também: ${x.outras.map(n => 'C' + n).join(', ')}.` : A.M.length === 7 ? 'Nenhuma outra memória foi tocada.' : uma ? 'As outras seis memórias estão iguais.' : 'As outras memórias estão iguais.']);
       itens.push([x.fora.length <= 12, x.fora.length ? `${x.fora.length} bytes fora das memórias mudaram.` + (x.fora.length <= 12 ? ' É pouco, mas me mande o registro para eu ver quais são.' : ' Isso não era esperado.') : 'O resto dos ajustes está igual.']);
-      log(`conferência: C4 ${x.c4}, outras ${x.outras.join(' ') || 'iguais'}, fora: ${x.fora.slice(0, 60).join(' ') || 'nada'}`); bom = x.c4 && !x.outras.length && x.fora.length <= 12;
+      log(`conferência: ${lug} ${certo}, outras ${x.outras.join(' ') || 'iguais'}, fora: ${x.fora.slice(0, 60).join(' ') || 'nada'}`); bom = certo && !x.outras.length && x.fora.length <= 12;
+      if (bom && A.tipo === 'receita' && A.M.includes(4) && !db.testada) { db.testada = { ts: Date.now(), firmware: r.lido.firmware }; salva(); }
     }
     $('f-t').textContent = bom ? A.feito : 'Confira a câmera'; $('f-l').replaceChildren(...itens.map(([k, t]) => el('li', k ? 'ok' : 'nao', t)));
-    $('f-p').hidden = !bom; $('f-inteira').hidden = bom || !db.antes || A.tipo === 'inteira'; $('f-volta').hidden = !bom || A.tipo !== 'receita'; acao = null; tela('feito');
+    $('f-p').hidden = !bom; $('f-p').textContent = `Agora desligue e ligue a câmera, abra a C${A.M[0]} e veja se os ajustes continuam lá.` + (bom && A.tipo === 'receita' && A.teste ? ' O envio das outras memórias já está liberado.' : ''); $('f-plano').hidden = !(bom && A.tipo === 'receita'); $('f-inteira').hidden = bom || !db.antes || A.tipo === 'inteira'; $('f-volta').hidden = !bom || A.tipo !== 'receita'; acao = null; tela('feito');
   } catch (e) {
     acao = null; if (s.cancelada) return falhou({ tipo: 'cancelada', message: 'pelo botão' }, s); if (e.tipo === 'sem-chave') { acao = A; tela('codigo'); return; } if (e.tipo === 'chave') { db.id = null; salva(); }
     if (e.tipo === 'mudou') await abreCopia(0); falhou(e, s);
   } finally { try { trava && trava.release(); } catch (_) {} }
 }
 const conexao = t => comecar(false, t);
-$('irgravar').onclick = irGravar; $('g-sai').onclick = () => abreCopia(0);
+$('irgravar').onclick = () => { if (testada()) return Site.plano(); pedido = [RECEITA]; irGravar(); }; $('g-sai').onclick = () => abreCopia(0);
 $('g1-b').onclick = async () => { if (await guardar(db.copias[0])) irGravar(); };
 $('g2-b').onclick = () => { voltaG = true; conexao(null); };
 $('g-ir').onclick = () => tela('confirma'); $('c-volta').onclick = irGravar;
-$('c-envia').onclick = () => conexao({ tipo: 'receita', titulo: 'Gravando na C4', certo: 'A C4 está com a receita Sol Alto.', feito: 'Gravado na C4' });
-const desfaz = () => db.antes && conexao({ tipo: 'volta', copia: db.antes, titulo: 'Voltando a C4', certo: 'A C4 está como antes da gravação.', feito: 'A C4 voltou' });
-$('g-volta').onclick = $('f-volta').onclick = desfaz;
-$('f-inteira').onclick = () => db.antes && conexao({ tipo: 'inteira', copia: db.antes, titulo: 'Devolvendo a cópia', certo: 'A C4 está como na cópia.', feito: 'Cópia devolvida' });
+$('c-envia').onclick = () => { const L = pedido.slice(), M = M7(), so = L.length === 1; conexao({ tipo: 'receita', L, M, teste: !testada(), titulo: so ? `Gravando na C${M[0]}` : `Gravando ${L.length} receitas`, certo: so ? `A C${M[0]} está com a receita ${L[0].rotulo}.` : `${Core.lugares(M)} estão com as receitas novas.`, feito: so ? `Gravado na C${M[0]}` : `${L.length} receitas gravadas` }); };
+const desfaz = () => { if (!db.antes) return; const M = db.antes.M || [4], uma = M.length === 1, l = Core.lugares(M); conexao({ tipo: 'volta', M, copia: db.antes, titulo: uma ? `Voltando a ${l}` : `Voltando ${l}`, certo: uma ? `A ${l} está como antes da gravação.` : `${l} estão como antes da gravação.`, feito: uma ? `A ${l} voltou` : 'As memórias voltaram' }); };
+$('g-volta').onclick = $('f-volta').onclick = desfaz; $('f-plano').onclick = () => Site.plano();
+$('f-inteira').onclick = () => { if (db.antes) { const M = db.antes.M || [4]; conexao({ tipo: 'inteira', M, copia: db.antes, titulo: 'Devolvendo a cópia', certo: `${M.length === 1 ? 'A ' : ''}${Core.lugares(M)} ${M.length === 1 ? 'está' : 'estão'} como na cópia.`, feito: 'Cópia devolvida' }); } };
 $('f-ver').onclick = () => abreCopia(0); $('f-reg').onclick = () => copia(reg.join('\n'), $('f-reg'));
 $('importa').onchange = async ev => {
   const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
@@ -753,7 +768,10 @@ $('copialog').onclick = () => copia(reg.join('\n'), $('copialog')); $('copialog2
 const bt = () => { $('sembt').hidden = !!navigator.bluetooth; }; setTimeout(bt, 1600); addEventListener('beacio:extension:ready', bt);
 // ---- a escolha das sete mora na mesma página e só enxerga a câmera por aqui
 const camera = () => { if (exemplo) { exemplo = false; atual = null; } recado(''); if (db.copias.length) abreCopia(0); else tela('inicio'); };
-window.Site = { copias: () => db.copias, camera, testar: () => { if (db.copias.length) abreCopia(0).then(irGravar); else tela('inicio'); }, plano: () => { recado(''); tela('plano'); if (Site.aoAbrir) Site.aoAbrir(); } };
+window.Site = { copias: () => db.copias, camera, testada, achaTeste,
+  /** O teste usa a receita planejada para a C4, se houver uma; senão, a Sol Alto. */
+  testar: r => { pedido = [r || RECEITA]; if (db.copias.length) abreCopia(0).then(irGravar); else tela('inicio'); },
+  enviar: L => { if (!testada() || !L.length) return; pedido = L; abreCopia(0).then(irGravar); }, plano: () => { recado(''); tela('plano'); if (Site.aoAbrir) Site.aoAbrir(); } };
 $('nav').children[0].onclick = Site.plano; $('nav').children[1].onclick = camera;
 if (location.hash === '#camera') camera(); else tela('plano');
 
@@ -766,19 +784,19 @@ const Cores = (() => {
   const K = { SHADE: 7500, FLUORESCENT_1: 6300, FLUORESCENT_2: 5000, FLUORESCENT_3: 4200, INCANDESCENT: 3000, DAYLIGHT: 5400 };
   const lim = x => Math.max(0, Math.min(1, x));
   function ganho(w) { const k = w.mode === 'KELVIN' ? w.kelvin : K[w.mode] || 5400, t = Math.log(k / 5400) * .42; return [1 + t + (w.shiftRed || 0) * .017, 1, 1 - t + (w.shiftBlue || 0) * .02]; }
-  function pinta(s) {
+  /** Passa qualquer cor de base [r, g, b] pelos ajustes da receita. */
+  function tinta(s, c) {
     const [sat, con, r0, b0] = F[s.filmSimulation] || [0, 1.05, 0, 0], g = ganho(s.whiteBalance), S = sat * (1 + (s.color || 0) * .075), cc = { OFF: 0, WEAK: .05, STRONG: .1 };
-    return BASE.map((c, i) => {
-      let p = c.map((x, j) => x / 255 * (g[j] + [r0, 0, b0][j])); const y = .3 * p[0] + .59 * p[1] + .11 * p[2];
-      p = p.map(x => y + (x - y) * S); const croma = Math.max(...p) - Math.min(...p), azul = p[2] === Math.max(...p) ? cc[s.colorChromeFXBlue] * 1.4 : 0;
-      p = p.map(x => { x *= 1 - croma * cc[s.colorChromeEffect] - azul * croma; const d = x - .5, t = d > 0 ? (s.highlightTone || 0) : (s.shadowTone || 0); return lim(.5 + d * con * (1 + t * .06)); });
-      return `rgb(${p.map(x => Math.round(x * 255)).join(' ')})`;
-    });
+    let p = c.map((x, j) => x / 255 * (g[j] + [r0, 0, b0][j])); const y = .3 * p[0] + .59 * p[1] + .11 * p[2];
+    p = p.map(x => y + (x - y) * S); const croma = Math.max(...p) - Math.min(...p), azul = p[2] === Math.max(...p) ? cc[s.colorChromeFXBlue] * 1.4 : 0;
+    p = p.map(x => { x *= 1 - croma * cc[s.colorChromeEffect] - azul * croma; const d = x - .5, t = d > 0 ? (s.highlightTone || 0) : (s.shadowTone || 0); return lim(.5 + d * con * (1 + t * .06)); });
+    return `rgb(${p.map(x => Math.round(x * 255)).join(' ')})`;
   }
+  const pinta = s => BASE.map(c => tinta(s, c));
   const nums = c => c.match(/\d+/g).map(Number);
   /** Classes para os filtros: cor viva, média ou suave; tom quente, neutro ou frio. */
   function classe(s) { const P = pinta(s).map(nums), croma = P.slice(0, 4).reduce((n, c) => n + Math.max(...c) - Math.min(...c), 0) / 4, tom = P[4][0] - P[4][2]; return { croma, tom, cor: croma > 122 ? 'viva' : croma < 84 ? 'suave' : 'media', luz: tom > 26 ? 'quente' : tom < -8 ? 'fria' : 'neutra' }; }
-  return { pinta, classe };
+  return { pinta, tinta, classe };
 })();
 
 // O que vai em cada uma das sete memórias. Contas puras: nada aqui fala com a câmera.
@@ -959,7 +977,7 @@ let ANTIGAS = [], P = Plano.cria(Nuvem.lista() || BIBLIOTECA, MEMORIAS, salvo); 
 const guarda = () => { try { localStorage[CH] = JSON.stringify(P.salvo()); } catch (_) {} if (Nuvem.vivo()) { clearTimeout(guarda.t); guarda.t = setTimeout(() => Nuvem.roda(APP, nuvem), 1200); } };
 const pal = r => { const p = el('span', 'pal' + (r ? '' : ' livre')); p.setAttribute('aria-hidden', 'true'); if (r) for (const c of Cores.pinta(r.s)) { const i = el('i'); i.style.background = c; p.append(i); } return p; };
 const nome = r => r ? r.nome : LIDA ? 'Livre' : 'Ainda não lida', nomeEm = n => P.ilegivel(n) ? 'Não consegui ler' : nome(P.em(n)), sensDe = r => (r.sens || []).length ? r.sens.map((x, i) => i ? x.toLowerCase() : x).join(', ') : 'Sem sensação ainda';
-const naoGrava = r => { try { Core.codifica(4, r.cam.replace(/[^A-Za-z0-9 ._-]/g, ''), r.s); return ''; } catch (e) { return e.message; } };
+const camDe = r => r.cam.replace(/[^A-Za-z0-9 ._-]/g, '').trim(), naoGrava = r => { try { Core.codifica(4, camDe(r), r.s); return ''; } catch (e) { return e.message; } };
 const cadeado = fechado => { const s = el('span', 'cad' + (fechado ? ' fechado' : '')); s.innerHTML = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.6" fill="currentColor"/><path d="${fechado ? 'M5 7V5a3 3 0 0 1 6 0v2' : 'M5 7V5a3 3 0 0 1 5.8-1'}" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`; return s; };
 let tAviso; const avisa = (t, desfaz) => { const a = $('toast'); a.replaceChildren(el('span', '', t)); if (desfaz) a.append(bot('txt', 'Desfazer', () => { P.desfaz(); guarda(); a.hidden = true; render(); })); a.hidden = false; clearTimeout(tAviso); tAviso = setTimeout(() => { a.hidden = true; }, 5000); };
 /** Faz uma troca no plano; se for recusada, diz por quê. */
@@ -992,8 +1010,9 @@ function revisao(voltar) {
   const M = P.mudancas(), d = el('section'), fica = [1, 2, 3, 4, 5, 6, 7].filter(n => !P.mudou(n));
   d.append(bot('txt volta', 'Voltar', voltar), el('h1', '', M.length === 1 ? 'Uma memória muda' : `${M.length} memórias mudam`), el('p', 'mut', `${fica.map(n => 'C' + n).join(', ').replace(/, ([^,]*)$/, ' e $1')} ${fica.length === 1 ? 'fica igual' : 'ficam iguais'}. As receitas que saem continuam na biblioteca.`));
   const u = el('div', 'rev'); for (const n of M) { const a = P.antes(n), b = P.em(n), l = el('div', 'rv'), x = el('div', 'de'), y = el('div', 'pa'); x.append(pal(a), el('span', 'mut', nome(a))); y.append(pal(b), el('strong', '', nome(b))); l.append(el('span', 'cx', 'C' + n), x, el('span', 'seta', '→'), y); if (naoGrava(b)) l.append(el('span', 'ruim obs', 'Só dá para digitar no menu.')); u.append(l); }
-  const e = bot('pri', 'Enviar para a câmera', () => {}), tst = window.Site ? [bot('', 'Fazer o teste da C4', () => Site.testar())] : []; e.disabled = true; const c = bot('', 'Copiar ajustes para digitar', async () => { try { await navigator.clipboard.writeText(M.map(n => textoDe(n, P.em(n))).join('\n\n')); avisa('Ajustes copiados.'); } catch (_) { avisa('Não consegui copiar.'); } });
-  const ac = el('div', 'acoes'); ac.append(e, el('p', 'mut peq', 'O envio das sete fica travado até o teste da C4 dar certo na sua câmera.'), ...tst, c, bot('txt', 'Voltar tudo ao que está na câmera', () => { P.voltaTudo(); guarda(); voltar(); avisa('Plano desfeito.', true); })); d.append(u, ac); return d;
+  const vai = M.filter(n => !P.travada(n) && !naoGrava(P.em(n))), item = n => ({ n, nome: camDe(P.em(n)), rotulo: P.em(n).nome, s: P.em(n).s }), solta = !!window.Site && Site.testada();
+  const e = bot('pri', 'Enviar para a câmera', () => Site.enviar(vai.map(item))), tst = window.Site && !solta ? [bot('', vai.includes(4) ? `Testar com a ${P.em(4).nome} na C4` : 'Fazer o teste na C4', () => Site.testar(vai.includes(4) ? item(4) : null))] : []; e.disabled = !solta || !vai.length; const c = bot('', 'Copiar ajustes para digitar', async () => { try { await navigator.clipboard.writeText(M.map(n => textoDe(n, P.em(n))).join('\n\n')); avisa('Ajustes copiados.'); } catch (_) { avisa('Não consegui copiar.'); } });
+  const ac = el('div', 'acoes'); ac.append(e, el('p', 'mut peq', solta ? (M.length > vai.length ? 'As protegidas e as que o site ainda não sabe gravar ficam de fora.' : 'Você confirma antes de qualquer envio.') : 'Falta um envio de teste, só na C4. Quando ele der certo, este botão libera.'), ...tst, c, bot('txt', 'Voltar tudo ao que está na câmera', () => { P.voltaTudo(); guarda(); voltar(); avisa('Plano desfeito.', true); })); d.append(u, ac); return d;
 }
 const NOTA = 'Cores aproximadas, calculadas pelos ajustes. Servem para comparar, não para prever a foto.';
 
@@ -1020,7 +1039,7 @@ const refaz = () => { const a = document.activeElement; if (a && a.type === 'sea
 /** Refaz o plano com a última cópia lida da câmera. As cópias antigas só acrescentam receitas à biblioteca. */
 let doAparelho = salvo; // na primeira vez, o plano guardado; a lista ainda não tem as receitas da câmera
 async function daCamera() {
-  const s = doAparelho || P.salvo(), C = Site.copias(); let M = null; const velhas = [];
+  await Site.achaTeste(); const s = doAparelho || P.salvo(), C = Site.copias(); let M = null; const velhas = [];
   for (const c of C) { try { const m = Core.memorias(await Core.abre(Core.deB64(c.z))); if (M) velhas.push(...m); else if (c === C[0]) M = m; } catch (_) {} }
   LIDA = !!M; MEMORIAS = M || SEM; ANTIGAS = velhas; doAparelho = null; const jaForam = Nuvem.enviadas(); ANTIGAS = velhas.filter(m => m.estado === 'lida' && !jaForam.includes(Plano.marca(m.s)));
   P = Plano.cria(Nuvem.lista() || BIBLIOTECA, MEMORIAS, s, ANTIGAS); guarda(); refaz();

@@ -111,12 +111,14 @@ h1{font-size:28px;line-height:34px}[data-tela=receitas] #titulo{font-size:17px;l
     <li id="g1"><strong id="g1-s"></strong><button type="button" id="g1-b">Guardar cópia</button></li>
   </ol>
   <h2>O que muda na C4</h2><dl id="g-dl"></dl><p class="ruim" id="g-por" hidden></p>
+  <p class="nota" id="g-sub" hidden></p>
   <button type="button" class="pri" id="g-ir">Continuar</button>
   <div class="dupla"><button type="button" class="txt" id="g-sai">Voltar</button><button type="button" class="txt" id="g-volta" hidden>Voltar a C4 como estava</button></div>
 </section>
 <section data-t="confirma" hidden>
   <h1>Enviar para a câmera?</h1>
   <p>Isto grava a receita Sol Alto na C4 e reenvia todos os outros ajustes como estão agora.</p>
+  <p class="nota" id="c-sub" hidden></p>
   <p class="nota"><strong>Não encontrei nenhum teste publicado de gravação na X-T30 II.</strong> A página lê a câmera antes, guarda a cópia e confere depois. Se a câmera aceitar um arquivo errado, os ajustes podem ficar diferentes, e a volta pela cópia também não foi testada neste modelo.</p>
   <ol class="prep"><li>Bateria cheia e cabo USB fora da câmera.</li><li>Câmera ligada, fora do menu e perto do iPhone.</li><li>Esta tela aberta até o fim.</li></ol>
   <button type="button" class="pri" id="c-envia">Enviar para a câmera</button><div class="dupla"><button type="button" class="txt" id="c-volta">Ainda não</button></div>
@@ -640,6 +642,9 @@ async function irGravar() {
   if (novo) { const A = m.estado === 'lida' ? Object.fromEntries(Core.linhas(m).map(l => [l[0], l[1]])) : {}, L = [['Nome', m.nome || 'sem nome', RECEITA.nome], ...Core.linhas(Core.memoria(novo, 4)).map(l => [l[0], A[l[0]] || '?', l[1]])];
     for (const [k, x, y] of L) if (x !== y) { const r = el('div'), d = el('dd'); d.append(el('span', 'mut', x + ' → '), y); r.append(el('dt', '', k), d); dl.append(r); } }
   $('g-por').hidden = !por && !feito; $('g-por').textContent = por ? `Não consigo preparar a gravação: ${por}.` : feito ? 'A C4 já está com esta receita.' : '';
+  // o que ele tiver posto na C4 sai: diz o nome, para a troca nunca ser surpresa
+  const f = m && m.estado === 'lida' && !m.nome && m.s.filmSimulation === 'PROVIA' && !m.s.color && !m.s.highlightTone && !m.s.shadowTone, sai = !m || feito || m.estado === 'vazia' || f ? '' : m.estado === 'lida' ? `A C4 tem hoje ${m.nome ? 'a receita ' + m.nome : 'uma receita sem nome'}. A Sol Alto entra no lugar dela. A cópia guarda a de agora, e a volta pela cópia ainda não foi testada na sua câmera: se quiser ficar com ela, anote os ajustes antes.` : 'Não consegui ler o que está na C4 hoje. A Sol Alto entra no lugar.';
+  for (const k of ['g-sub', 'c-sub']) { $(k).hidden = !sai; $(k).textContent = sai; }
   $('g-ir').disabled = !(g1 && g2 && novo && !feito); $('g-volta').hidden = !db.antes; recado(''); tela('gravar');
 }
 async function grava(id, s) {

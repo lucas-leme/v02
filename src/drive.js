@@ -181,8 +181,8 @@ const Drive = (() => {
   }
   function show() {
     const live = token && Date.now() < until, n = pending(), st = busy ? 'busy' : !db.on ? 'off' : n || msg ? 'wait' : APP && !live ? 'old' : 'ok';
-    $('chip').dataset.s = st; $('chip').lastElementChild.textContent = { busy: 'Salvando', off: 'Conectar Drive', wait: n ? `Salvar ${n} no Drive` : 'Ver Drive', old: 'Atualizar', ok: 'No Drive' }[st];
-    $('g-state').textContent = msg || (!cid() ? 'O login do Google ainda não foi ligado neste site. As medidas ficam no aparelho.' : !db.on ? 'Entre com o Google para salvar cada medida no seu Drive.' : n ? `${n} ${n === 1 ? 'mudança espera' : 'mudanças esperam'} para ir ao Drive.` : 'Tudo salvo na pasta "Minha balança".');
+    $('chip').dataset.s = st; $('chip').lastElementChild.textContent = { busy: 'Salvando', off: 'Conectar Drive', wait: n ? 'Salvar no Drive' : 'Ver Drive', old: 'Atualizar', ok: 'No Drive' }[st];
+    $('g-state').textContent = msg || (!cid() ? 'O login do Google ainda não foi ligado neste site. As medidas ficam no aparelho.' : !db.on ? 'Entre com o Google para salvar cada medida no seu Drive.' : n ? 'As últimas mudanças estão guardadas neste aparelho e vão para o Drive ao sincronizar.' : 'Tudo salvo na pasta "Minha balança".');
     $('g-sync').textContent = !db.on ? 'Entrar com o Google' : live ? 'Sincronizar agora' : 'Entrar e sincronizar'; $('g-sync').disabled = !cid() || !!busy;
     $('g-open').hidden = !db.dir; if (db.dir) $('g-open').href = 'https://drive.google.com/drive/folders/' + encodeURIComponent(db.dir); $('g-out').hidden = !db.on;
   }

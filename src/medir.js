@@ -44,7 +44,7 @@ function mudanca(el, src, e) {
   const q = Core.dayShift(src, e.ts), s = he('section', 'mud'), r1 = v => Math.round(v * 10) / 10 + 0; if (!q) return; el.append(s);
   if (q.tarde) return s.append(p1('A comparação usa só pesagens da manhã, até o meio-dia.', 'mut'));
   const tot = r1(q.tot), kg = v => `${sgn(v)} kg`, h = he('h2', '', `${q.ontem ? 'De ontem para hoje' : 'Desde ' + ddmm(q.desde)}: ${tot ? kg(tot) : 'sem mudança'}`); s.append(h); if (q.ts !== e.ts) s.append(p1(`Na pesagem das ${hh(q.ts)}, a primeira do dia.`, 'mut'));
-  if (q.mt == null) return s.append(p1(`A divisão entre tendência e oscilação aparece depois de mais ${q.falta} ${q.falta === 1 ? 'manhã' : 'manhãs'} com pesagem.`, 'mut'));
+  if (q.mt == null) return s.append(p1('A divisão entre tendência e oscilação aparece com mais manhãs de pesagem.', 'mut'));
   const mt = r1(q.mt), os = r1(tot - mt), P = [['mt', mt, 'mudou a tendência'], ['os', os, 'oscilação do dia']], op = mt * os < 0; if (op && mt > 0) P.reverse(); const soma2 = Math.abs(mt) + Math.abs(os);
   if (soma2) {
     const f = Math.abs(P[0][1]) / soma2, x = P[0][1] && P[1][1] ? Math.max(.03, Math.min(.97, f)) : f, b = he('div', 'mb' + (op ? ' op' : '')), t = he('div', 'ml'); b.setAttribute('aria-hidden', 'true'); b.style.gridTemplateColumns = x === 0 || x === 1 ? '1fr' : `${x}fr ${1 - x}fr`; t.style.gridTemplateColumns = `${Math.max(.44, Math.min(.56, x))}fr ${1 - Math.max(.44, Math.min(.56, x))}fr`;

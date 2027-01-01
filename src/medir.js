@@ -58,4 +58,4 @@ function frase(q, tot, mt, os) {
   const fora = Math.abs(q.dev) > q.lim, grande = Math.abs(os) > q.lim; if (fora) return grande && os * q.dev > 0 ? 'Oscilação maior que o seu normal.' : `O peso está ${q.dev > 0 ? 'acima' : 'abaixo'} do seu normal.`; return grande ? 'O peso voltou para perto da tendência.' : 'Dentro do seu normal.';
 }
 /** Virada do dia: a data muda e a tela volta ao começo, mesmo com o app aberto. */
-function viraDia() { const d = day(Date.now()); if (d === diaAt) return; const era = diaAt; diaAt = d; $('hoje').textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, c => c.toUpperCase()); if (!$('c-dia').value || $('c-dia').value === era) $('c-dia').value = d; $('c-dia').max = d; if (era) { recado = ''; render(); } }
+function viraDia() { const d = day(Date.now()); if (d === diaAt) return; const era = diaAt; diaAt = d; cabeca(); if (!$('c-dia').value || $('c-dia').value === era) $('c-dia').value = d; $('c-dia').max = d; if (era) { recado = ''; render(); } }

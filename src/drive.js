@@ -186,6 +186,6 @@ const Drive = (() => {
     $('g-sync').textContent = !db.on ? 'Entrar com o Google' : live ? 'Sincronizar agora' : 'Entrar e sincronizar'; $('g-sync').disabled = !cid() || !!busy;
     $('g-open').hidden = !db.dir; if (db.dir) $('g-open').href = 'https://drive.google.com/drive/folders/' + encodeURIComponent(db.dir); $('g-out').hidden = !db.on;
   }
-  function out() { if (token && window.google) google.accounts.oauth2.revoke(token, () => {}); token = null; delete db.on; delete db.gm; delete db.nut; delete db.nutc; delete db.nutq; msg = 'Desconectado. Os arquivos continuam no seu Drive.'; save(); show(); Garmin.show(); }
+  function out() { if (token && window.google) google.accounts.oauth2.revoke(token, () => {}); token = null; delete db.on; delete db.gm; delete db.nut; delete db.nutc; delete db.nutq; delete db.troca; delete db.cmp; msg = 'Desconectado. Os arquivos continuam no seu Drive.'; save(); show(); Garmin.show(); }
   return { live: () => !!token && Date.now() < until, last: () => last, forget, push: () => db.on ? run(false) : show(), login: () => run(true), show, out, ready: () => { if (cid()) loadG().catch(e => { msg = e.message; show(); }); } };
 })();

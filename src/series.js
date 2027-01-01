@@ -20,7 +20,7 @@ function linha() {
   const S = [...B, ...GM.map(m => ({ ...m, tudo: g ? movel(m.f(g, x), m.sm) : [] }))], ts = S.flatMap(s => s.tudo.length ? [s.tudo[0].t, s.tudo[s.tudo.length - 1].t] : []);
   const end = ts.length ? Math.max(...ts) : Date.now(), ini = Math.min(...ts, end - 7 * DAY), from = days ? Math.max(ini, end - days * DAY) : ini;
   S.forEach(s => { s.pts = s.tudo.filter(p => p.t >= from); s.dom = [from, end]; }); const p = demo ? demo.profile : db.profile || {};
-  S.forEach(s => { s.goal = { kg: p.g, cm: p.gc, vo2: p.gv }[s.k] || null; });
+  const mt = META.p && META.o; S.forEach(s => { s.goal = { kg: mt ? Math.round(mt.kg * 10) / 10 : p.g, cm: p.gc, vo2: META.vo2 || p.gv }[s.k] || null; if (mt && s.k === 'kg') s.goalT = `previsto em ${dshort(Nut.t0(mt.d))}`; }); // a meta vem da projeção única
   return { ini, A, S, by: Object.fromEntries(S.map(s => [s.k, s])), from, end, g, x };
 }
 /** Linha da média. Onde falta medida por mais de 45 dias, só um tracejado: não dá para saber o que houve no meio. */

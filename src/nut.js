@@ -1,7 +1,7 @@
 // ---- Contas da nutrição, sem tela. Lê as abas que o Claude preenche na planilha do Drive.
 const Nut = (() => {
   const D = 864e5, REF = ['cafe', 'almoco', 'lanche', 'jantar'], NR = { cafe: 'Café da manhã', almoco: 'Almoço', lanche: 'Lanche', jantar: 'Jantar', extra: 'Extra', pedal: 'Pedal', forte: 'Treino forte', dia: 'Dia inteiro' };
-  const TABS = { ref: 'Refeições', card: 'Cardápio', plano: 'Plano alimentar' };
+  const TABS = { ref: 'Refeições', card: 'Cardápio', plano: 'Plano alimentar', rot: 'Rotina' };
   const COL = ['data', 'hora', 'refeicao', 'descricao', 'itens', 'entrada', 'kcal', 'kcal_min', 'kcal_max', 'prot_g', 'carb_g', 'gord_g', 'fibra_g', 'alcool_doses', 'lugar', 'plano', 'fonte', 'registrado_em', 'id'];
   const sem = s => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
   /** Número vindo de célula: 1234.5, "1.234,5" ou "36,5". Vazio vira null, nunca zero. */
@@ -16,10 +16,14 @@ const Nut = (() => {
     return linhas(rows).map(r => { const d = data(r.data), k = { 'cafe da manha': 'cafe' }[sem(r.refeicao)] || sem(r.refeicao); if (!d || !NR[k]) return null; const kc = num(r.kcal), a = num(r.kcal_min), b = num(r.kcal_max);
       return { d, h: hora(r.hora), r: k, tx: String(r.descricao || r.itens || '').trim(), kcal: kc, lo: a == null ? kc : a, hi: b == null ? kc : b, p: num(r.prot_g), c: num(r.carb_g), g: num(r.gord_g), f: num(r.fibra_g), alc: num(r.alcool_doses) || 0, onde: sem(r.lugar), ent: sem(r.entrada), id: String(r.id || '') }; }).filter(Boolean).sort((a, b) => (a.d + (a.h || '99')).localeCompare(b.d + (b.h || '99')));
   }
-  const cardapio = rows => linhas(rows).map(r => ({ id: String(r.id), r: sem(r.refeicao), onde: sem(r.onde), res: sem(r.papel) === 'reserva', n: String(r.nome || '').trim(), com: String(r.com || '').trim(), kcal: num(r.kcal), p: num(r.prot_g), c: num(r.carb_g), g: num(r.gord_g), f: num(r.fibra_g), err: num(r.erro_pct) || 30, nota: num(r.nota), gr: String(r.grupo || '').trim(), on: sem(r.ativo) !== 'nao' })).filter(r => r.on && r.n && !(r.nota != null && r.nota < 5) && NR[r.r]);
+  /** Ingrediente da planilha: "40 g Aveia em flocos" vira quantidade, unidade e nome. */
+  const ingr = t => String(t || '').split(';').map(x => /^\s*([\d.,]+)\s*(?:(g|ml|litros?|potes?|frascos?|doses?|fatias?|colher(?:es)?|pratos?|marmitas?)\s+)?(.+?)\s*(\(.+\))?\s*$/.exec(x)).filter(Boolean).map(m => ({ q: num(m[1]), u: (m[2] || '').replace(/^colheres$/, 'colher').replace(/s$/, ''), n: m[3].replace(/^(Ovo|Banana|Maçã|Laranja)s$/, '$1'), x: m[4] || '' }));
+  const cardapio = rows => linhas(rows).map(r => ({ id: String(r.id), r: sem(r.refeicao), onde: sem(r.onde), res: sem(r.papel) === 'reserva', n: String(r.nome || '').trim(), com: String(r.com || '').trim(), kcal: num(r.kcal), p: num(r.prot_g), c: num(r.carb_g), g: num(r.gord_g), f: num(r.fibra_g), err: num(r.erro_pct) || 30, nota: num(r.nota), gr: String(r.grupo || '').trim(), min: num(r.minutos), ves: sem(r.vespera) === 'sim', ing: ingr(r.ingredientes), prep: String(r.preparo || '').trim(), nah: String(r.na_hora || '').trim(), pe: num(r.a_pe), tro: String(r.troque || '').trim(), pre: String(r.preco || '').trim(), on: sem(r.ativo) !== 'nao' })).filter(r => r.on && r.n && !(r.nota != null && r.nota < 5) && NR[r.r]);
   const planos = rows => linhas(rows).map(r => ({ tipo: sem(r.tipo) || 'fase', ini: data(r.inicio), fim: data(r.fim), lo: num(r.kcal_min), hi: num(r.kcal_max), plo: num(r.kcal_pedal_min), phi: num(r.kcal_pedal_max), flo: num(r.kcal_forte_min), fhi: num(r.kcal_forte_max), p: num(r.prot_min), pm: num(r.prot_max), fib: num(r.fibra_g), cb: { comum: [num(r.carb_min), num(r.carb_max)], forte: [num(r.carb_forte_min), num(r.carb_forte_max)], longo: [num(r.carb_pedal_min), num(r.carb_pedal_max)] }, gd: [num(r.gord_min), num(r.gord_max)], def: num(r.deficit_kcal), gasto: num(r.gasto_kcal), casa: sem(r.dias_em_casa) ? sem(r.dias_em_casa).split(/[^a-z]+/).map(x => SEMANA.indexOf(x.slice(0, 3))).filter(x => x >= 0) : null, folga: num(r.folga_kcal), piso: num(r.piso_kcal), vo2: num(r.meta_vo2), kg: num(r.meta_kg), porque: String(r.motivo || '').trim() })).filter(r => r.ini).sort((a, b) => a.ini.localeCompare(b.ini));
   const SEMANA = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab']; let CASA = new Set([0, 6]);
-  const le = t => { const o = { ref: refeicoes(t[TABS.ref]), card: cardapio(t[TABS.card]), plano: planos(t[TABS.plano]) }, c = o.plano.filter(q => q.casa).pop(); CASA = new Set(c ? c.casa : [0, 6]); return o; };
+  /** A semana padrão: o prato de cada refeição, por dia da semana. "livre" é sem prato marcado. */
+  const rotina = rows => { const o = {}; linhas(rows).forEach(r => { const d = SEMANA.indexOf(sem(r.dia).slice(0, 3)), k = sem(r.refeicao); if (d >= 0 && REF.includes(k) && r.prato) (o[d] = o[d] || {})[k] = String(r.prato).trim(); }); return Object.keys(o).length ? o : null; };
+  const le = t => { const o = { rot: rotina(t[TABS.rot]), ref: refeicoes(t[TABS.ref]), card: cardapio(t[TABS.card]), plano: planos(t[TABS.plano]) }, c = o.plano.filter(q => q.casa).pop(); CASA = new Set(c ? c.casa : [0, 6]); return o; };
   /** A fase que vale numa data. Antes da primeira, a primeira, marcada como futura. */
   const fase = (P, d) => { const F = P.filter(q => q.tipo === 'fase'), a = F.filter(q => q.ini <= d), q = a[a.length - 1] || F[0]; return q ? { ...q, futura: q.ini > d } : null; };
   // Os dias em casa vêm da planilha; feriado é em casa
@@ -35,6 +39,20 @@ const Nut = (() => {
   }
   /** A meta do dia. Carboidrato e gordura são guias: o que manda é a energia e a proteína. */
   const alvo = (F, tipo = 'comum') => { if (!F) return null; const [lo, hi] = tipo === 'longo' ? [F.plo, F.phi] : tipo === 'forte' ? [F.flo, F.fhi] : []; return { tipo, lo: lo || F.lo, hi: hi || F.hi, p: [F.p, F.pm], c: F.cb[tipo][0] ? F.cb[tipo] : null, g: F.gd[0] ? F.gd : null }; };
+  const dow = d => new Date(d + 'T12:00:00').getDay();
+  /** O prato de uma refeição: a troca daquele dia, a rotina ou, sem ela, o rodízio do cardápio. Devolve null quando é livre. */
+  function doDia(T, d, r, troca = {}) {
+    const t = troca[d + '|' + r], id = t || (T.rot && T.rot[dow(d)] && T.rot[dow(d)][r]); if (id === 'livre') return null; const q = id && T.card.find(x => x.id === id);
+    if (q && (t || q.onde === 'qualquer' || r !== 'almoco' || q.onde === lugar(d))) return q; return prato(T.card, r, d); // feriado em casa não manda para o restaurante
+  }
+  /** Outras opções para a mesma refeição: as da rotina, os restaurantes do guia quando é no escritório e as principais do cardápio. */
+  function opcoes(T, d, r, atual) { const on = r === 'almoco' ? lugar(d) : 'casa', S = new Set(T.rot ? Object.values(T.rot).map(x => x[r]) : []), p = q => S.has(q.id) ? 0 : q.pe != null ? q.gr === 'Com colegas' ? 2 : 1 : q.ing.length && !q.res ? 3 : q.prep ? 4 : 9; return T.card.filter(q => q.r === r && q.id !== atual && (q.onde === on || q.onde === 'qualquer') && p(q) < 9).sort((a, b) => p(a) - p(b)); }
+  /** Tudo que a semana pede, somado. longo(d) diz se o dia tem pedal longo, que leva isotônico e banana. */
+  function compras(T, ini, troca, longo) {
+    const M = new Map(), poe = q => q && q.ing.forEach(i => { const k = i.n + '|' + i.u, o = M.get(k) || { ...i, k, q: 0, s: i.u === 'marmita' ? SEC[3] : secao(i.n) }; o.q += i.q; M.set(k, o); }); for (let i = 0; i < 7; i++) { const d = mais(ini, i); REF.forEach(r => poe(doDia(T, d, r, troca))); if (longo && longo(d)) poe(T.card.find(q => q.r === 'pedal' && q.ing.length)); }
+    return [...M.values()].sort((a, b) => SEC.indexOf(a.s) - SEC.indexOf(b.s) || a.n.localeCompare(b.n, 'pt'));
+  }
+  const SEC = ['Geladeira', 'Frutas e folhas', 'Despensa', 'Congelador'], secao = n => /iogurte|cottage|leite|^ovo|queijo/i.test(n) ? SEC[0] : /banana|ma[çc][ãa]|mam[ãa]o|laranja|salada|morango|manga|fruta/i.test(n) ? SEC[1] : SEC[2];
   const r50 = v => Math.round(v / 50) * 50, PASSOU = { cafe: 11, almoco: 15.5, jantar: 23 };
   /** O que já foi comido, com a margem de erro, e o que falta. Refeição que já devia ter sido contada vira lacuna, e não comida que falta. */
   function saldo(R, d, h, A) {
@@ -108,13 +126,17 @@ const Nut = (() => {
   }
   const erroEm = (E, n, k) => { if (n >= 84) return E[84][k] * Math.sqrt(n / 84); const P = [[0, .5 * E[28][k]], [28, E[28][k]], [56, E[56][k]], [84, E[84][k]]], i = P.findIndex(q => q[0] > n), a = P[i - 1], b = P[i]; return a[1] + (b[1] - a[1]) * (n - a[0]) / (b[0] - a[0]); };
   /** Ganho esperado do VO2 em litros, treinando 3 ou mais vezes por semana em déficit: +4% em 12 semanas e +6% em 24. */
-  const ganho = (n, treina) => treina ? .04 * Math.min(1, n / 84) + .02 * Math.max(0, Math.min(1, (n - 84) / 84)) : 0;
-  /** A projeção a partir de hoje. Com 4 semanas de plano, usa o ritmo que a balança mostra; antes, o déficit do plano. Nos dois casos, só 70% dele. */
-  function projeta(W, F, hoje, v, kgv, treina) {
-    const C = W.filter(q => q.g != null), u = W[W.length - 1]; if (!F || !u || C.length < 5) return null; const K = W.filter(q => q.d > mais(u.d, -7)), P0 = K.reduce((s, q) => s + q.kg, 0) / K.length, U = C.slice(-7), G0 = P0 * U.reduce((s, q) => s + q.g / q.kg, 0) / U.length;
-    const ini = F.ini > hoje ? F.ini : hoje, J = W.filter(q => q.d >= mais(F.ini, AGUA) && q.d > mais(hoje, -42)), med = J.length >= 8 && dif(J[0].d, J[J.length - 1].d) >= 21, def = (med ? -reta0(J.map(q => ({ x: dif(J[0].d, q.d), kg: q.kg }))).b * rho(fm(G0)) : F.def || 400) * RITMO, S = corre(P0, G0, def, 365), E = erros(W), ab = v && kgv ? v * kgv : null;
-    const em = n => { const s = S[Math.min(n, 365)], e = k => erroEm(E, n, k), o = { n, d: mais(ini, n), kg: s.kg, g: s.g, m: s.m, pc: 100 * s.g / s.kg, ekg: e('kg'), eg: e('g'), em: e('m'), epc: e('pc') }; if (ab) { o.vo2 = ab * (1 + ganho(n, treina)) / s.kg; o.evo2 = Math.sqrt((o.vo2 * o.ekg / s.kg) ** 2 + (o.vo2 * .04 * Math.min(1, n / 84)) ** 2 + 1); } return o; };
-    const acha = f => { for (let n = 0; n <= 365; n++) if (f(em(n))) return n; return null; }; return { ini, P0, G0, M0: P0 - G0, med, def, em, E, prot: corre(P0, G0, def, 84, .2)[84], chega: F.vo2 && ab ? acha(o => o.vo2 >= F.vo2) : null, chegaKg: F.kg ? acha(o => o.kg <= F.kg) : null };
+  const ganho = (n, dose) => +dose * (.04 * Math.min(1, n / 84) + .02 * Math.max(0, Math.min(1, (n - 84) / 84)));
+  /** A única projeção do site: treino e comida na mesma conta, a partir de hoje.
+      o.dose: 0 a 1, treinos de fôlego planejados por semana contra três. o.mais: kcal por dia que a semana mudou contra o calendário, que já está no déficit do plano.
+      o.feito: o mesmo contra o que foi treinado nas últimas 4 semanas. o.treino: quanto do déficit vem de treinar mais que antes do plano.
+      Com 4 semanas de plano, o ritmo é o que a balança mostra; antes, o déficit do plano. Nos dois casos, só 70% dele. */
+  function projeta(W, F, hoje, v, kgv, o = {}) {
+    if (typeof o === 'boolean') o = { dose: o ? 1 : 0 }; const dose = o.dose || 0, C = W.filter(q => q.g != null), u = W[W.length - 1]; if (!F || !u || C.length < 5) return null; const K = W.filter(q => q.d > mais(u.d, -7)), P0 = o.P0 || K.reduce((s, q) => s + q.kg, 0) / K.length, U = C.slice(-7), G0 = P0 * U.reduce((s, q) => s + q.g / q.kg, 0) / U.length;
+    const ini = F.ini > hoje ? F.ini : hoje, J = W.filter(q => q.d >= mais(F.ini, AGUA) && q.d > mais(hoje, -42)), med = J.length >= 8 && dif(J[0].d, J[J.length - 1].d) >= 21, base = med ? -reta0(J.map(q => ({ x: dif(J[0].d, q.d), kg: q.kg }))).b * rho(fm(G0)) + (o.feito || 0) : (F.def || 400) + (o.mais || 0), tr = o.treino || 0, E = o.E || erros(W), ab = v && kgv ? v * kgv : null, N = 365;
+    const roda = (def, dz) => { const S = corre(P0, G0, def, N), vo = n => ab * (1 + ganho(n, dz)) / S[n].kg, acha = f => { for (let n = 0; n <= N; n++) if (f(n)) return n; return null; }; return { S, vo, chega: F.vo2 && ab ? acha(n => vo(n) >= F.vo2) : null, chegaKg: F.kg ? acha(n => S[n].kg <= F.kg) : null }; }, R = roda(base * RITMO, dose), def = base * RITMO;
+    const em = n => { n = Math.min(n, N); const s = R.S[n], e = k => erroEm(E, n, k), q = { n, d: mais(ini, n), kg: s.kg, g: s.g, m: s.m, pc: 100 * s.g / s.kg, ekg: e('kg'), eg: e('g'), em: e('m'), epc: e('pc') }; if (ab) { q.vo2 = R.vo(n); q.evo2 = Math.sqrt((q.vo2 * q.ekg / s.kg) ** 2 + (q.vo2 * .04 * Math.min(1, n / 84)) ** 2 + 1); } return q; };
+    return { ini, P0, G0, M0: P0 - G0, med, def, em, E, chega: R.chega, chegaKg: R.chegaKg, comida: roda(Math.max(0, base - tr) * RITMO, 0).chega, treino: roda(tr * RITMO, dose).chega };
   }
   /** O que mudou entre as duas pontas de um período: médias de 2 a 4 semanas, para o dia a dia não mandar. kf é quanto a fórmula da balança dá de massa magra por kg, com a mesma impedância. */
   function compara(W, a, b, kf = .345) {
@@ -135,6 +157,6 @@ const Nut = (() => {
   /** Dia completo dentro da meta, com folga de 150 kcal para cada lado. */
   const naMeta = (q, A) => q.cheio && q.kcal >= A.lo - 150 && q.kcal <= A.hi + 150;
   const linha = (o, id) => COL.map(k => k === 'id' ? id : o[k] == null ? '' : o[k]);
-  return { REF, NR, TABS, COL, num, data, hora, iso, mais, dif, t0, le, fase, lugar, servem, prato, ideias, alvo, saldo, naMeta, proxima, dia, dias, media, esperado, reta, olha, veredito, segunda, primeira, caminho, corre, erros, projeta, compara, composicao, acao, semanas, serial, linha, sem };
+  return { REF, NR, TABS, COL, doDia, opcoes, compras, dow, num, data, hora, iso, mais, dif, t0, le, fase, lugar, servem, prato, ideias, alvo, saldo, naMeta, proxima, dia, dias, media, esperado, reta, olha, veredito, segunda, primeira, caminho, corre, erros, projeta, compara, composicao, acao, semanas, serial, linha, sem };
 })();
 if (typeof module !== 'undefined') module.exports = Nut;

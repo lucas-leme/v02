@@ -44,7 +44,7 @@ const val = (m, v) => br(v, m.d) + (m.u ? ' ' + m.u : '');
 /*TELA*/
 /*CAUSAS*/
 /*CORRIDA*/
-/*PLANO*/
+/*TREINO*/
 /*COMIDA*/
 /*MEDIR*/
 // ---- Cintura, medida à mão
@@ -53,24 +53,26 @@ function goWaist() { tab('pesar'); $('cinturad').open = true; $('cintura').scrol
 function example() { // série inventada, sempre rotulada como exemplo
   let s = 7; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647, items = [], now = new Date(); now.setHours(7, 10, 0, 0);
   for (let d = 200; d >= 0; d--) { if (rnd() < (d < 30 ? 0.12 : 0.42)) continue; const k = 1 - d / 200, kg = 78 - 5.2 * k + 0.5 * Math.sin(d / 9) + (rnd() - .5) * 0.9, f = (0.245 - 0.045 * k) * kg + (rnd() - .5) * 0.5; items.push({ ts: +now - d * DAY + Math.round(rnd() * 40) * 6e4, kg: Math.round(kg * 100) / 100, fatEx: f, src: 'exemplo' }); if (d % 9 === 2) items.push({ ts: +now - d * DAY + 36e5, cm: Math.round((91 - 5.5 * k + (rnd() - .5) * 1.1) * 2) / 2, src: 'manual' }); }
-  const p = { h: 175, y: 1990, s: 'm', g: 71, gv: 46 }; // impedâncias escolhidas para dar a gordura do exemplo
+  const p = { h: 175, y: 1990, s: 'm', g: 70, gv: 50 }; // impedâncias escolhidas para dar a gordura do exemplo
   items.filter(e => e.kg).forEach(e => { const z = [24, 300, 290, 250, 250, 22, 265, 255, 220, 220], w = Core.wla25(p.h, e.kg, z); z[8] += (e.fatEx - w.fatKg) / 0.07 * 0.5; z[9] += (e.fatEx - w.fatKg) / 0.153 * 0.5; e.seg = z; }); return { profile: p, items, gm: { ...demoGarmin(items), plano: demoPlano() }, nut: demoNut() };
 }
 async function copy(text, msg) { try { await navigator.clipboard.writeText(text); msg.textContent = 'Copiado.'; } catch (_) { const f = $('fallback'); f.hidden = false; f.value = text; f.scrollIntoView(); f.focus(); f.select(); msg.textContent = 'Não consegui copiar sozinho. Selecione o texto no fim da página e copie.'; } }
 const lugar = {}; let telaAt = null;
+const PAI = { painel: 'resultado', metrica: 'resultado', causas: 'resultado', acao: 'resultado' };
 function tab(t, volta) {
-  if (telaAt) lugar[telaAt] = scrollY; telaAt = t;
-  for (const k of ['painel', 'metrica', 'causas', 'acao', 'plano', 'comida', 'pesar', 'ajustes']) $('tab-' + k).hidden = k !== t; const casa = t === 'painel' || t === 'metrica'; $('topo').hidden = t === 'metrica' || t === 'acao';
-  document.querySelectorAll('nav button, #abreaj').forEach(b => b.dataset.t === (casa ? 'painel' : t === 'acao' ? 'causas' : t) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); render(); if (casa || t === 'causas' || t === 'plano') Garmin.pull(); if (t === 'comida' && Drive.live() && Date.now() - Drive.last() > 3e4) Drive.push(); if (t === 'ajustes') { Drive.show(); Garmin.show(); } scrollTo(0, volta && lugar[t] || 0);
+  if (telaAt) lugar[telaAt] = scrollY; if (t !== telaAt) { abre1 = troca1 = null; if (t === 'semana') { sel = null; edita = false; } } telaAt = t;
+  for (const k of ['hoje', 'semana', 'resultado', 'painel', 'metrica', 'causas', 'acao', 'pesar', 'ajustes']) $('tab-' + k).hidden = k !== t; $('topo').hidden = !!PAI[t]; cabeca();
+  document.querySelectorAll('nav button, #abreaj').forEach(b => b.dataset.t === (PAI[t] || t) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); render(); if (t !== 'pesar' && t !== 'ajustes') Garmin.pull(); if ((t === 'hoje' || t === 'semana') && Drive.live() && Date.now() - Drive.last() > 3e4) Drive.push(); if (t === 'ajustes') { Drive.show(); Garmin.show(); } scrollTo(0, volta && lugar[t] || 0);
 }
-// O toque na aba Comida já busca o que o Claude registrou
-document.querySelectorAll('nav button, #abreaj').forEach(b => { b.onclick = () => { tab(b.dataset.t); if (b.dataset.t === 'comida' && !demo && db.on && !Drive.live() && Date.now() - ((db.nut || {}).at || 0) > 9e5) Drive.login(); }; }); $('volta').onclick = sobe; $('volta2').onclick = () => tab('causas', 1);
+// O toque em Hoje ou Semana já busca o que o Claude registrou
+document.querySelectorAll('nav button, #abreaj').forEach(b => { b.onclick = () => { tab(b.dataset.t); if (['hoje', 'semana'].includes(b.dataset.t) && !demo && db.on && !Drive.live() && Date.now() - ((db.nut || {}).at || 0) > 9e5) Drive.login(); }; });
+$('volta').onclick = sobe; $('volta2').onclick = () => tab('causas', 1); $('volta0').onclick = $('volta3').onclick = () => tab('resultado', 1);
 const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : null; };
-const fillP = () => { const p = db.profile; $('perfil').hidden = !!p; if (p) { $('p-h').value = p.h; $('p-y').value = p.y; $('p-s').value = p.s; for (const [k, q] of [['g', 'g'], ['gc', 'gc'], ['gv', 'gv']]) $('p-' + k).value = p[q] ? String(p[q]).replace('.', ',') : ''; } };
+const fillP = () => { const p = db.profile, pl = !!(db.nut && (db.nut[Nut.TABS.plano] || []).length > 1); $('l-g').hidden = $('l-gv').hidden = pl; $('perfil').hidden = !!p; if (p) { $('p-h').value = p.h; $('p-y').value = p.y; $('p-s').value = p.s; for (const [k, q] of [['g', 'g'], ['gc', 'gc'], ['gv', 'gv']]) $('p-' + k).value = p[q] ? String(p[q]).replace('.', ',') : ''; } };
 $('perfil').onsubmit = ev => { ev.preventDefault(); const g = num($('p-g').value), gc = num($('p-gc').value), gv = num($('p-gv').value); db.profile = { h: +$('p-h').value, y: +$('p-y').value, s: $('p-s').value, g: g > 30 && g < 300 ? g : null, gc: gc > 40 && gc < 200 ? gc : null, gv: gv > 15 && gv < 90 ? gv : null, at: Date.now() }; save(); fillP(); Drive.push(); recado = ''; render(); };
 $('cintura').onsubmit = ev => { ev.preventDefault(); const cm = Math.round(num($('c-cm').value) * 10) / 10, d = $('c-dia').value, m = $('c-msg'), hoje = day(Date.now()); if (!Core.okCm(cm)) { m.textContent = 'Digite a cintura em centímetros, entre 40 e 200.'; return; } if (!d || d > hoje) { m.textContent = 'Escolha uma data até hoje.'; return; }
   if (demo) demo = null; add({ ts: d === hoje ? Date.now() : +new Date(d + 'T12:00:00'), cm, src: 'manual' }, false) ? (m.textContent = `${br(cm)} cm guardado em ${dshort(+new Date(d + 'T12:00:00'))}.`, $('c-cm').value = '') : m.textContent = 'Essa medida já estava guardada.'; };
-$('editp').onclick = () => { tab('pesar'); $('perfil').hidden = false; $('p-h').focus(); };
+$('editp').onclick = () => { fillP(); tab('pesar'); $('perfil').hidden = false; $('p-h').focus(); };
 $('gopesar').onclick = () => tab('pesar'); $('demoon').onclick = () => { demo = example(); render(); }; $('demooff').onclick = () => { demo = null; render(); };
 $('connect').onclick = () => connect(false); $('cfilter').onclick = () => connect(false); $('call').onclick = () => connect(true);
 $('copylog').onclick = () => copy(lines.join('\n') || '(vazio)', $('lmsg')); $('clearlog').onclick = () => { lines.length = frames.length = 0; $('log').textContent = ''; };
@@ -92,7 +94,7 @@ if (APP && !db.on) { $('entrar').hidden = false; $('gopesar').hidden = true; $('
 $('cancela').onclick = () => desiste('Pesagem cancelada.'); [300, 1500, 4000].forEach(t => setTimeout(medir, t)); // a extensão pode entrar depois
 let rw = innerWidth; addEventListener('resize', () => { if (innerWidth !== rw) { rw = innerWidth; render(); } });
 viraDia(); setInterval(viraDia, 3e4);
-fillP(); Garmin.wire(); $('gmnow').onclick = () => Garmin.pull(true); if (APP && !navigator.bluetooth) $('perfil').hidden = true; tab({ '#medir': 'pesar', '#comida': 'comida' }[location.hash] || 'painel'); Garmin.pull(); Drive.show(); Drive.ready();
-addEventListener('hashchange', () => { if (location.hash === '#medir') tab('pesar'); if (location.hash === '#comida') tab('comida'); });
+fillP(); Garmin.wire(); $('gmnow').onclick = () => Garmin.pull(true); if (APP && !navigator.bluetooth) $('perfil').hidden = true; tab({ '#medir': 'pesar', '#semana': 'semana', '#resultado': 'resultado' }[location.hash] || 'hoje'); Garmin.pull(); Drive.show(); Drive.ready();
+addEventListener('hashchange', () => { if (location.hash === '#medir') tab('pesar'); if (location.hash === '#comida' || location.hash === '#hoje') tab('hoje'); if (location.hash === '#semana') tab('semana'); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) viraDia(); if (!document.hidden && Drive.live() && Date.now() - Drive.last() > 6e4) Drive.push(); }); // voltou da pesagem no Safari
 if (/[?&]exemplo\b/.test(location.search)) { demo = example(); render(); }

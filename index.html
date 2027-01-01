@@ -83,12 +83,21 @@ nav{position:fixed;z-index:5;inset:auto 0 0;background:color-mix(in srgb,var(--b
 .lin.vai{grid-template-columns:minmax(0,1fr) auto 10px}.lin.vai .ir{margin:0 2px 0 0;justify-self:end}#home .cab+.bl{margin-top:14px}#m-nome button:nth-of-type(n+2){flex:none}#m-nome{display:flex;align-items:center;min-width:0;font-size:15px;white-space:nowrap}#m-nome button{background:none;padding:0;min-height:44px;font-size:15px;font-weight:400;color:var(--mut);border-radius:4px;display:block;min-width:0;overflow:hidden;text-overflow:ellipsis}#m-nome span{color:var(--ink);flex:none}#m-nome{flex:1}#m-nome .sep{width:6px;height:6px;border-right:1.5px solid var(--mid);border-bottom:1.5px solid var(--mid);transform:rotate(-45deg);margin:0 10px 0 8px;flex:none}
 .fts{margin-top:22px}.ft{display:grid;grid-template-columns:56px minmax(0,1fr) 34px 46px;column-gap:10px;align-items:center;min-height:48px}.ft.hd{min-height:20px;font-size:13px;color:var(--mut);text-align:right}.fd{font-size:15px;line-height:19px;white-space:nowrap}.fd small{display:block;line-height:16px}.fb{display:flex;gap:3px;height:16px}.fb i{flex:1 1 0;min-width:1px;background:var(--mid);border-radius:2px}.fb .mx{background:var(--acc)}.ft>b{text-align:right;font-weight:600}.fp{text-align:right;color:var(--mut)}.ftn{margin:12px 0 0}
 .gr .pr1{fill:var(--acc)}.gr .pr2{fill:var(--bg);stroke:var(--acc);stroke-width:1.8}.leg.pts .r1::before,.leg.pts .r2::before{border-radius:8px;background:var(--acc)}.leg.pts .r2::before{background:none;box-shadow:inset 0 0 0 1.8px var(--acc)}.leg.pts .r3::before{height:2px;width:14px;vertical-align:middle;background:var(--ink)}
+/* comida */
+.tr{display:flex;align-items:center;gap:14px}#abreaj{background:none;padding:0;min-width:44px;min-height:44px;color:var(--mut);margin-right:-10px}#abreaj[aria-current]{color:var(--ink)}
+.cab .sobre{margin:0 0 6px;font-size:15px;line-height:22px}.num.c2{margin:20px 0 18px}.num.c2 small{margin-right:16px}.num.c2 b{font-size:28px;line-height:34px}.larga{width:100%;min-height:54px}.lin.alt{margin-top:8px;min-height:60px}.lin.alt .n{white-space:normal}
+.rg2{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;align-items:start;padding:9px 0}.rg2 .n{display:block;line-height:22px;text-wrap:pretty}.rg2 .s{display:block;font-size:13px;line-height:18px;color:var(--mut);text-wrap:pretty}.rg2 .v{font-weight:600;white-space:nowrap}.rg2 .txt{grid-column:1/-1;justify-self:start;margin:0}
+.vb{margin:22px 0 4px}.vbb{display:flex;gap:4px;height:12px}.vbb i{border-radius:3px;flex-basis:0}.vbb .p,.vbl .p b::before{background:var(--acc)}.vbb .t{background:var(--ink)}.vbl{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:10px;margin-top:12px}.vbl b{display:block;font-weight:600}.vbl .p b{color:var(--acc)}.vbl span{display:block;font-size:13px;line-height:18px;color:var(--mut);text-wrap:balance}.vbl .m{text-align:right}
+.vd1{font-weight:600;margin:20px 0 4px}.bl>.vd1:first-child{margin-top:0}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.ch{text-align:center;font-size:13px;color:var(--mut)}.cq{min-height:40px;padding:0;border-radius:8px;background:none;border:1.5px solid var(--soft)}.cq:disabled{opacity:1}.cq.ok{background:var(--ink);border-color:var(--ink)}.cq.df{border-color:var(--ink)}.cq.f{border-style:dotted}.cq.hj2{border-color:var(--acc)}.cq[aria-pressed=true]{outline:2px solid var(--acc);outline-offset:2px}.leg .l1::before{background:var(--ink)}.leg .l2::before{background:none;box-shadow:inset 0 0 0 1.5px var(--ink)}.leg .l3::before{background:none;box-shadow:inset 0 0 0 1.5px var(--mid)}
+.atu{margin-top:28px}h2.dia:first-child{margin-top:0}
+@media (max-width:359px){.vbl{gap:6px}.vbl span{font-size:12px}}
 </style>
 </head>
 <body>
 <header id="topo">
   <span id="hoje"></span>
-  <button type="button" id="chip" class="chip" data-s="off"><i></i><span>Conectar Drive</span></button>
+  <div class="tr"><button type="button" id="chip" class="chip" data-s="off"><i></i><span>Conectar Drive</span></button><button type="button" id="abreaj" data-t="ajustes" aria-label="Ajustes"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h10M19 7h2M3 17h2M11 17h10"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></div>
 </header>
 <main>
 <div class="demo" id="demobar" hidden><span>Dados de exemplo</span><button type="button" id="demooff">Sair</button></div>
@@ -110,6 +119,7 @@ nav{position:fixed;z-index:5;inset:auto 0 0;background:color-mix(in srgb,var(--b
   <div class="vt"><button type="button" id="volta2" class="volta" aria-label="Voltar às causas"><svg width="11" height="18" viewBox="0 0 11 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 1.5 2 9l7.5 7.5"/></svg></button><span id="a-nome"></span></div>
   <div id="a-corpo"></div>
 </section>
+<section id="tab-comida" aria-label="Comida" hidden><div id="n-corpo"></div></section>
 <section id="tab-plano" aria-label="Plano" hidden><div id="p-corpo"></div></section>
 <div class="demo" id="gmbar" hidden><span id="gmtxt" role="status"></span><button type="button" id="gmnow">Atualizar Garmin</button></div>
 
@@ -202,10 +212,10 @@ nav{position:fixed;z-index:5;inset:auto 0 0;background:color-mix(in srgb,var(--b
 </main>
 <nav aria-label="Seções">
   <button type="button" data-t="painel"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16.5 8.5 10l4 3.5L21 5"/><path d="M3 21h18"/></svg>Resumo</button>
+  <button type="button" data-t="comida"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.5h17a8.5 8.5 0 0 1-5 7.7v1.3h-7v-1.3a8.5 8.5 0 0 1-5-7.7z"/><path d="M9 8c-1.2-1.4 1.2-2.4 0-4M13.5 8c-1.2-1.4 1.2-2.4 0-4"/></svg>Comida</button>
   <button type="button" data-t="plano"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 2.8v4M16 2.8v4M8.5 15l2.4 2.3 4.6-4.4"/></svg>Plano</button>
   <button type="button" data-t="causas"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="12" r="2.8"/><circle cx="18.5" cy="5.5" r="2.3"/><circle cx="18.5" cy="18.5" r="2.3"/><path d="M8.2 10.7l8-4M8.2 13.3l8 4"/></svg>Causas</button>
   <button type="button" data-t="pesar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 8.6a6 6 0 0 1 8 0l-2.6 3a2.2 2.2 0 0 0-2.8 0z"/></svg>Medir</button>
-  <button type="button" data-t="ajustes"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h10M19 7h2M3 17h2M11 17h10"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>Ajustes</button>
 </nav>
 
 <script id="core">
@@ -789,7 +799,21 @@ const Drive = (() => {
         ...(db.arr === 1 ? [] : [{ repeatCell: { range: { sheetId: sid, startRowIndex: 1 }, cell: { userEnteredFormat: { textFormat: { bold: false } } }, fields: 'userEnteredFormat.textFormat.bold' } }]), { sortRange: { range: { sheetId: sid, startRowIndex: 1 }, sortSpecs: [{ dimensionIndex: c, sortOrder: 'ASCENDING' }] } }] });
       db.arr = 1;
     }
-    db.items.forEach(e => { e.up = 1; }); save(); return send.length;
+    db.items.forEach(e => { e.up = 1; }); save();
+    try { await comer(top, id, g.sheets.map(x => x.properties.title)); delete db.nuterr; } catch (e) { db.nuterr = 'Não consegui ler a comida na planilha. ' + e.message; log('comida: ' + e.message); } save(); return send.length;
+  }
+  // ---- Comida: o Claude escreve nas abas da planilha; o site lê, acrescenta os toques em "Comi isso" e guarda cópia
+  async function comer(top, id, abas) {
+    const A = Object.values(Nut.TABS).filter(n => abas.includes(n)); if (!A.length) return; const R = Nut.TABS.ref, url = `${SH}/${id}/values`;
+    const le = async () => { const r = await api(`${url}:batchGet?${A.map(n => 'ranges=' + encodeURIComponent(`'${n}'`)).join('&')}&valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=SERIAL_NUMBER`), o = {}; A.forEach((n, i) => { o[n] = (r.valueRanges[i] || {}).values || []; }); return o; };
+    let T = await le(); const h = (T[R] && T[R][0] || []).map(Nut.sem), c = h.indexOf('id'), fila = db.nutq || [];
+    if (fila.length && c >= 0) { // respeita a ordem das colunas e não repete o que já chegou
+      const novos = fila.filter(r => !T[R].some(x => String(x[c]) === r[r.length - 1])); if (novos.length) { await api(`${url}/${encodeURIComponent(`'${R}'`)}!A1:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`, 'POST', { values: novos.map(r => h.map(k => { const i = Nut.COL.indexOf(k); return i < 0 ? null : r[i]; })) }); T = await le(); }
+      const tem = new Set(T[R].map(x => String(x[c]))); db.nutq = (db.nutq || []).filter(r => !tem.has(r[r.length - 1]));
+    }
+    db.nut = { ...T, at: Date.now() }; save(); const t = (T[R] || []).map(r => JSON.stringify(r)).join('\n') + '\n', hj = Core.isoLocal(Date.now()).slice(0, 10); if ((T[R] || []).length < 2 || t === db.nutc) return;
+    const b = await first('comida'), y = await first('comida-d1'), put = (f, m, name, s) => upload({ name, mimeType: 'application/x-ndjson', ...(f ? {} : { parents: [top], appProperties: { minhaBalanca: m } }) }, s, f);
+    if (b && db.nutd !== hj) await put(y, 'comida-d1', 'refeicoes.d-1.jsonl', await text(b)); await put(b, 'comida', 'refeicoes.backup.jsonl', t); db.nutd = hj; db.nutc = t; save();
   }
   let denovo = 0; // mudança que chegou durante uma gravação vai na seguinte
   function run(login) {
@@ -808,7 +832,7 @@ const Drive = (() => {
     $('g-sync').textContent = !db.on ? 'Entrar com o Google' : live ? 'Sincronizar agora' : 'Entrar e sincronizar'; $('g-sync').disabled = !cid() || !!busy;
     $('g-open').hidden = !db.dir; if (db.dir) $('g-open').href = 'https://drive.google.com/drive/folders/' + encodeURIComponent(db.dir); $('g-out').hidden = !db.on;
   }
-  function out() { if (token && window.google) google.accounts.oauth2.revoke(token, () => {}); token = null; delete db.on; delete db.gm; msg = 'Desconectado. Os arquivos continuam no seu Drive.'; save(); show(); Garmin.show(); }
+  function out() { if (token && window.google) google.accounts.oauth2.revoke(token, () => {}); token = null; delete db.on; delete db.gm; delete db.nut; delete db.nutc; delete db.nutq; msg = 'Desconectado. Os arquivos continuam no seu Drive.'; save(); show(); Garmin.show(); }
   return { live: () => !!token && Date.now() < until, last: () => last, forget, push: () => db.on ? run(false) : show(), login: () => run(true), show, out, ready: () => { if (cid()) loadG().catch(e => { msg = e.message; show(); }); } };
 })();
 
@@ -1154,7 +1178,7 @@ const render = () => firme(desenha);
 function desenha() {
   if (!$('tab-pesar').hidden) medir();
   const g = Garmin.data(), src = demo ? demo.items : db.items, tem = src.length || g; $('demobar').hidden = !demo; $('gmbar').hidden = !!demo || !g || ($('tab-painel').hidden && $('tab-causas').hidden && $('tab-plano').hidden); if (g && !demo) { $('gmtxt').textContent = Garmin.status(); $('gmnow').disabled = Garmin.busy(); }
-  if (!$('tab-metrica').hidden) { $('home').textContent = ''; return metrica(); } $('m-corpo').textContent = ''; if (!$('tab-causas').hidden) return causas(); if (!$('tab-plano').hidden) return plano(); if (!$('tab-acao').hidden) return acaoPg(); $('empty').hidden = !!tem; $('home').hidden = !tem; if (tem && !$('tab-painel').hidden) inicio();
+  if (!$('tab-metrica').hidden) { $('home').textContent = ''; return metrica(); } $('m-corpo').textContent = ''; if (!$('tab-causas').hidden) return causas(); if (!$('tab-plano').hidden) return plano(); if (!$('tab-comida').hidden) return comida(); if (!$('tab-acao').hidden) return acaoPg(); $('empty').hidden = !!tem; $('home').hidden = !tem; if (tem && !$('tab-painel').hidden) inicio();
 }
 
 // ---- Causas: o que mexe com o quê, e com que certeza
@@ -1371,6 +1395,186 @@ const dia7 = t => { const d = new Date(t).getDay(); return (d === 0 || d === 6 ?
 /** Calendário inventado, só para os dados de exemplo. */
 function demoPlano() { const h = zero(Date.now()), s = soma(h, -((new Date(h).getDay() + 6) % 7) - 7); return { ini: day(s), semanas: Array.from({ length: 12 }, (_, i) => [[2, 'corrida', 25 + Math.min(15, i * 2), 'leve'], [6, 'bike', 90 + Math.min(60, i * 10), 'z2'], [0, 'corrida', 30, 'leve']]) }; }
 
+// ---- Contas da nutrição, sem tela. Lê as abas que o Claude preenche na planilha do Drive.
+const Nut = (() => {
+  const D = 864e5, REF = ['cafe', 'almoco', 'lanche', 'jantar'], NR = { cafe: 'Café da manhã', almoco: 'Almoço', lanche: 'Lanche', jantar: 'Jantar', extra: 'Extra', pedal: 'Pedal', dia: 'Dia inteiro' };
+  const TABS = { ref: 'Refeições', card: 'Cardápio', plano: 'Plano alimentar' };
+  const COL = ['data', 'hora', 'refeicao', 'descricao', 'itens', 'entrada', 'kcal', 'kcal_min', 'kcal_max', 'prot_g', 'carb_g', 'gord_g', 'fibra_g', 'alcool_doses', 'lugar', 'plano', 'fonte', 'registrado_em', 'id'];
+  const sem = s => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+  /** Número vindo de célula: 1234.5, "1.234,5" ou "36,5". Vazio vira null, nunca zero. */
+  const num = v => { if (typeof v === 'number') return isFinite(v) ? v : null; let s = String(v == null ? '' : v).trim(); if (!s) return null; if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); const n = Number(s); return isFinite(n) ? n : null; };
+  const p2 = n => String(n).padStart(2, '0'), iso = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+  /** Data vinda de célula: serial do Sheets, 2027-01-04 ou 04/01/2027. */
+  const data = v => { if (typeof v === 'number' && v > 40000 && v < 60000) { const d = new Date(Math.round((Math.floor(v) - 25569) * D)); return d.toISOString().slice(0, 10); } const s = String(v == null ? '' : v).trim(); let m = /^(\d{4})-(\d\d)-(\d\d)/.exec(s); if (m) return m[0]; m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s); return m ? `${m[3]}-${p2(m[2])}-${p2(m[1])}` : null; };
+  const hora = v => { if (typeof v === 'number' && v >= 0 && v < 1) { const m = Math.round(v * 1440); return `${p2(Math.floor(m / 60) % 24)}:${p2(m % 60)}`; } const m = /^(\d{1,2})[:h](\d\d)?/.exec(String(v == null ? '' : v).trim()); return m ? `${p2(m[1])}:${m[2] || '00'}` : null; };
+  const t0 = s => +new Date(s + 'T00:00:00'), mais = (s, n) => { const d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() + n); return iso(d); }, dif = (a, b) => Math.round((t0(b) - t0(a)) / D);
+  const linhas = rows => { const h = (rows && rows[0] || []).map(sem); return (rows || []).slice(1).filter(r => r.some(c => c !== '' && c != null)).map(r => Object.fromEntries(h.map((k, i) => [k, r[i] == null ? '' : r[i]]))); };
+  function refeicoes(rows) {
+    return linhas(rows).map(r => { const d = data(r.data), k = { 'cafe da manha': 'cafe' }[sem(r.refeicao)] || sem(r.refeicao); if (!d || !NR[k]) return null; const kc = num(r.kcal), a = num(r.kcal_min), b = num(r.kcal_max), pl = sem(r.plano);
+      return { d, h: hora(r.hora), r: k, tx: String(r.descricao || r.itens || '').trim(), kcal: kc, lo: a == null ? kc : a, hi: b == null ? kc : b, p: num(r.prot_g), f: num(r.fibra_g), alc: num(r.alcool_doses) || 0, onde: sem(r.lugar), plano: pl === 'sim' ? 1 : pl === 'quase' ? .5 : pl === 'nao' ? 0 : null, ent: sem(r.entrada), id: String(r.id || '') }; }).filter(Boolean).sort((a, b) => (a.d + (a.h || '99')).localeCompare(b.d + (b.h || '99')));
+  }
+  const cardapio = rows => linhas(rows).map(r => ({ id: String(r.id), r: sem(r.refeicao), onde: sem(r.onde), res: sem(r.papel) === 'reserva', n: String(r.nome || '').trim(), com: String(r.com || '').trim(), kcal: num(r.kcal), p: num(r.prot_g), f: num(r.fibra_g), err: num(r.erro_pct) || 30, nota: num(r.nota), on: sem(r.ativo) !== 'nao' })).filter(r => r.on && r.n && NR[r.r]);
+  const planos = rows => linhas(rows).map(r => ({ tipo: sem(r.tipo) || 'fase', ini: data(r.inicio), fim: data(r.fim), lo: num(r.kcal_min), hi: num(r.kcal_max), plo: num(r.kcal_pedal_min), phi: num(r.kcal_pedal_max), p: num(r.prot_min), pm: num(r.prot_max), fib: num(r.fibra_g), def: num(r.deficit_kcal), gasto: num(r.gasto_kcal), casa: sem(r.dias_em_casa) ? sem(r.dias_em_casa).split(/[^a-z]+/).map(x => SEMANA.indexOf(x.slice(0, 3))).filter(x => x >= 0) : null, folga: num(r.folga_kcal), piso: num(r.piso_kcal), vo2: num(r.meta_vo2), kg: num(r.meta_kg), porque: String(r.motivo || '').trim() })).filter(r => r.ini).sort((a, b) => a.ini.localeCompare(b.ini));
+  const SEMANA = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab']; let CASA = new Set([0, 6]);
+  const le = t => { const o = { ref: refeicoes(t[TABS.ref]), card: cardapio(t[TABS.card]), plano: planos(t[TABS.plano]) }, c = o.plano.filter(q => q.casa).pop(); CASA = new Set(c ? c.casa : [0, 6]); return o; };
+  /** A fase que vale numa data. Antes da primeira, a primeira, marcada como futura. */
+  const fase = (P, d) => { const F = P.filter(q => q.tipo === 'fase'), a = F.filter(q => q.ini <= d), q = a[a.length - 1] || F[0]; return q ? { ...q, futura: q.ini > d } : null; };
+  // Os dias em casa vêm da planilha; feriado é em casa
+  const FER = new Set('2027-01-01 2027-01-25 2027-02-08 2027-02-09 2027-03-26 2027-04-21 2027-05-27 2027-07-09 2027-09-07 2027-10-12 2027-11-02 2027-11-15 2027-12-24 2027-12-31'.split(' '));
+  const lugar = d => { if (FER.has(d)) return 'casa'; const w = new Date(d + 'T12:00:00').getDay(); return CASA.has(w) ? 'casa' : 'escritorio'; };
+  const servem = (C, r, onde, res) => C.filter(q => q.r === r && q.res === res && (q.onde === onde || q.onde === 'qualquer') && !(q.nota != null && q.nota < 5));
+  /** O prato do dia roda pela data: o mesmo dia mostra sempre o mesmo prato. */
+  function prato(C, r, d, res = false) { const L = servem(C, r, r === 'almoco' ? lugar(d) : 'casa', res); if (!L.length) return null; const n = dif('2027-01-04', d), w = r === 'almoco' ? Array.from({ length: Math.abs(n) % 700 }, (_, i) => mais(d, -i - 1)).filter(x => lugar(x) === lugar(d)).length : Math.abs(n); return L[w % L.length]; }
+  const ATE = { cafe: 10.5, almoco: 15, lanche: 18.5, jantar: 22.5 };
+  /** A próxima refeição: a deste horário, ou a seguinte se já foi registrada. Depois do jantar, o café de amanhã. */
+  function proxima(R, d, h) { const tem = new Set(R.filter(q => q.d === d).map(q => q.r)); if (tem.has('dia')) return { r: 'cafe', d: mais(d, 1) }; for (const r of REF) if (h < ATE[r] && !tem.has(r)) return { r, d }; return { r: 'cafe', d: mais(d, 1) }; }
+  const AE = Math.sqrt;
+  /** Um dia só entra na média com almoço, jantar e mais uma refeição, ou com a linha "dia". Dia pela metade não é dia de pouca comida. */
+  function dia(R, d) {
+    const L = R.filter(q => q.d === d), tem = r => L.some(q => q.r === r), cheio = tem('dia') || (tem('almoco') && tem('jantar') && L.length >= 3), K = L.filter(q => q.kcal != null), pl = L.filter(q => q.plano != null);
+    return { d, L, n: L.length, cheio: cheio && K.length === L.length && L.length > 0, kcal: K.reduce((s, q) => s + q.kcal, 0), h2: K.reduce((s, q) => s + ((q.hi - q.lo) / 2) ** 2, 0), p: L.reduce((s, q) => s + (q.p || 0), 0), alc: L.reduce((s, q) => s + q.alc, 0), ades: pl.length ? pl.reduce((s, q) => s + q.plano, 0) / pl.length : null, np: pl.length };
+  }
+  const dias = (R, a, b) => { const r = []; for (let d = a; d <= b; d = mais(d, 1)) r.push(dia(R, d)); return r; };
+  /** Média dos dias completos. A faixa junta o erro de cada prato, que se cancela em parte, com 10% que não se cancelam. */
+  function media(DD) {
+    const C = DD.filter(q => q.cheio), n = C.length, P = DD.filter(q => q.np); if (!n) return { n: 0, ades: P.length ? P.reduce((s, q) => s + q.ades * q.np, 0) / P.reduce((s, q) => s + q.np, 0) : null, com: DD.filter(q => q.n).length };
+    const m = C.reduce((s, q) => s + q.kcal, 0) / n, e = AE(C.reduce((s, q) => s + q.h2, 0) / n / n + (.1 * m) ** 2), c = v => Math.round(v / 50) * 50;
+    return { n, m, lo: c(m - e), hi: c(m + e), p: C.reduce((s, q) => s + q.p, 0) / n, ades: P.length ? P.reduce((s, q) => s + q.ades * q.np, 0) / P.reduce((s, q) => s + q.np, 0) : null, com: DD.filter(q => q.n).length };
+  }
+  /** Peso esperado, com o gasto caindo junto com o peso (Hall e outros 2011): déficit em kcal por dia. */
+  const esperado = (P0, def, n) => { let P = P0; for (let i = 0; i < n; i++) P += (-def - 24 * (P - P0)) / 8700; return P; };
+  /** Reta nos pesos da manhã: kg por semana e erro, já aumentado porque um dia puxa o outro. */
+  function reta(W) {
+    const f = A => { const n = A.length, mx = A.reduce((s, q) => s + q.x, 0) / n, my = A.reduce((s, q) => s + q.kg, 0) / n, S = A.reduce((s, q) => s + (q.x - mx) ** 2, 0), b = A.reduce((s, q) => s + (q.x - mx) * (q.kg - my), 0) / S, e = A.map(q => q.kg - my - b * (q.x - mx)), sd = AE(e.reduce((s, v) => s + v * v, 0) / Math.max(1, n - 2)); return { n, b, my, mx, sd, S, e }; };
+    let r = f(W); const B = W.filter((_, i) => Math.abs(r.e[i]) <= 2.5 * r.sd); if (B.length >= 8 && B.length < W.length) r = f(B); return { ...r, sem: r.b * 7, ep: 1.6 * r.sd / AE(r.S) * 7 };
+  }
+  const MIN = 21, AGUA = 7;
+  /** Revisão num dia: só a tendência do peso decide; o registro só explica. */
+  function olha(W, P, R, d) {
+    const F = fase(P, d); if (!F || F.futura) return { e: 'antes', F }; const ag = P.filter(q => q.tipo === 'agua' && q.ini <= d && q.ini >= F.ini), u = ag[ag.length - 1], ini = [mais(F.ini, AGUA), mais(d, -42), ...(u ? [mais(u.fim || u.ini, AGUA)] : [])].sort().pop(), n = dif(ini, d) + 1;
+    if (u && (!u.fim || u.fim >= d)) return { e: 'agua', F, u }; if (n < MIN) return { e: 'cedo', F, falta: MIN - n, abre: mais(ini, MIN - 1 + 7) };
+    const L = W.filter(q => q.d >= ini && q.d <= d).map(q => ({ x: dif(ini, q.d), kg: q.kg })); let bur = L.length ? Math.max(L[0].x, n - 1 - L[L.length - 1].x) : n; L.forEach((q, i) => { if (i) bur = Math.max(bur, q.x - L[i - 1].x - 1); });
+    if (L.length < 8 || L.length / n * 7 < 4 || bur > 5) return { e: 'sem', F, n: L.length, bur }; const r = reta(L); if (r.sd > .9) return { e: 'sem', F, n: L.length, ruido: 1 };
+    const k = dif(F.ini, ini), P0 = r.my, esp = (esperado(P0, F.def || 450, k + n - 1) - esperado(P0, F.def || 450, k)) / (n - 1) * 7, rap = r.sem < -.01 * P0 && r.sem + r.ep < -.0075 * P0, len = r.sem - r.ep > .5 * esp, m = media(dias(R, ini, d));
+    return { e: rap ? 'rapido' : len ? 'lento' : 'bem', F, r, esp, ini, n, m, ades: m.com >= n * .5 ? m.ades : null };
+  }
+  /** O caminho até o VO2: ele é dividido pelo peso, então dá para separar o que vem de emagrecer e o que vem de treinar. */
+  function caminho(v0, kgv, kg, meta, alvo) { if (!v0 || !kg || !meta) return null; const v = v0 * (kgv || kg) / kg, so = v * kg / meta, a = Math.min(kg, alvo || so), vp = v * kg / a; return { v, kg, meta, alvo: a, so, peso: Math.max(0, vp - v), treino: Math.max(0, meta - vp), pct: Math.max(0, (meta / vp - 1) * 100), falta: Math.max(0, meta - v) }; }
+  /** Semanas até um peso, no déficit do plano. */
+  const semanas = (P0, alvo, def) => { let P = P0, n = 0; while (P > alvo && n < 1500) { P += (-def - 24 * (P - P0)) / 8700; n++; } return n < 1500 ? n / 7 : null; };
+  const primeira = F => { const d = mais(F.ini, AGUA + MIN - 1), s = segunda(d); return s === d ? d : mais(s, 7); };
+  const serial = d => Math.round((Date.parse(d + 'T00:00:00Z')) / D) + 25569;
+  const segunda = d => mais(d, -((new Date(d + 'T12:00:00').getDay() + 6) % 7));
+  /** O veredito da semana, feito na segunda. Só muda o plano com duas revisões seguidas iguais. */
+  function veredito(W, P, R, hoje) {
+    const d = segunda(hoje), prox = mais(d, 7), F = fase(P, hoje); if (!F) return { e: 'nada' }; if (F.futura) return { e: 'antes', F, prox };
+    const a = olha(W, P, R, d), b = olha(W, P, R, mais(d, -7)), base = a.e === 'antes' ? olha(W, P, R, hoje) : a, o = { ...base, prox }; if (base.e === 'lento' && b.e !== 'lento') return { ...o, e: 'olho' }; if (base.e === 'rapido' && b.e !== 'rapido') return { ...o, e: 'bem' };
+    if (base.e === 'lento') { if (base.ades == null || base.ades < .8) return { ...o, e: 'naotestado' }; const falta = Math.max(0, (base.r.sem - base.esp) / 7 * 8700), c = Math.round(Math.min(200, Math.max(100, falta / 2)) / 50) * 50; return { ...o, e: F.piso && F.lo - c < F.piso ? 'piso' : 'ajustar', corte: c }; } return o;
+  }
+  const linha = (o, id) => COL.map(k => k === 'id' ? id : o[k] == null ? '' : o[k]);
+  return { REF, NR, TABS, COL, num, data, hora, iso, mais, dif, t0, le, fase, lugar, servem, prato, proxima, dia, dias, media, esperado, reta, olha, veredito, segunda, primeira, caminho, semanas, serial, linha, sem };
+})();
+
+// ---- Comida: a dieta sugerida, o que foi registrado e se está levando ao VO2. Quem registra é o Claude, na planilha do Drive
+let usaRes = null, diaC = null, outroC = 0;
+const kcalx = v => br(v, 0) + ' kcal', fxk = (a, b) => `${br(a, 0)} a ${br(b, 0)} kcal`, dma = d => dext(Nut.t0(d)), dsem = d => DS[new Date(d + 'T12:00:00').getDay()];
+let jc = +(/[?&]comida=([12])/.exec(location.search) || [])[1] || 0; const jeitoC = () => jc || db.cj || 1; // duas telas em teste
+/** Junta a planilha lida com os toques que ainda não chegaram lá. */
+function dadosC() {
+  const T = demo ? demo.nut : db.nut; if (!T) return null; const t = Nut.le(T), fila = ((demo ? demo.nutq : db.nutq) || []).filter(r => !t.ref.some(q => q.id === r[r.length - 1]));
+  if (fila.length) t.ref = Nut.le({ [Nut.TABS.ref]: [...(T[Nut.TABS.ref] || [Nut.COL]), ...fila.map(r => { const h = (T[Nut.TABS.ref] || [Nut.COL])[0].map(Nut.sem); return h.map(k => r[Nut.COL.indexOf(k)]); })] }).ref;
+  const n = new Date(), hoje = Nut.iso(n), h = n.getHours() + n.getMinutes() / 60, L = linha(), F = Nut.fase(t.plano, hoje), W = Core.mornings(demo ? demo.items : db.items).map(q => ({ d: Nut.iso(new Date(q.ts)), kg: q.kg })), V = L.by.vo2 ? L.by.vo2.tudo : [], v = V[V.length - 1], K = L.by.kg ? L.by.kg.tudo : [], k = K[K.length - 1], kv = v && K.length ? K.reduce((a, q) => Math.abs(q.t - v.t) < Math.abs(a.t - v.t) ? q : a) : null;
+  const M = d => { const r = minutos()[new Date(d + 'T12:00:00').getDay()], g = Garmin.data(), f = g ? fez(g, Nut.t0(d)) : [], z = (i => Math.max(r[i] || 0, f[i] || 0)); return z(AK.indexOf('z2')) + z(AK.indexOf('subida')) >= 90; };
+  return { ...t, hoje, h, L, F, W, longo: M, R: t.ref, C: t.card, ver: Nut.veredito(W, t.plano, t.ref, hoje), px: Nut.proxima(t.ref, hoje, h), cam: v && k ? { ...(Nut.caminho(v.v, kv.m, k.m, F && F.vo2, F && F.kg) || {}), em: v.t } : null };
+}
+const VER = {
+  nada: () => ['Ainda sem plano.', 'O Claude preenche o plano na planilha do seu Drive.'],
+  antes: v => [`Começa ${v.F.ini === Nut.mais(Nut.iso(new Date()), 1) ? 'amanhã' : dsem(v.F.ini)}, ${dma(v.F.ini)}.`, `A primeira resposta da balança sai em ${dma(Nut.primeira(v.F))}. Antes disso, quase tudo é água.`],
+  cedo: v => ['Cedo para dizer.', `No começo, quase tudo que muda na balança é água. A primeira resposta sai em ${dma(Nut.primeira(v.F))}.`],
+  sem: v => ['Faltam pesagens para responder.', v.ruido ? 'O peso está oscilando mais que o normal. Mais manhãs resolvem.' : `São ${v.n || 0} neste período. Com quatro manhãs por semana, a resposta volta.`],
+  agua: () => ['O peso está com água a mais.', 'A conta volta uma semana depois que isso passar.'],
+  bem: v => v.r.sem + v.r.ep < 0 ? ['Está funcionando.', `Você perde ${br(-v.r.sem, 2)} kg por semana. O plano previa ${br(-v.esp, 2)}.`] : ['Ainda dentro do esperado.', `A balança oscila demais para separar o plano do acaso. O previsto é ${br(-v.esp, 2)} kg por semana.`],
+  olho: () => ['Mais devagar que o previsto.', 'Uma semana só não muda o plano. A próxima revisão confirma.'],
+  naotestado: v => ['O plano ainda não foi testado.', v.ades == null ? 'Faltam registros para saber se ele foi seguido. Sem isso, não faz sentido cortar comida.' : `Você seguiu ${br(v.ades * 100, 0)}% das refeições. Antes de cortar comida, vale trocar o que atrapalha.`],
+  ajustar: v => ['Cabe um ajuste pequeno.', `Registre tudo por 7 dias. Se confirmar, tire ${kcalx(v.corte)} por dia.`],
+  piso: () => ['A comida já está no mínimo.', 'Cortar mais atrapalha o treino. O caminho agora é treinar mais ou falar com um nutricionista.'],
+  rapido: () => ['Rápido demais. Coma mais.', 'Some 200 kcal por dia, de preferência perto do treino, para não perder músculo.']
+};
+const porC = { escritorio: 'no escritório', casa: 'em casa' };
+/** Uma barra: onde você está, o que vem de emagrecer, o que vem de treinar, a meta. */
+function barraVo2(c) {
+  const d = he('div', 'vb'), tot = c.meta - Math.min(c.v, c.meta - .1), b = he('div', 'vbb'); b.setAttribute('role', 'img'); b.setAttribute('aria-label', `VO2 de ${br(c.v)} para ${br(c.meta, c.meta % 1 ? 1 : 0)}: ${br(c.peso)} do peso e ${br(c.treino)} do treino`);
+  const x = he('i', 'p'), y = he('i', 't'); x.style.flexGrow = Math.max(.04, c.peso / tot); y.style.flexGrow = Math.max(.04, c.treino / tot); b.append(x, y); const l = he('div', 'vbl'), q = (cl, t, s) => { const e = he('div', cl); e.append(he('b', '', t), he('span', '', s)); return e; };
+  l.append(q('', br(c.v), `hoje, com ${br(c.kg)} kg`), q('p', `+${br(c.peso)}`, `chegando a ${br(c.alvo)} kg`), q('t', `+${br(c.treino)}`, `com ${br(c.pct, 0)}% a mais de treino`), q('m', br(c.meta, c.meta % 1 ? 1 : 0), 'meta')); d.append(b, l); return d;
+}
+function comi(X, p, r, d) {
+  const n = new Date(), id = 's' + n.getTime().toString(36) + Math.random().toString(36).slice(2, 5), e = (p.err || 20) / 100, row = Nut.linha({ data: Nut.serial(d), hora: Nut.iso(n) === d ? `${String(n.getHours()).padStart(2, '0')}:${String(n.getMinutes()).padStart(2, '0')}` : '', refeicao: r, descricao: p.n + (p.com ? ', com ' + p.com : ''), entrada: 'cardapio', kcal: p.kcal, kcal_min: Math.round(p.kcal * (1 - e)), kcal_max: Math.round(p.kcal * (1 + e)), prot_g: p.p, fibra_g: p.f, lugar: r === 'almoco' ? Nut.lugar(d) : '', plano: 'sim', fonte: 'site, cardápio ' + p.id, registrado_em: Core.isoLocal(n.getTime()).slice(0, 16) }, id);
+  const o = demo || db; (o.nutq = o.nutq || []).push(row); usaRes = null; if (!demo) { save(); Drive.login(); } render();
+}
+function desfaz(id) { const o = demo || db; o.nutq = (o.nutq || []).filter(r => r[r.length - 1] !== id); if (!demo) save(); render(); }
+const naFila = id => ((demo ? demo.nutq : db.nutq) || []).some(r => r[r.length - 1] === id);
+function regC(q, X) { const b = he('div', 'rg2'), a = he('span', 'a'); a.append(he('span', 'n', q.tx || Nut.NR[q.r]), he('span', 's', [Nut.NR[q.r], q.h, q.plano === 0 ? 'fora do plano' : ''].filter(Boolean).join(', '))); b.append(a, he('span', 'v', q.kcal == null ? 'sem conta' : q.hi - q.lo > .25 * q.kcal ? `${br(q.lo, 0)} a ${br(q.hi, 0)}` : br(q.kcal, 0))); if (naFila(q.id) && !(Drive.live() && !demo)) { const u = he('button', 'txt', 'Desfazer'); u.type = 'button'; u.onclick = () => desfaz(q.id); b.append(u); } return b; }
+/** A refeição em destaque, com um toque para registrar e uma só alternativa. */
+function destaque(el, X, peq) {
+  const { r, d } = X.px, on = r === 'almoco' ? Nut.lugar(d) : 'casa', A = Nut.prato(X.C, r, d), B = Nut.prato(X.C, r, d, true), p = usaRes === r + d && B ? B : A, am = d !== X.hoje; if (!p) { el.append(p1('O cardápio está vazio na planilha.', 'mut')); return; }
+  const o = p === B ? A : B, tit = `${Nut.NR[r]} ${am ? 'de amanhã' : 'de hoje'}${r === 'almoco' ? ', ' + porC[on] : ''}`;
+  if (peq) { const s = he('section', 'bl'); s.append(he('h2', '', tit)); const l = vai(p.n, p.com ? 'com ' + p.com : '', br(p.kcal, 0), 'kcal', () => { jc = 1; render(); scrollTo(0, 0); }); s.append(l); el.append(s); return; }
+  const c = he('div', 'cab'); c.append(he('p', 'sobre', tit), he('h1', '', p.n)); if (p.com) c.append(p1('Com ' + p.com + '.')); el.append(c); const n = he('p', 'num c2'); n.append(he('b', '', br(p.kcal, 0)), he('small', '', 'kcal'), he('b', '', br(p.p, 0)), he('small', '', 'g de proteína')); el.append(n);
+  if (!am) { const b = he('button', 'pri larga', 'Comi isso'); b.type = 'button'; b.onclick = () => comi(X, p, r, d); el.append(b); }
+  if (o) { const t = he('button', 'lin alt'), a = he('span', 'a'); t.type = 'button'; a.append(he('span', 's', p === B ? 'Voltar ao plano' : r === 'almoco' && on === 'escritorio' ? 'Sem marmita hoje' : 'Outra opção'), he('span', 'n', o.n)); t.append(a, he('span', 'v', br(o.kcal, 0))); t.lastChild.append(he('small', '', 'kcal')); t.onclick = () => { usaRes = p === B ? null : r + d; render(); }; el.append(t); }
+}
+function depoisC(el, X) {
+  const d = X.px.d, I = Nut.REF.indexOf(X.px.r), tem = new Set(X.R.filter(q => q.d === d).map(q => q.r)), L = Nut.REF.slice(I + 1).filter(r => !tem.has(r)); if (!L.length && !X.longo(d)) return; const s = he('section', 'bl'); s.append(he('h2', '', 'Depois'));
+  if (X.longo(d)) X.C.filter(q => q.r === 'pedal').forEach(q => s.append(linC(q.n, q.com, q.kcal)));
+  L.forEach(r => { const p = Nut.prato(X.C, r, d); if (p) s.append(linC(Nut.NR[r], p.n + (p.com ? ', com ' + p.com : ''), p.kcal)); }); el.append(s);
+}
+function linC(n, s, k) { const b = he('div', 'rg2'), a = he('span', 'a'); a.append(he('span', 'n', n), he('span', 's', s)); b.append(a, he('span', 'v', br(k, 0))); return b; }
+function hojeC(el, X) { const L = X.R.filter(q => q.d === X.hoje); if (!L.length) return; const s = he('section', 'bl'); s.append(he('h2', '', 'Registrado hoje')); L.forEach(q => s.append(regC(q, X))); el.append(s); }
+const contaC = (el) => el.append(p1('Comeu outra coisa? Mande no chat uma frase ou uma foto, e o Claude registra aqui.', 'mut nt'));
+/** Opção 1: o que eu como agora. */
+function telaAgora(el, X) {
+  destaque(el, X); hojeC(el, X); depoisC(el, X); contaC(el); const s = he('section', 'bl'), v = VER[X.ver.e](X.ver), m = Nut.media(Nut.dias(X.R, Nut.mais(X.hoje, -6), X.hoje)); s.append(he('h2', '', X.cam && X.cam.meta ? `Rumo ao VO2 ${br(X.cam.meta, 0)}` : 'O plano')); if (X.cam && X.cam.meta) s.append(barraVo2(X.cam));
+  s.append(he('p', 'vd1', v[0]), p1(v[1], 'mut')); if (m.n) s.append(p1(`Nos últimos 7 dias, ${m.n} ${m.n === 1 ? 'completo' : 'completos'}: em média ${fxk(m.lo, m.hi)} e ${br(m.p, 0)} g de proteína.`, 'mut')); el.append(s);
+}
+/** Opção 2: isto está me levando à meta? */
+function telaRumo(el, X) {
+  const c = X.cam && X.cam.meta ? X.cam : null, cb = he('div', 'cab'), v = VER[X.ver.e](X.ver); cb.append(he('h1', '', c ? c.falta > .1 ? `Faltam ${br(c.falta)} pontos para o VO2 ${br(c.meta, 0)}.` : `Você chegou ao VO2 ${br(c.meta, 0)}.` : 'Ligue o Garmin para ver o VO2.')); if (c && c.falta > .1) cb.append(p1(`Com o condicionamento de hoje, seria preciso pesar ${br(c.so)} kg. Dividindo com o treino, bastam ${br(c.alvo)}.`)); el.append(cb); if (c) el.append(barraVo2(c));
+  const s = he('section', 'bl'); s.append(he('p', 'vd1', v[0]), p1(v[1], 'mut')); el.append(s); pesoC(s, X); calC(el, X);
+  const m = Nut.media(Nut.dias(X.R, Nut.mais(X.hoje, -27), X.hoje)), P = []; if (X.F) P.push(['Comida por dia', m.n ? fxk(m.lo, m.hi) : 'sem dias completos', `plano de ${fxk(X.F.lo, X.F.hi)}`], ['Proteína por dia', m.n ? `${br(m.p, 0)} g` : '–', `plano de ${br(X.F.p, 0)} g ou mais`], ['Refeições no plano', m.ades == null ? '–' : `${br(m.ades * 100, 0)}%`, m.com ? `${m.com} dias com registro` : 'ainda sem registro']); const q = he('section', 'bl'); q.append(he('h2', '', 'Últimos 28 dias'), pares(P)); el.append(q); destaque(el, X, 1); contaC(el);
+}
+/** Peso da manhã contra o caminho previsto, do início do plano até o peso alvo. */
+function pesoC(el, X) {
+  const F = X.F, c = X.cam; if (!F || !c || !c.meta || c.kg - c.alvo < .5) return; const W0 = X.W.filter(q => q.d >= Nut.mais(F.ini, -28)), ant = W0.filter(q => q.d < F.ini).slice(-7), P0 = ant.length ? ant.reduce((s, q) => s + q.kg, 0) / ant.length : c.kg, n = Math.ceil((Nut.semanas(P0, c.alvo, F.def || 450) || 26) * 7), a = Nut.mais(F.ini, -28), b = Nut.mais(F.ini, n), W = Math.max(270, el.clientWidth || 350), H = 170, R = 34, B = 24, x = d => Nut.dif(a, d) / Nut.dif(a, b) * (W - R - 6), vs = [...W0.map(q => q.kg), P0, c.alvo], lo = Math.min(...vs) - .5, hi = Math.max(...vs) + .4, y = v => 8 + (hi - v) / (hi - lo) * (H - B - 8);
+  const g = sv('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `Peso previsto: de ${br(P0)} kg para ${br(c.alvo)} kg em ${dma(b)}` }); for (let v = Math.ceil(lo / 2) * 2; v < hi; v += 2) g.append(sv('line', { class: 'gl', x1: 0, x2: W - R, y1: y(v), y2: y(v) }), sv('text', { class: 'ax', x: W, y: y(v) + 4.5, 'text-anchor': 'end' }, String(v)));
+  const pt = []; for (let i = 0; i <= n; i += 7) pt.push([x(Nut.mais(F.ini, i)), y(Nut.esperado(P0, F.def || 450, i))]); pt.push([x(b), y(c.alvo)]); g.append(sv('path', { class: 'ln pj', d: curve(pt) })); W0.forEach(q => g.append(sv('circle', { class: 'pt', cx: x(q.d), cy: y(q.kg), r: 2.4 }))); const u = W0[W0.length - 1]; if (u) g.append(sv('circle', { class: 'fim', cx: x(u.d), cy: y(u.kg), r: 5 })); g.append(sv('circle', { class: 'alvo', cx: x(b), cy: y(c.alvo), r: 5 }));
+  [[F.ini, 'middle'], [b, 'end']].forEach(([d, t]) => g.append(sv('text', { class: 'ax', x: Math.min(W - R, x(d)), y: H - 4, 'text-anchor': t }, dshort(Nut.t0(d))))); const w = he('div', 'gr'); w.append(g); el.append(w, p1(`Pontilhado, o previsto: ${br(c.alvo)} kg perto de ${dma(b)}.`, 'mut'));
+}
+/** Quatro semanas em quadrados. Tocar num dia abre as refeições dele. */
+function calC(el, X) {
+  const a = Nut.mais(Nut.segunda(X.hoje), -21), s = he('section', 'bl'), g = he('div', 'cal'); s.append(he('h2', '', 'O que você comeu')); ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'].forEach(t => g.append(he('span', 'ch', t)));
+  for (let i = 0; i < 28; i++) { const d = Nut.mais(a, i), q = Nut.dia(X.R, d), f = d > X.hoje, c = f ? 'f' : !q.n ? 'z' : q.ades != null && q.ades >= .8 ? 'ok' : 'df', b = he('button', `cq ${c}${d === X.hoje ? ' hj2' : ''}`); b.type = 'button'; b.disabled = f || !q.n; b.setAttribute('aria-label', `${dma(d)}: ${{ f: 'ainda não chegou', z: 'sem dados', ok: 'no plano', df: 'diferente do plano' }[c]}`); b.setAttribute('aria-pressed', d === diaC); b.onclick = () => { diaC = diaC === d ? null : d; render(); }; g.append(b); } s.append(g);
+  const l = he('p', 'leg'); [['l1', 'no plano'], ['l2', 'diferente'], ['l3', 'sem dados']].forEach(([c, t]) => l.append(he('span', c, t))); s.append(l); if (diaC) { s.append(he('h2', 'dia', dma(diaC))); X.R.filter(q => q.d === diaC).forEach(q => s.append(regC(q, X))); } el.append(s);
+}
+const FONTES = F => [`Calorias: ${F && F.gasto ? `gasto estimado em ${br(F.gasto, 0)} por dia, com margem de uns 300 para cada lado, menos ${br(F.def, 0)}` : 'gasto estimado menos um corte moderado'}. A balança corrige esse número, porque nenhuma fórmula acerta uma pessoa. O corte moderado protege o músculo: 300 a 500 kcal por dia (Garthe e outros 2011; Murphy e Koehler 2022).`, 'Proteína: perto de 2 g por kg de massa magra (Morton e outros 2018; Refalo e outros). A divisão entre as refeições importa pouco.', 'VO2: é dividido pelo peso. Emagrecer sem perder condicionamento já o aumenta, e por isso a comida sobe no pedal longo. O número do relógio é uma estimativa; mudança menor que uns 2 pontos pode ser só erro.', 'Refeição pronta de porção fixa: em homens, 8 semanas com duas por dia deram 2,3 kg a mais de perda, num estudo pago pelo fabricante (Hannum e outros). A vantagem some quando a pessoa para de usar.', 'Registro: uma frase erra até 40% num prato e uns 15% a 20% na média da semana. Por isso aparecem faixas, e quem decide é o peso da manhã em 3 a 6 semanas (Hall e Chow 2011). Dia pela metade não entra na média.', 'Não substitui um nutricionista, que olha exames, histórico e remédios.'];
+function detC(el, X) {
+  const D = he('div', 'dts'), F = X.F; el.append(D); det(D, 'A dieta inteira', c => { if (F) c.append(pares([['Dia comum', fxk(F.lo, F.hi)], ['Dia de pedal longo', fxk(F.plo, F.phi), '90 minutos ou mais'], ['Proteína', `${br(F.p, 0)} a ${br(F.pm, 0)} g`], ['Fibra', `${br(F.fib, 0)} g`], ['Folga', `${br(F.folga, 0)} kcal`, 'café com leite, fruta, doce ou uma taça de vinho']]));
+    Nut.REF.forEach(r => { const L = X.C.filter(q => q.r === r); c.append(he('h2', 'dia', Nut.NR[r])); L.filter(q => !q.res).forEach(q => c.append(linC(q.n + (r === 'almoco' ? `, ${porC[q.onde] || ''}` : ''), q.com, q.kcal))); L.filter(q => q.res).forEach(q => c.append(linC(q.n, ['Reserva', q.com].filter(Boolean).join(', '), q.kcal))); }); const P = X.C.filter(q => q.r === 'pedal'); if (P.length) { c.append(he('h2', 'dia', 'Pedal longo')); P.forEach(q => c.append(linC(q.n, q.com, q.kcal))); } });
+  det(D, 'Registros', c => { const ds = [...new Set(X.R.map(q => q.d))].reverse().slice(0, 21); if (!ds.length) return c.append(p1('Ainda nenhum. O primeiro aparece quando você contar uma refeição no chat.', 'mut')); ds.forEach(d => { const q = Nut.dia(X.R, d); c.append(he('h2', 'dia', `${dma(d)}${q.cheio ? `, ${kcalx(q.kcal)}` : ', incompleto'}`)); q.L.forEach(z => c.append(regC(z, X))); }); });
+  det(D, 'Por que esta dieta', c => FONTES(F).forEach(t => c.append(p1(t, 'mut'))));
+}
+function comida() {
+  const el = $('n-corpo'), X = dadosC(); el.textContent = ''; if (!X || !X.C.length) { const c = he('div', 'empty'); c.append(he('h1', '', db.on ? 'Sua dieta vem do Drive' : 'Entre para ver sua dieta'), p1(db.nuterr || 'O cardápio e o que você comeu ficam na planilha do seu Google Drive.')); const b = he('button', 'pri', db.on ? 'Atualizar' : 'Entrar com o Google'); b.type = 'button'; b.onclick = () => Drive.login(); c.append(b); el.append(c); return; }
+  const J = jeitoC(), sg = he('div', 'ab'); sg.setAttribute('role', 'group'); sg.setAttribute('aria-label', 'Tela de teste'); [[1, '1. Agora'], [2, '2. Rumo à meta']].forEach(([j, t]) => { const b = he('button', '', t); b.type = 'button'; b.setAttribute('aria-pressed', j === J); b.onclick = () => { jc = j; if (!demo) { db.cj = j; save(); } render(); scrollTo(0, 0); }; sg.append(b); }); el.append(sg); (J === 2 ? telaRumo : telaAgora)(el, X); detC(el, X);
+  if (!demo) { const r = he('div', 'demo atu'), at = db.nut && db.nut.at, n = (db.nutq || []).length; r.append(he('span', '', n ? `${n} ${n === 1 ? 'registro espera' : 'registros esperam'} para ir ao Drive` : at ? `Lido ${Nut.iso(new Date(at)) === X.hoje ? '' : dshort(at) + ' '}às ${hh(at)}` : '')); const b = he('button', '', 'Atualizar'); b.type = 'button'; b.onclick = () => Drive.login(); r.append(b); el.append(r); }
+}
+/** Exemplo inventado, para abrir o site sem login. */
+function demoNut() {
+  const hoje = Nut.iso(new Date()), ini = Nut.mais(Nut.segunda(hoje), -35), C = [['id', 'refeicao', 'onde', 'papel', 'nome', 'com', 'kcal', 'prot_g', 'fibra_g', 'erro_pct', 'ativo'], ['d1', 'cafe', 'qualquer', 'principal', 'Omelete com pão', '2 ovos e 1 fruta', 420, 28, 5, 15, 'sim'], ['d2', 'almoco', 'escritorio', 'principal', 'Marmita de frango com arroz', '1 fruta', 560, 42, 8, 10, 'sim'], ['d3', 'almoco', 'escritorio', 'reserva', 'Salada com frango grelhado', '1 pão', 540, 40, 8, 25, 'sim'], ['d4', 'almoco', 'casa', 'principal', 'Peixe com batata e legumes', '', 580, 40, 9, 20, 'sim'], ['d5', 'lanche', 'qualquer', 'principal', 'Iogurte com castanhas', '1 banana', 330, 20, 4, 15, 'sim'], ['d6', 'jantar', 'casa', 'principal', 'Carne com mandioca e couve', '', 620, 42, 9, 20, 'sim'], ['d7', 'jantar', 'casa', 'reserva', 'Sanduíche de atum', 'salada', 520, 36, 7, 20, 'sim'], ['d8', 'pedal', 'qualquer', 'principal', 'Durante o pedal longo', 'isotônico e 1 banana', 200, 1, 1, 15, 'sim']];
+  const P = [['tipo', 'inicio', 'fim', 'kcal_min', 'kcal_max', 'kcal_pedal_min', 'kcal_pedal_max', 'prot_min', 'prot_max', 'fibra_g', 'deficit_kcal', 'gasto_kcal', 'folga_kcal', 'piso_kcal', 'meta_vo2', 'meta_kg', 'dias_em_casa'], ['fase', ini, '', 2000, 2200, 2400, 2600, 125, 150, 30, 350, 2450, 200, 1800, 50, 70, 'sab, dom']], R = [Nut.COL]; let s = 11; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
+  for (let d = ini; d < hoje; d = Nut.mais(d, 1)) { if (rnd() < .12) continue; const fora = rnd() < .2; [['cafe', '08:00', 420, 'Omelete com pão'], ['almoco', '12:30', fora ? 900 : 560, fora ? 'Massa no restaurante' : 'Marmita de frango com arroz'], ['lanche', '16:30', 330, 'Iogurte com castanhas'], ['jantar', '20:00', 620, 'Carne com mandioca e couve']].forEach(([r, h, k, t]) => { const x = fora && r === 'almoco', e = x ? .35 : .12; R.push(Nut.linha({ data: d, hora: h, refeicao: r, descricao: t, kcal: k, kcal_min: k * (1 - e), kcal_max: k * (1 + e), prot_g: k / 14, plano: x ? 'nao' : 'sim' }, d + r)); }); }
+  return { [Nut.TABS.ref]: R, [Nut.TABS.card]: C, [Nut.TABS.plano]: P, at: Date.now() };
+}
+
 // ---- Medir: antes de pesar, o anel enquanto a balança mede, e a medida do dia até a meia-noite
 let anel = null, recado = '', pediuBt = false, diaAt = '';
 const PASSO = { conectando: [.04, 'Conectando', 'Suba descalço e fique parado.'], conectada: [.1, 'Balança conectada', 'Suba descalço e fique parado.'], peso: [.16, 'Medindo o peso', 'Fique parado.'], trava: [.22, 'Medindo gordura e músculo', 'Continue parado, descalço.'], fim: [1, 'Pesagem salva', ''] };
@@ -1440,16 +1644,16 @@ function example() { // série inventada, sempre rotulada como exemplo
   let s = 7; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647, items = [], now = new Date(); now.setHours(7, 10, 0, 0);
   for (let d = 200; d >= 0; d--) { if (rnd() < (d < 30 ? 0.12 : 0.42)) continue; const k = 1 - d / 200, kg = 78 - 5.2 * k + 0.5 * Math.sin(d / 9) + (rnd() - .5) * 0.9, f = (0.245 - 0.045 * k) * kg + (rnd() - .5) * 0.5; items.push({ ts: +now - d * DAY + Math.round(rnd() * 40) * 6e4, kg: Math.round(kg * 100) / 100, fatEx: f, src: 'exemplo' }); if (d % 9 === 2) items.push({ ts: +now - d * DAY + 36e5, cm: Math.round((91 - 5.5 * k + (rnd() - .5) * 1.1) * 2) / 2, src: 'manual' }); }
   const p = { h: 175, y: 1990, s: 'm', g: 71, gv: 46 }; // impedâncias escolhidas para dar a gordura do exemplo
-  items.filter(e => e.kg).forEach(e => { const z = [24, 300, 290, 250, 250, 22, 265, 255, 220, 220], w = Core.wla25(p.h, e.kg, z); z[8] += (e.fatEx - w.fatKg) / 0.07 * 0.5; z[9] += (e.fatEx - w.fatKg) / 0.153 * 0.5; e.seg = z; }); return { profile: p, items, gm: { ...demoGarmin(items), plano: demoPlano() } };
+  items.filter(e => e.kg).forEach(e => { const z = [24, 300, 290, 250, 250, 22, 265, 255, 220, 220], w = Core.wla25(p.h, e.kg, z); z[8] += (e.fatEx - w.fatKg) / 0.07 * 0.5; z[9] += (e.fatEx - w.fatKg) / 0.153 * 0.5; e.seg = z; }); return { profile: p, items, gm: { ...demoGarmin(items), plano: demoPlano() }, nut: demoNut() };
 }
 async function copy(text, msg) { try { await navigator.clipboard.writeText(text); msg.textContent = 'Copiado.'; } catch (_) { const f = $('fallback'); f.hidden = false; f.value = text; f.scrollIntoView(); f.focus(); f.select(); msg.textContent = 'Não consegui copiar sozinho. Selecione o texto no fim da página e copie.'; } }
 const lugar = {}; let telaAt = null;
 function tab(t, volta) {
   if (telaAt) lugar[telaAt] = scrollY; telaAt = t;
-  for (const k of ['painel', 'metrica', 'causas', 'acao', 'plano', 'pesar', 'ajustes']) $('tab-' + k).hidden = k !== t; const casa = t === 'painel' || t === 'metrica'; $('topo').hidden = t === 'metrica' || t === 'acao';
-  document.querySelectorAll('nav button').forEach(b => b.dataset.t === (casa ? 'painel' : t === 'acao' ? 'causas' : t) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); render(); if (casa || t === 'causas' || t === 'plano') Garmin.pull(); if (t === 'ajustes') { Drive.show(); Garmin.show(); } scrollTo(0, volta && lugar[t] || 0);
+  for (const k of ['painel', 'metrica', 'causas', 'acao', 'plano', 'comida', 'pesar', 'ajustes']) $('tab-' + k).hidden = k !== t; const casa = t === 'painel' || t === 'metrica'; $('topo').hidden = t === 'metrica' || t === 'acao';
+  document.querySelectorAll('nav button, #abreaj').forEach(b => b.dataset.t === (casa ? 'painel' : t === 'acao' ? 'causas' : t) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); render(); if (casa || t === 'causas' || t === 'plano') Garmin.pull(); if (t === 'comida' && Drive.live() && Date.now() - Drive.last() > 3e4) Drive.push(); if (t === 'ajustes') { Drive.show(); Garmin.show(); } scrollTo(0, volta && lugar[t] || 0);
 }
-document.querySelectorAll('nav button').forEach(b => { b.onclick = () => tab(b.dataset.t); }); $('volta').onclick = sobe; $('volta2').onclick = () => tab('causas', 1);
+document.querySelectorAll('nav button, #abreaj').forEach(b => { b.onclick = () => tab(b.dataset.t); }); $('volta').onclick = sobe; $('volta2').onclick = () => tab('causas', 1);
 const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : null; };
 const fillP = () => { const p = db.profile; $('perfil').hidden = !!p; if (p) { $('p-h').value = p.h; $('p-y').value = p.y; $('p-s').value = p.s; for (const [k, q] of [['g', 'g'], ['gc', 'gc'], ['gv', 'gv']]) $('p-' + k).value = p[q] ? String(p[q]).replace('.', ',') : ''; } };
 $('perfil').onsubmit = ev => { ev.preventDefault(); const g = num($('p-g').value), gc = num($('p-gc').value), gv = num($('p-gv').value); db.profile = { h: +$('p-h').value, y: +$('p-y').value, s: $('p-s').value, g: g > 30 && g < 300 ? g : null, gc: gc > 40 && gc < 200 ? gc : null, gv: gv > 15 && gv < 90 ? gv : null, at: Date.now() }; save(); fillP(); Drive.push(); recado = ''; render(); };
@@ -1477,8 +1681,8 @@ if (APP && !db.on) { $('entrar').hidden = false; $('gopesar').hidden = true; $('
 $('cancela').onclick = () => desiste('Pesagem cancelada.'); [300, 1500, 4000].forEach(t => setTimeout(medir, t)); // a extensão pode entrar depois
 let rw = innerWidth; addEventListener('resize', () => { if (innerWidth !== rw) { rw = innerWidth; render(); } });
 viraDia(); setInterval(viraDia, 3e4);
-fillP(); Garmin.wire(); $('gmnow').onclick = () => Garmin.pull(true); if (APP && !navigator.bluetooth) $('perfil').hidden = true; tab(location.hash === '#medir' ? 'pesar' : 'painel'); Garmin.pull(); Drive.show(); Drive.ready();
-addEventListener('hashchange', () => { if (location.hash === '#medir') tab('pesar'); });
+fillP(); Garmin.wire(); $('gmnow').onclick = () => Garmin.pull(true); if (APP && !navigator.bluetooth) $('perfil').hidden = true; tab({ '#medir': 'pesar', '#comida': 'comida' }[location.hash] || 'painel'); Garmin.pull(); Drive.show(); Drive.ready();
+addEventListener('hashchange', () => { if (location.hash === '#medir') tab('pesar'); if (location.hash === '#comida') tab('comida'); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) viraDia(); if (!document.hidden && Drive.live() && Date.now() - Drive.last() > 6e4) Drive.push(); }); // voltou da pesagem no Safari
 if (/[?&]exemplo\b/.test(location.search)) { demo = example(); render(); }
 })();

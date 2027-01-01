@@ -153,7 +153,21 @@ const Drive = (() => {
         ...(db.arr === 1 ? [] : [{ repeatCell: { range: { sheetId: sid, startRowIndex: 1 }, cell: { userEnteredFormat: { textFormat: { bold: false } } }, fields: 'userEnteredFormat.textFormat.bold' } }]), { sortRange: { range: { sheetId: sid, startRowIndex: 1 }, sortSpecs: [{ dimensionIndex: c, sortOrder: 'ASCENDING' }] } }] });
       db.arr = 1;
     }
-    db.items.forEach(e => { e.up = 1; }); save(); return send.length;
+    db.items.forEach(e => { e.up = 1; }); save();
+    try { await comer(top, id, g.sheets.map(x => x.properties.title)); delete db.nuterr; } catch (e) { db.nuterr = 'Não consegui ler a comida na planilha. ' + e.message; log('comida: ' + e.message); } save(); return send.length;
+  }
+  // ---- Comida: o Claude escreve nas abas da planilha; o site lê, acrescenta os toques em "Comi isso" e guarda cópia
+  async function comer(top, id, abas) {
+    const A = Object.values(Nut.TABS).filter(n => abas.includes(n)); if (!A.length) return; const R = Nut.TABS.ref, url = `${SH}/${id}/values`;
+    const le = async () => { const r = await api(`${url}:batchGet?${A.map(n => 'ranges=' + encodeURIComponent(`'${n}'`)).join('&')}&valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=SERIAL_NUMBER`), o = {}; A.forEach((n, i) => { o[n] = (r.valueRanges[i] || {}).values || []; }); return o; };
+    let T = await le(); const h = (T[R] && T[R][0] || []).map(Nut.sem), c = h.indexOf('id'), fila = db.nutq || [];
+    if (fila.length && c >= 0) { // respeita a ordem das colunas e não repete o que já chegou
+      const novos = fila.filter(r => !T[R].some(x => String(x[c]) === r[r.length - 1])); if (novos.length) { await api(`${url}/${encodeURIComponent(`'${R}'`)}!A1:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`, 'POST', { values: novos.map(r => h.map(k => { const i = Nut.COL.indexOf(k); return i < 0 ? null : r[i]; })) }); T = await le(); }
+      const tem = new Set(T[R].map(x => String(x[c]))); db.nutq = (db.nutq || []).filter(r => !tem.has(r[r.length - 1]));
+    }
+    db.nut = { ...T, at: Date.now() }; save(); const t = (T[R] || []).map(r => JSON.stringify(r)).join('\n') + '\n', hj = Core.isoLocal(Date.now()).slice(0, 10); if ((T[R] || []).length < 2 || t === db.nutc) return;
+    const b = await first('comida'), y = await first('comida-d1'), put = (f, m, name, s) => upload({ name, mimeType: 'application/x-ndjson', ...(f ? {} : { parents: [top], appProperties: { minhaBalanca: m } }) }, s, f);
+    if (b && db.nutd !== hj) await put(y, 'comida-d1', 'refeicoes.d-1.jsonl', await text(b)); await put(b, 'comida', 'refeicoes.backup.jsonl', t); db.nutd = hj; db.nutc = t; save();
   }
   let denovo = 0; // mudança que chegou durante uma gravação vai na seguinte
   function run(login) {
@@ -172,6 +186,6 @@ const Drive = (() => {
     $('g-sync').textContent = !db.on ? 'Entrar com o Google' : live ? 'Sincronizar agora' : 'Entrar e sincronizar'; $('g-sync').disabled = !cid() || !!busy;
     $('g-open').hidden = !db.dir; if (db.dir) $('g-open').href = 'https://drive.google.com/drive/folders/' + encodeURIComponent(db.dir); $('g-out').hidden = !db.on;
   }
-  function out() { if (token && window.google) google.accounts.oauth2.revoke(token, () => {}); token = null; delete db.on; delete db.gm; msg = 'Desconectado. Os arquivos continuam no seu Drive.'; save(); show(); Garmin.show(); }
+  function out() { if (token && window.google) google.accounts.oauth2.revoke(token, () => {}); token = null; delete db.on; delete db.gm; delete db.nut; delete db.nutc; delete db.nutq; msg = 'Desconectado. Os arquivos continuam no seu Drive.'; save(); show(); Garmin.show(); }
   return { live: () => !!token && Date.now() < until, last: () => last, forget, push: () => db.on ? run(false) : show(), login: () => run(true), show, out, ready: () => { if (cid()) loadG().catch(e => { msg = e.message; show(); }); } };
 })();

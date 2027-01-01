@@ -14,20 +14,6 @@
 </section>
 <section id="tab-semana" aria-label="Semana" hidden><div id="s-corpo"></div></section>
 <section id="tab-resultado" aria-label="Resultado" hidden><div id="r-corpo"></div></section>
-<section id="tab-painel" aria-label="Detalhe do resultado" hidden>
-  <div class="vt"><button type="button" id="volta0" class="volta" aria-label="Voltar ao resultado"><svg width="11" height="18" viewBox="0 0 11 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 1.5 2 9l7.5 7.5"/></svg></button><span>Resultado</span></div>
-  <div id="home" hidden></div>
-</section>
-
-<section id="tab-metrica" aria-label="Detalhe" hidden>
-  <div class="vt"><button type="button" id="volta" class="volta" aria-label="Voltar"><svg width="11" height="18" viewBox="0 0 11 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 1.5 2 9l7.5 7.5"/></svg></button><span id="m-nome"></span></div>
-  <div id="m-corpo"></div>
-</section>
-<section id="tab-causas" aria-label="Causas" hidden><div class="vt"><button type="button" id="volta3" class="volta" aria-label="Voltar ao resultado"><svg width="11" height="18" viewBox="0 0 11 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 1.5 2 9l7.5 7.5"/></svg></button><span>Resultado</span></div><div id="c-corpo"></div></section>
-<section id="tab-acao" aria-label="Efeito" hidden>
-  <div class="vt"><button type="button" id="volta2" class="volta" aria-label="Voltar às causas"><svg width="11" height="18" viewBox="0 0 11 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 1.5 2 9l7.5 7.5"/></svg></button><span id="a-nome"></span></div>
-  <div id="a-corpo"></div>
-</section>
 <div class="demo" id="gmbar" hidden><span id="gmtxt" role="status"></span><button type="button" id="gmnow">Atualizar Garmin</button></div>
 
 <section id="tab-pesar" aria-label="Medir" hidden>
@@ -64,14 +50,14 @@
     <button type="button" id="cancela" hidden>Cancelar</button>
     <p class="mut" id="note"></p>
   </div>
-  <details class="panel" id="como"><summary>Como pesar</summary>
+  <div class="panel" id="como"><h2>Como pesar</h2>
     <ol class="steps">
       <li>Feche o app da Liti por completo. A balança só fala com um aparelho por vez.</li>
       <li>Toque na balança com o pé para ligar o visor e, em seguida, em Conectar.</li>
       <li>Suba descalço e fique parado até o anel fechar. Costuma levar uns 20 segundos depois que o peso trava.</li>
     </ol>
-  </details>
-  <details class="panel" id="cinturad"><summary>Registrar cintura</summary>
+  </div>
+  <div class="panel" id="cinturad"><h2>Registrar cintura</h2>
   <form id="cintura" novalidate>
     <p class="mut">Meça sempre no mesmo ponto, depois de soltar o ar.</p>
     <div class="row">
@@ -80,7 +66,8 @@
     </div>
     <button class="pri" type="submit">Salvar cintura</button>
     <p class="mut" id="c-msg" role="status"></p>
-  </form></details>
+  </form></div>
+  <div class="panel" id="ultimas" hidden></div>
 </section>
 
 <section id="tab-ajustes" aria-label="Ajustes" hidden>
@@ -104,8 +91,9 @@
     <input type="file" id="impf" accept=".csv,text/csv" hidden>
     <p class="mut" id="dmsg" role="status"></p>
   </div>
-  <details class="panel" id="diag">
-    <summary>Diagnóstico do Bluetooth</summary>
+  <div class="panel" id="contas"></div>
+  <div class="panel" id="diag">
+    <h2>Diagnóstico do Bluetooth</h2>
     <p class="mut">Se o peso não aparecer em Medir, conecte por aqui, suba na balança, espere terminar e copie o registro.</p>
     <div class="row"><button type="button" id="cfilter">Procurar a balança</button><button type="button" id="call">Mostrar todos os aparelhos</button><button type="button" id="copylog" class="pri">Copiar registro</button><button type="button" id="clearlog">Limpar</button></div>
     <p class="mut" id="lmsg" role="status"></p>
@@ -113,7 +101,7 @@
     <p class="mut">O registro inclui seu peso, altura e idade. Só mande para quem você confia.</p>
     <label>Achar nos bytes o peso do visor (kg)<input id="find" type="text" inputmode="decimal" placeholder="ex.: 80,5"></label>
     <pre id="found">Digite o peso depois de uma pesagem.</pre>
-  </details>
+  </div>
   <textarea id="fallback" hidden readonly aria-label="Texto para copiar"></textarea>
 </section>
 </main>

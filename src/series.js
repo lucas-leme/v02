@@ -23,14 +23,6 @@ function linha() {
   const mt = META.p && META.o; S.forEach(s => { s.goal = { kg: mt ? Math.round(mt.kg * 10) / 10 : p.g, cm: p.gc, vo2: META.vo2 || p.gv }[s.k] || null; if (mt && s.k === 'kg') s.goalT = `previsto em ${dshort(Nut.t0(mt.d))}`; }); // a meta vem da projeção única
   return { ini, A, S, by: Object.fromEntries(S.map(s => [s.k, s])), from, end, g, x };
 }
-/** Linha da média. Onde falta medida por mais de 45 dias, só um tracejado: não dá para saber o que houve no meio. */
-function traco(g, P, x, y) {
-  let r = [], ant = null; const fecha = () => { if (r.length > 1) g.append(sv('path', { class: 'ln', d: curve(r.map(p => [x(p.t), y(p.m)])) })); r = []; };
-  P.forEach(p => { if (ant && p.t - ant.t > 45 * DAY) { fecha(); g.append(sv('line', { class: 'vz', x1: x(ant.t), y1: y(ant.m), x2: x(p.t), y2: y(p.m) })); } r.push(p); ant = p; }); fecha();
-}
-/** Mudança no período. Nas séries diárias, a partir da primeira média de 7 dias completa. */
-const muda = s => { const P = s.pts, a = s.sm === 7 ? P.find(p => p.t >= P[0].t + 6 * DAY) : P[0], b = P[P.length - 1]; return a && b && b !== a ? b.m - a.m : null; };
-const TV = { melhorou: 'Melhorou', piorou: 'Piorou', sinal_mais: 'Sinal de melhora', sinal_menos: 'Sinal de piora', nao_sei: 'Sem mudança clara', falta: 'Falta dado' };
 const pct = v => sgn(v, 0) + '%', faz = t => Math.floor((Date.now() - t) / DAY);
 /** Resposta da corrida ou da bike, com a comparação que tem dado suficiente. */
 function resposta(e) {
@@ -41,12 +33,6 @@ function resposta(e) {
     return { v, r, k, t: r ? `${pct(r.efeito)} de velocidade na mesma FC, entre ${pct(r.de)} e ${pct(r.ate)}.` : 'Ainda não há corridas na rua suficientes.', a: v === 'nao_sei' || v === 'falta' ? 'Mais corridas na rua, no mesmo percurso, diminuem a dúvida.' : '' };
   }
   return { v, r, k, t: r ? `${pct(r.efeito)} de potência estimada na mesma FC, entre ${pct(r.de)} e ${pct(r.ate)}.` : 'Ainda não há pedais longos suficientes.', a: v.startsWith('sinal') ? `A velocidade mudou só ${pct(r.vel.efeito)}, então ainda não é certeza.` : '' };
-}
-/** HRV de 7 dias contra a sua faixa: média dos 60 dias anteriores, mais ou menos meio desvio. */
-function recupera() {
-  const g = Garmin.data(); if (!g) return null; const L = g.dias.filter(q => q[2] != null), a = L.slice(-7), b = L.slice(-67, -7); if (a.length < 4 || b.length < 30) return null;
-  const ln = q => Math.log(q[2]), mb = b.reduce((s, q) => s + ln(q), 0) / b.length, sd = Math.sqrt(b.reduce((s, q) => s + (ln(q) - mb) ** 2, 0) / (b.length - 1)), ma = a.reduce((s, q) => s + ln(q), 0) / a.length, F = g.dias.filter(q => q[1] != null).slice(-7);
-  return { hrv: Math.exp(ma), lo: Math.exp(mb - sd / 2), hi: Math.exp(mb + sd / 2), v: ma < mb - sd / 2 ? -1 : ma > mb + sd / 2 ? 1 : 0, fc: F.reduce((s, q) => s + q[1], 0) / F.length };
 }
 /** Minutos por semana e por esporte, da semana mais antiga para a mais nova. */
 function semanas(from, end) {

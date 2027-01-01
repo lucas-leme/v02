@@ -105,6 +105,13 @@ nav{position:fixed;z-index:5;inset:auto 0 0;background:color-mix(in srgb,var(--b
 summary small{margin-left:auto;margin-right:14px;font-size:15px}summary small+*{margin-left:0}.cv{margin-top:20px}.cv .fx{opacity:.16}.cur1{margin-top:32px}#h-corpo .prox{margin-top:10px;border-top:1px solid var(--soft);border-radius:0;padding-top:12px}#h-corpo .prox .n{font-weight:600}.pr dt small{text-wrap:pretty}.vt>span{font-size:15px}#tab-painel .ab{margin-top:2px}.diac{padding-top:0}
 @media (max-width:359px){.ing b{min-width:64px}.bt button{padding:11px 8px}}
 .cmh .cab .vd1{color:var(--ink)}.cmh .mcs{margin-top:18px}
+/* rolagem: nada abre, tudo na página */
+.bl{margin-top:44px;padding-top:20px;border-top:1px solid var(--soft)}.bl h2{font-size:20px;line-height:26px;font-weight:600;color:var(--ink);margin:0 0 10px}.cab+.bl,.cv+.bl{margin-top:36px}.mio+.bl{margin-top:36px}.bl h2+.vd1{margin-top:0}.vd1+.mut{margin-bottom:14px}h3{font-size:17px;line-height:24px;font-weight:600;margin:24px 0 2px}.panel h3{margin-top:28px}.bl h2+h3{margin-top:10px}.bl .num{margin-top:18px}.bl .pr{margin-top:14px}.bl .ftn{margin-top:12px}
+.lin,.rg2 .n{white-space:normal}.rg2{align-items:center}.mini{min-height:44px;padding:8px 16px;font-size:15px}.vp{padding:6px 0 0}.rg2 .txt{grid-column:auto;justify-self:end;margin:0;color:var(--ink);text-decoration:underline;text-underline-offset:3px}.bl>.txt{text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
+.di{margin-top:26px}.di h2{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 4px}.di h2 .hj{color:var(--acc)}.di p{display:grid;grid-template-columns:72px minmax(0,1fr);gap:0 10px;margin:0;padding:3px 0;font-size:16px;line-height:22px}.di p span{color:var(--mut)}.di b{font-weight:400;text-wrap:pretty}.di b.mut{color:var(--mut);font-size:16px}.cab .vivo{color:var(--mut);margin:10px 0 0;font-weight:400}.cab .vivo+p{margin-top:4px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}select{-webkit-appearance:none;appearance:none;padding-right:34px;text-overflow:ellipsis;background:var(--up) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='16' fill='none' stroke='%23a6a6a2' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.500 5.500 5 2l3.500 3.500M1.500 10.500 5 14l3.500-3.500'/%3E%3C/svg%3E") no-repeat right 13px center}.bl label{margin-bottom:10px}#inclui{margin:2px 0 10px}.edl .n{line-height:20px}.edl .n small{display:block;line-height:17px}.edl{min-height:56px}
+.rec{margin-top:22px}.rec:first-of-type{margin-top:0}.rec h3{margin-top:0}.rec .ing{margin:8px 0}.rec>p{margin:0}.cq{display:block}#ultimas .item{min-height:52px}pre:empty{display:none}#contas p{margin-bottom:8px}.ft.hd{margin-bottom:2px}#tab-pesar .panel,#tab-ajustes .panel{border-top:0}
+.mcs{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.mc .s{display:block;font-size:13px;line-height:18px;color:var(--mut);white-space:nowrap}.mc b{display:block;font-weight:600;margin-bottom:6px}.mc .bq{margin-bottom:6px}.cmh>.mut{margin-top:16px}.edl+.duo{margin-top:16px}.bq.gr2{margin-top:16px}
 </style>
 </head>
 <body>
@@ -124,20 +131,6 @@ summary small{margin-left:auto;margin-right:14px;font-size:15px}summary small+*{
 </section>
 <section id="tab-semana" aria-label="Semana" hidden><div id="s-corpo"></div></section>
 <section id="tab-resultado" aria-label="Resultado" hidden><div id="r-corpo"></div></section>
-<section id="tab-painel" aria-label="Detalhe do resultado" hidden>
-  <div class="vt"><button type="button" id="volta0" class="volta" aria-label="Voltar ao resultado"><svg width="11" height="18" viewBox="0 0 11 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 1.5 2 9l7.5 7.5"/></svg></button><span>Resultado</span></div>
-  <div id="home" hidden></div>
-</section>
-
-<section id="tab-metrica" aria-label="Detalhe" hidden>
-  <div class="vt"><button type="button" id="volta" class="volta" aria-label="Voltar"><svg width="11" height="18" viewBox="0 0 11 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 1.5 2 9l7.5 7.5"/></svg></button><span id="m-nome"></span></div>
-  <div id="m-corpo"></div>
-</section>
-<section id="tab-causas" aria-label="Causas" hidden><div class="vt"><button type="button" id="volta3" class="volta" aria-label="Voltar ao resultado"><svg width="11" height="18" viewBox="0 0 11 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 1.5 2 9l7.5 7.5"/></svg></button><span>Resultado</span></div><div id="c-corpo"></div></section>
-<section id="tab-acao" aria-label="Efeito" hidden>
-  <div class="vt"><button type="button" id="volta2" class="volta" aria-label="Voltar às causas"><svg width="11" height="18" viewBox="0 0 11 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 1.5 2 9l7.5 7.5"/></svg></button><span id="a-nome"></span></div>
-  <div id="a-corpo"></div>
-</section>
 <div class="demo" id="gmbar" hidden><span id="gmtxt" role="status"></span><button type="button" id="gmnow">Atualizar Garmin</button></div>
 
 <section id="tab-pesar" aria-label="Medir" hidden>
@@ -174,14 +167,14 @@ summary small{margin-left:auto;margin-right:14px;font-size:15px}summary small+*{
     <button type="button" id="cancela" hidden>Cancelar</button>
     <p class="mut" id="note"></p>
   </div>
-  <details class="panel" id="como"><summary>Como pesar</summary>
+  <div class="panel" id="como"><h2>Como pesar</h2>
     <ol class="steps">
       <li>Feche o app da Liti por completo. A balança só fala com um aparelho por vez.</li>
       <li>Toque na balança com o pé para ligar o visor e, em seguida, em Conectar.</li>
       <li>Suba descalço e fique parado até o anel fechar. Costuma levar uns 20 segundos depois que o peso trava.</li>
     </ol>
-  </details>
-  <details class="panel" id="cinturad"><summary>Registrar cintura</summary>
+  </div>
+  <div class="panel" id="cinturad"><h2>Registrar cintura</h2>
   <form id="cintura" novalidate>
     <p class="mut">Meça sempre no mesmo ponto, depois de soltar o ar.</p>
     <div class="row">
@@ -190,7 +183,8 @@ summary small{margin-left:auto;margin-right:14px;font-size:15px}summary small+*{
     </div>
     <button class="pri" type="submit">Salvar cintura</button>
     <p class="mut" id="c-msg" role="status"></p>
-  </form></details>
+  </form></div>
+  <div class="panel" id="ultimas" hidden></div>
 </section>
 
 <section id="tab-ajustes" aria-label="Ajustes" hidden>
@@ -214,8 +208,9 @@ summary small{margin-left:auto;margin-right:14px;font-size:15px}summary small+*{
     <input type="file" id="impf" accept=".csv,text/csv" hidden>
     <p class="mut" id="dmsg" role="status"></p>
   </div>
-  <details class="panel" id="diag">
-    <summary>Diagnóstico do Bluetooth</summary>
+  <div class="panel" id="contas"></div>
+  <div class="panel" id="diag">
+    <h2>Diagnóstico do Bluetooth</h2>
     <p class="mut">Se o peso não aparecer em Medir, conecte por aqui, suba na balança, espere terminar e copie o registro.</p>
     <div class="row"><button type="button" id="cfilter">Procurar a balança</button><button type="button" id="call">Mostrar todos os aparelhos</button><button type="button" id="copylog" class="pri">Copiar registro</button><button type="button" id="clearlog">Limpar</button></div>
     <p class="mut" id="lmsg" role="status"></p>
@@ -223,7 +218,7 @@ summary small{margin-left:auto;margin-right:14px;font-size:15px}summary small+*{
     <p class="mut">O registro inclui seu peso, altura e idade. Só mande para quem você confia.</p>
     <label>Achar nos bytes o peso do visor (kg)<input id="find" type="text" inputmode="decimal" placeholder="ex.: 80,5"></label>
     <pre id="found">Digite o peso depois de uma pesagem.</pre>
-  </details>
+  </div>
   <textarea id="fallback" hidden readonly aria-label="Texto para copiar"></textarea>
 </section>
 </main>
@@ -966,14 +961,6 @@ function linha() {
   const mt = META.p && META.o; S.forEach(s => { s.goal = { kg: mt ? Math.round(mt.kg * 10) / 10 : p.g, cm: p.gc, vo2: META.vo2 || p.gv }[s.k] || null; if (mt && s.k === 'kg') s.goalT = `previsto em ${dshort(Nut.t0(mt.d))}`; }); // a meta vem da projeção única
   return { ini, A, S, by: Object.fromEntries(S.map(s => [s.k, s])), from, end, g, x };
 }
-/** Linha da média. Onde falta medida por mais de 45 dias, só um tracejado: não dá para saber o que houve no meio. */
-function traco(g, P, x, y) {
-  let r = [], ant = null; const fecha = () => { if (r.length > 1) g.append(sv('path', { class: 'ln', d: curve(r.map(p => [x(p.t), y(p.m)])) })); r = []; };
-  P.forEach(p => { if (ant && p.t - ant.t > 45 * DAY) { fecha(); g.append(sv('line', { class: 'vz', x1: x(ant.t), y1: y(ant.m), x2: x(p.t), y2: y(p.m) })); } r.push(p); ant = p; }); fecha();
-}
-/** Mudança no período. Nas séries diárias, a partir da primeira média de 7 dias completa. */
-const muda = s => { const P = s.pts, a = s.sm === 7 ? P.find(p => p.t >= P[0].t + 6 * DAY) : P[0], b = P[P.length - 1]; return a && b && b !== a ? b.m - a.m : null; };
-const TV = { melhorou: 'Melhorou', piorou: 'Piorou', sinal_mais: 'Sinal de melhora', sinal_menos: 'Sinal de piora', nao_sei: 'Sem mudança clara', falta: 'Falta dado' };
 const pct = v => sgn(v, 0) + '%', faz = t => Math.floor((Date.now() - t) / DAY);
 /** Resposta da corrida ou da bike, com a comparação que tem dado suficiente. */
 function resposta(e) {
@@ -985,12 +972,6 @@ function resposta(e) {
   }
   return { v, r, k, t: r ? `${pct(r.efeito)} de potência estimada na mesma FC, entre ${pct(r.de)} e ${pct(r.ate)}.` : 'Ainda não há pedais longos suficientes.', a: v.startsWith('sinal') ? `A velocidade mudou só ${pct(r.vel.efeito)}, então ainda não é certeza.` : '' };
 }
-/** HRV de 7 dias contra a sua faixa: média dos 60 dias anteriores, mais ou menos meio desvio. */
-function recupera() {
-  const g = Garmin.data(); if (!g) return null; const L = g.dias.filter(q => q[2] != null), a = L.slice(-7), b = L.slice(-67, -7); if (a.length < 4 || b.length < 30) return null;
-  const ln = q => Math.log(q[2]), mb = b.reduce((s, q) => s + ln(q), 0) / b.length, sd = Math.sqrt(b.reduce((s, q) => s + (ln(q) - mb) ** 2, 0) / (b.length - 1)), ma = a.reduce((s, q) => s + ln(q), 0) / a.length, F = g.dias.filter(q => q[1] != null).slice(-7);
-  return { hrv: Math.exp(ma), lo: Math.exp(mb - sd / 2), hi: Math.exp(mb + sd / 2), v: ma < mb - sd / 2 ? -1 : ma > mb + sd / 2 ? 1 : 0, fc: F.reduce((s, q) => s + q[1], 0) / F.length };
-}
 /** Minutos por semana e por esporte, da semana mais antiga para a mais nova. */
 function semanas(from, end) {
   const g = Garmin.data(); if (!g) return []; const seg = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return +d; }, W = new Map();
@@ -998,46 +979,7 @@ function semanas(from, end) {
   g.atividades.forEach(a => { const w = W.get(seg(+new Date(a.inicio))); if (w) w[a.tipo === 'bike' || a.tipo === 'corrida' ? a.tipo : 'outro'] += a.min; }); return [...W.values()];
 }
 
-// ---- Aba Análise
-const TR = { bike: 'Bike', corrida: 'Corrida', escalada: 'Escalada', forca: 'Força', outro: 'Outro' }, DF = { hrv: ['HRV', '%', 0], fc: ['FC de repouso', ' bpm', 1], sono: ['Sono', ' h', 1] };
-let efD = 'hrv', efN = 1; const NOG = 'Entre com o Google e ligue o Garmin em Ajustes para ver esta parte.';
-const k0 = v => Math.round(v).toLocaleString('pt-BR'), ks = v => (v < 0 ? '−' : '+') + k0(Math.abs(v)), r50 = v => Math.round(v / 50) * 50;
-function ticksLeft(n, all, txt) { const w = he('div', 'wait'), b = he('div', 'bars'); b.setAttribute('aria-hidden', 'true'); for (let i = 0; i < all; i++) b.append(he('i', i < n ? 'on' : '')); w.append(b, he('p', 'mut', txt)); return w; }
-/** Barra de intervalo em volta do zero. */
-function range(lo, mid, hi, max, on) { const x = v => 50 + Math.max(-1, Math.min(1, v / max)) * 50, w = he('div', 'rg' + (on ? ' on' : '')), i = he('i'), m = he('b'); i.style.left = x(lo) + '%'; i.style.width = x(hi) - x(lo) + '%'; m.style.left = x(mid) + '%'; w.append(i, m); w.setAttribute('aria-hidden', 'true'); return w; }
-function rowsT(L) { const t = he('table', 'cmp two'), b = he('tbody'); L.forEach(([a, v, u]) => { const r = he('tr'), h = he('th', '', a), c = he('td', '', v); h.scope = 'row'; if (u) h.append(he('small', '', u)); r.append(h, c); b.append(r); }); t.append(b); return t; }
-function calorias(c) {
-  const items = demo ? demo.items : db.items, g = Garmin.data(), W = items.filter(e => e.kg); 
-  // calorias
-  c.textContent = ''; const b = Core.balance(items);
-  if (b.B == null) c.append(ticksLeft(Math.min(20, b.n), 20, `${b.n} de 20 pesagens nos últimos 28 dias. ${b.n >= 20 ? 'Faltam alguns dias de intervalo' : 'Com menos que isso'}, a água do corpo esconde a resposta.`));
-  else { const none = b.lo < 0 && b.hi > 0; c.append(he('p', 'big', `${ks(b.B)} kcal por dia`), range(b.lo, b.B, b.hi, Math.max(600, Math.abs(b.lo), Math.abs(b.hi)), !none), he('p', 'mut', `Entre ${ks(b.lo)} e ${ks(b.hi)}, em 28 dias. ${none ? 'Não dá para dizer que há excesso ou déficit.' : b.B > 0 ? 'Você está guardando energia.' : 'Você está em déficit.'}`)); }
-  const comp = Core.daily(items).slice(-28).map(x => Core.compose(x.e, profAt(x.e))).filter(x => x && x.ffm), ffm = comp.length ? Core.med(comp.map(x => x.ffm)) : null, rest = ffm && 500 + 22 * ffm;
-  let tr = null; if (g && g.dias.length) { const end = +new Date(g.dias[g.dias.length - 1][0] + 'T23:59:00'); tr = g.atividades.filter(a => +new Date(a.inicio) > end - 28 * DAY).reduce((s, a) => s + (a.kcal || 0), 0) / 28 * 0.72; }
-  const T = []; if (rest) T.push(['Repouso', k0(rest), 'kcal/dia']); if (tr != null) T.push(['Treinos', k0(tr), 'kcal/dia']); if (rest && tr != null && b.B != null) { const i = 1.4 * rest + tr + b.B; T.push(['Ingestão estimada', `${k0(r50(i - 600))} a ${k0(r50(i + 600))}`, '']); } if (T.length) c.append(rowsT(T));
-}
-function inchaco(a) {
-  const items = demo ? demo.items : db.items;
-  // inchaço
-  a.textContent = ''; const o = Core.offTrend(items);
-  if (o.f == null) a.append(ticksLeft(Math.max(0, 14 - o.need), 14, `Faltam ${o.need} dias de pesagem para conhecer a sua variação normal.`));
-  else { const z = Math.abs(o.z), t = z < 1 ? 'Dentro da sua variação normal.' : z < 2 ? 'Oscilação leve.' : o.z > 0 ? o.zi == null ? 'Acima da tendência: água, sal, carboidrato ou intestino.' : o.zi <= -1.5 ? 'Compatível com retenção de água: o peso subiu e a impedância caiu.' : o.zi >= 1.5 ? 'Provável comida ou bebida recente. Repita amanhã cedo.' : 'Acima da tendência, sem sinal claro de água na impedância.' : 'Compatível com menos água no corpo. Veja a sede e a cor da urina.';
-    a.append(he('p', 'big', `${sgn(o.f)} kg fora da tendência`), range(0, o.f, 0, 0.02 * o.kg * 1.5, z >= 2), he('p', 'mut', `${t} Medida de ${dshort(o.ts)}.`)); }
-}
-function suor(s) {
-  const items = demo ? demo.items : db.items, g = Garmin.data(), W = items.filter(e => e.kg), kg = W.length ? Core.med(Core.daily(items).slice(-14).map(x => x.kg)) : null;
-  const L = g ? g.atividades.slice(-40).reverse().map(x => ({ x, m: Core.sweat(x, items) })).filter(q => q.m || q.x.suor_ml >= 100).slice(0, 5) : [];
-  if (!L.length) s.append(he('p', 'mut', 'Ainda sem treinos com estimativa de suor.'));
-  else { const t = he('table', 'cmp'), h = he('thead'), hr = he('tr'), tb = he('tbody'); ['Treino', 'Litros', '% do peso'].forEach(q => { const c = he('th', '', q); c.scope = 'col'; hr.append(c); }); h.append(hr); L.forEach(({ x, m }) => { const r = he('tr'), th = he('th', '', TR[x.tipo] || 'Outro'), l = m ? m.l : x.suor_ml / 1000, p = m ? m.pct : kg ? l / kg * 100 : null; th.scope = 'row'; th.append(he('small', '', dshort(+new Date(x.inicio)) + (m ? ', medido' : ''))); r.append(th, he('td', '', br(l)), he('td', p >= 2 ? 'ch' : '', p == null ? '–' : br(p))); tb.append(r); }); t.append(h, tb); s.append(t, he('p', 'mut', 'É o que você perde se não beber nada. Acima de 2% do peso, o desempenho costuma cair. Pese antes e depois do treino para trocar a estimativa por uma medida.')); }
-}
-function efeitoTreinos(e) {
-  const g = Garmin.data(); e.textContent = ''; if (!g || !g.efeitos.length) { e.append(he('p', 'mut', g ? 'Ainda há poucos treinos para estimar.' : NOG)); return; }
-  const tabs = (lab, opts, cur, set) => { const d = he('div', 'seg3'); d.setAttribute('role', 'group'); d.setAttribute('aria-label', lab); opts.forEach(([k, n]) => { const x = he('button', '', n); x.type = 'button'; x.setAttribute('aria-pressed', k === cur); x.onclick = () => { set(k); efeitoTreinos(e); }; d.append(x); }); return d; };
-  e.append(tabs('Desfecho', Object.entries(DF).map(([k, v]) => [k, v[0]]), efD, k => { efD = k; }), tabs('Noite', [[1, '1ª noite'], [2, '2ª noite'], [3, '3ª noite']], efN, k => { efN = k; }));
-  const E = g.efeitos.filter(x => x.desfecho === efD && x.noite === efN), max = Math.max(...E.flatMap(x => [Math.abs(x.de), Math.abs(x.ate)]), 0.1), [, u, dc] = DF[efD];
-  E.forEach(x => { const ok = x.veredito === 'provavel', r = he('div', 'fr' + (ok ? ' on' : '')), n = he('span', 'nm', TR[x.treino] || x.treino); n.append(he('small', '', `${x.n} treinos`)); r.append(n, range(x.de, x.efeito, x.ate, max, ok), he('b', '', `${sgn(x.efeito, dc)}${u}`), he('span', 'vd', ok ? `provável, entre ${sgn(x.de, dc)} e ${sgn(x.ate, dc)}${u}` : 'ainda não sei')); e.append(r); });
-  e.append(he('p', 'mut', 'Comparado com dias parecidos sem esse treino. São dados observados, não um experimento: outra causa ligada ao dia, como álcool ou dormir tarde, pode explicar parte.'));
-}
+// ---- Dados de exemplo do Garmin
 /** Garmin inventado para o modo de exemplo. */
 function demoGarmin(items) {
   let s = 11; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647, d = [], a = [], end = new Date(), run = [], bike = [], vo2 = [], N = 240; end.setHours(12, 0, 0, 0);
@@ -1056,7 +998,6 @@ function demoGarmin(items) {
 const NM = { kg: 'Peso', fat: 'Gordura', cm: 'Cintura', bike: 'Bike', run: 'Corrida', vo2: 'VO2 máx', hrv: 'HRV', fc: 'FC de repouso', sono: 'Sono', treino: 'Treino' };
 const GR = { corpo: ['Corpo', ['kg', 'fat', 'cm']], cond: ['Condicionamento', ['bike', 'run', 'vo2', 'treino']], recup: ['Recuperação', ['hrv', 'fc', 'sono']] }, DIA = ['hrv', 'fc', 'sono'];
 const grupo = k => Object.keys(GR).find(g => GR[g][1].includes(k)), mes = t => new Date(t).toLocaleDateString('pt-BR', { month: 'long' }), hm = min => min >= 60 ? `${Math.floor(min / 60)}h${String(Math.round(min % 60)).padStart(2, '0')}` : `${Math.round(min)} min`;
-let foco = 'kg', aberto = null;
 const p1 = (t, c) => he('p', c || '', t), lista = L => L.length > 1 ? L.slice(0, -1).join(', ') + ' e ' + L[L.length - 1] : L[0];
 
 /** Últimos 7 dias contra a faixa dos 60 dias anteriores: média mais ou menos meio desvio. */
@@ -1073,7 +1014,7 @@ function leitura(k, L, antiga) {
   }
   if (k === 'run' && !antiga && corr()) { const c = corrLe(o); if (c) return c; }
   if (k === 'bike' && !u && funda(k)) { const [a, b] = par4(k); if (a) return { ...o, val: br(a.vel), un: 'km/h', st: 'em movimento', fr: MB.vel.h(a), ap: MB.vel.p(a, b) }; }
-  if (!u) return { ...o, falta: 1, st: k === 'cm' ? 'toque para medir' : k === 'fat' ? 'na próxima pesagem' : 'ainda sem medida', fr: k === 'cm' ? 'Falta a primeira medida da cintura.' : `Ainda sem ${NM[k]}.`, ap: '' };
+  if (!u) return { ...o, falta: 1, st: k === 'cm' ? 'registre em Medir' : k === 'fat' ? 'na próxima pesagem' : 'ainda sem medida', fr: k === 'cm' ? 'Falta a primeira medida da cintura.' : `Ainda sem ${{ run: 'corridas', bike: 'pedais' }[k] || NM[k]}.`, ap: '' };
   if (k === 'kg' || k === 'fat' || k === 'cm') {
     const A = T.filter(p => p.t > u.t - 365 * DAY), rec = A.filter(p => p.t <= u.t - 80 * DAY && p.t >= u.t - 110 * DAY), ref = rec[rec.length - 1] || A[0], d = u.m - ref.m, lim = k === 'cm' ? 1 : .5, un = k === 'fat' ? 'pontos' : s.u, velho = faz(u.t) > 45;
     if (ref === u || u.t - ref.t < 6 * DAY) return { ...o, st: `medida de ${dshort(u.t)}`, fr: 'Primeira medida guardada.', ap: 'A mudança aparece depois de uma semana de medidas.' };
@@ -1123,87 +1064,52 @@ function barras(el, L, show) {
   const MM = g._m || [], e2 = Math.ceil(MM.length / 5); MM.forEach(([X, n], i) => { if ((MM.length - 1 - i) % e2 === 0 && X < X1 - 16) g.append(sv('text', { class: 'ax', x: X, y: H - 4 }, n)); }); el.append(g);
   el.onpointermove = el.onpointerdown = e => { const i = Math.max(0, Math.min(w.length - 1, Math.floor((e.clientX - el.getBoundingClientRect().left) / b))); [...g.querySelectorAll('.bw')].forEach((c, j) => c.setAttribute('opacity', j === i ? 1 : .35)); show(w[i]); }; el.onpointerleave = el.onpointercancel = () => { g.querySelectorAll('.bw').forEach(c => c.removeAttribute('opacity')); show(null); };
 }
-// ---- Início
-function linhaBt(k, r) { const b = he('button', 'lin' + (r.velho || r.falta ? ' velho' : '')), a = he('span', 'a'), v = he('span', 'v', r.val || ''), s = he('span', 's', r.st); b.type = 'button'; if (r.val) v.append(he('small', '', k === 'treino' ? '' : r.un)); if (r.ruim) s.classList.add('at'); a.append(he('span', 'n', NM[k]), s); b.append(a, v); b.dataset.k = k; b.setAttribute('aria-pressed', k === foco); b.onclick = () => { if (r.falta && k === 'cm') return goWaist(); foco = k; firme(inicio); }; return b; }
-/** No Condicionamento, o topo é o treino todo e cada exercício abre a sua tela. */
-function inicio() {
-  const L = linha(), el = $('home'), R = {}; Object.keys(NM).forEach(k => { if (L.by[k] || L.g) R[k] = leitura(k, L); }); el.textContent = '';
-  const tem = k => R[k] && (k === 'kg' || k === 'cm' || !R[k].falta), G = Object.keys(GR).filter(g => GR[g][1].some(tem)); if (!G.includes(grupo(foco))) foco = GR[G[0] || 'corpo'][1][0]; const seg = he('div', 'ab'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Assunto');
-  G.forEach(g => { const b = he('button', '', GR[g][0]); b.type = 'button'; b.setAttribute('aria-pressed', g === grupo(foco)); b.onclick = () => { foco = GR[g][1].find(k => tem(k) && !R[k].velho && !R[k].falta) || GR[g][1].find(tem); firme(inicio); }; seg.append(b); }); el.append(seg); const cond = grupo(foco) === 'cond', geral = cond && tem('treino'); if (geral) foco = 'treino';
-  cartaz(el, foco, L, R[foco]); const s = he('section', 'bl'); GR[grupo(foco)][1].filter(tem).forEach(k => { if (!geral) return s.append(linhaBt(k, R[k])); if (k === 'treino') return; const q = vai(NM[k], R[k].st, R[k].val, R[k].un, () => abrir(k)); q.dataset.k = k; if (R[k].velho) q.classList.add('velho'); s.append(q); });
-  const m = he('button', 'mais', `Mais sobre ${NM[foco] === 'Sono' || NM[foco] === 'Treino' || NM[foco] === 'Peso' ? NM[foco].toLowerCase() : NM[foco]}`); m.type = 'button'; m.onclick = () => abrir(foco); if (geral) { el.querySelector('.cab').after(s); el.append(m); } else el.append(s, m); if (!L.g) el.append(p1('Para ver bike, corrida, VO2 e recuperação, entre com o Google e ligue o Garmin em Ajustes.', 'mut nt'));
+// ---- Os blocos de Resultado. Tudo à vista: nada abre, nada leva a outra tela
+/** Peso ou outra medida: a frase, o número, o gráfico e o período, que só muda este gráfico. */
+function quadro(k, L, r) {
+  const s = L.by[k], n = he('p', 'num'), g = he('div', 'gr'), pr = he('div', 'seg'), sh = p => { const u = s.tudo[s.tudo.length - 1]; n.textContent = ''; n.append(he('b', '', p ? br(p.v, s.d) : r.val), he('small', '', s.u), he('span', '', p ? dshort(p.t) : s.sm === 1 ? `em ${dshort(u.t)}` : 'média de 7 dias')); };
+  pr.setAttribute('role', 'group'); pr.setAttribute('aria-label', 'Período do gráfico'); [[30, '30 dias'], [90, '3 meses'], [365, '1 ano'], [0, 'Tudo']].forEach(([d, t]) => { const b = he('button', '', t); b.type = 'button'; b.dataset.d = d; b.setAttribute('aria-pressed', d === days); b.onclick = () => { days = d; if (!demo) { db.days = d; save(); } render(); }; pr.append(b); });
+  sh(null); return [n, g, pr, () => grafico(g, s, { meta: s.goal, f: r.f }, sh)];
 }
-/** Frase, número, gráfico e período: a parte de cima do detalhe, e o centro do jeito "foco". */
-function cartaz(el, k, L, r) {
-  if (funda(k)) return fitas(el, L, k, r);
-  const c = he('div', 'cab'); c.append(he('h1', '', r.fr)); if (r.ap) c.append(p1(r.ap)); el.append(c); const s = k === 'treino' ? null : L.by[k]; if (s && !s.tudo.length) return; const n = he('p', 'num'), g = he('div', 'gr'), pr = he('div', 'seg'); el.append(n, g, pr); pr.setAttribute('role', 'group'); pr.setAttribute('aria-label', 'Período');
-  [[30, '30 dias'], [90, '3 meses'], [365, '1 ano'], [0, 'Tudo']].forEach(([d, t]) => { const b = he('button', '', t); b.type = 'button'; b.dataset.d = d; b.setAttribute('aria-pressed', d === days); b.onclick = () => { days = d; if (!demo) { db.days = d; save(); } render(); }; pr.append(b); });
-  const NN = { bike: 'potência estimada a 155 bpm', run: 'velocidade a 155 bpm' }[k];
-  if (k === 'treino') { const sh = q => { n.textContent = ''; n.append(he('b', '', q ? hm(q.bike + q.corrida + q.outro) : r.val), he('span', '', q ? `semana de ${dshort(q.t)}` : 'por semana, nas últimas 4')); }; sh(null); barras(g, L, sh); const lg = he('p', 'leg'); [['b1', 'Bike'], ['b2', 'Corrida'], ['b3', 'Outros']].forEach(([c, t]) => lg.append(he('span', c, t))); g.after(lg); return; }
-  const sh = p => { const u = s.tudo[s.tudo.length - 1]; n.textContent = ''; n.append(he('b', '', p ? br(p.v, s.d) : r.val), he('small', '', s.u), he('span', '', p ? dshort(p.t) : s.sm === 1 ? `em ${dshort(u.t)}` : NN || (s.sm === 42 ? '' : 'média de 7 dias'))); }; sh(null); grafico(g, s, { meta: s.goal, f: r.f }, sh);
+/** Treino por semana, no último meio ano. */
+function treinoG(L, r) {
+  const n = he('p', 'num'), g = he('div', 'gr'), lg = he('p', 'leg'), sh = q => { n.textContent = ''; n.append(he('b', '', q ? hm(q.bike + q.corrida + q.outro) : r.val), he('span', '', q ? `semana de ${dshort(q.t)}` : 'por semana, nas últimas 4')); };
+  [['b1', 'Bike'], ['b2', 'Corrida'], ['b3', 'Outros']].forEach(([c, t]) => lg.append(he('span', c, t))); sh(null); return [n, g, lg, () => barras(g, { ...L, from: Math.max(L.ini, L.end - 182 * DAY) }, sh)];
 }
-// ---- Detalhe
-const det = (el, t, cria, aberta) => { const d = he('details', 'dt'), c = he('div'); d.append(he('summary', '', t), c); let ok = 0; const f = () => { if (!ok) { ok = 1; cria(c); } }; d.abre = () => { d.open = true; f(); }; if (aberta) d.abre(); d.ontoggle = () => { if (d.open) f(); }; el.append(d); return d; };
 const pares = L => { const t = he('dl', 'pr'); L.forEach(([a, b, c]) => { const d = he('div'), x = he('dt', '', a); if (c) x.append(he('small', '', c)); d.append(x, he('dd', '', b)); t.append(d); }); return t; };
-function tabela(cols, rows) { const t = he('table'), h = he('thead'), hr = he('tr'), b = he('tbody'); cols.forEach(c => { const x = he('th', '', c); x.scope = 'col'; hr.append(x); }); h.append(hr); rows.forEach(r => { const tr = he('tr'); r.forEach((c, i) => { const x = he(i ? 'td' : 'th', '', Array.isArray(c) ? c[0] : c); if (!i) x.scope = 'row'; if (Array.isArray(c) && c[1]) x.append(he('small', '', c[1])); tr.append(x); }); b.append(tr); }); t.append(h, b); return t; }
 const ritmo = v => { const s = Math.round(3600 / v); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
-let est = null; function abrir(k) { aberto = k; est = null; tab('metrica'); scrollTo(0, 0); }
-let estY = 0; function abrirEst(k, m) { estY = scrollY; aberto = k; est = m; desenha(); scrollTo(0, 0); }
-/** Um nível acima: da estatística para o exercício, do exercício para o resumo. */
-function sobe() { if (est) { est = null; desenha(); scrollTo(0, estY); } else tab('painel', 1); }
-function trilha(k) { const n = $('m-nome'), P = [[GR[grupo(k)][0], () => { est = null; tab('painel', 1); }], [NM[k], est && sobe], ...(est ? [[ESTAT[k].M[est].n]] : [])]; n.textContent = ''; P.forEach(([t, f], i) => { if (i) n.append(he('i', 'sep')); if (f) { const b = he('button', '', t); b.type = 'button'; b.onclick = f; n.append(b); } else { const s = he('span', '', t); s.setAttribute('aria-current', 'page'); n.append(s); } }); $('volta').setAttribute('aria-label', `Voltar para ${P[P.length - 2][0]}`); }
-function metrica() {
-  const k = aberto || 'kg', L = linha(), el = $('m-corpo'); trilha(k); el.textContent = ''; if (!L.by[k] && !L.g) { el.append(p1('Entre com o Google e ligue o Garmin em Ajustes para ver esta parte.', 'mut')); return; }
-  if (est) return funda(k) ? estatistica(el, L, k, est) : (est = null, metrica());
-  const r = leitura(k, L); cartaz(el, k, L, r); const D = he('div', 'dts'); el.append(D); DT[k](D, L, r); if (COMO[k] && !funda(k)) det(D, 'Como é calculado', c => COMO[k].forEach(t => c.append(p1(t, 'mut'))));
+/** As últimas medidas, com Apagar. As outras ficam na planilha do Drive. */
+function ultimas() {
+  const el = $('ultimas'), A = corpo().filter(e => !e.gm).slice(-6).reverse(); el.textContent = ''; el.hidden = !A.length; if (!A.length) return; el.append(he('h2', '', 'Últimas medidas'));
+  A.forEach(e => { const q = e.kg && Core.compose(e, profAt(e)) || {}, r = he('div', 'item'), a = he('div'), what = e.cm ? 'cintura' : 'pesagem'; a.append(he('b', '', e.cm ? br(e.cm) + ' cm' : br(e.kg) + ' kg'), he('span', 'mut', dlong(e.ts) + (e.cm ? ', cintura' : q.formula ? `, ${br(q.fatPct)}% de gordura` : ''))); r.append(a);
+    if (!demo) { const x = he('button', 'danger', 'Apagar'); x.type = 'button'; x.setAttribute('aria-label', `Apagar ${what} de ${dlong(e.ts)}`); x.onclick = () => { if (x.dataset.ok) { db.items = db.items.filter(i => i !== e); (db.gone = db.gone || []).push({ ts: e.ts, ...(e.cm ? { cm: e.cm } : { kg: e.kg }), ...(e.up || e.js ? {} : { up: 1 }) }); save(); render(); Drive.push(); } else { x.dataset.ok = 1; x.textContent = 'Confirmar'; setTimeout(() => { delete x.dataset.ok; x.textContent = 'Apagar'; }, 4000); } }; r.append(x); } el.append(r); });
+  if (corpo().filter(e => !e.gm).length > 6) el.append(p1(db.on ? 'As outras estão na planilha do seu Drive.' : 'As outras saem em Exportar CSV, em Ajustes.', 'mut'));
 }
-/** Do que é feita a mudança de peso no período: inclinação da gordura contra o peso, em todas as pesagens. */
-const doque = (D, L) => { const V = L.A.filter(({ e, c }) => e.kg && c.fatKg && e.ts >= L.from).map(({ e, c }) => [e.kg, c.fatKg]); if (V.length < 15) return; const n = V.length, mx = V.reduce((s, q) => s + q[0], 0) / n, my = V.reduce((s, q) => s + q[1], 0) / n, S = V.reduce((s, q) => s + (q[0] - mx) ** 2, 0), b = V.reduce((s, q) => s + (q[0] - mx) * (q[1] - my), 0) / S, r = [...V].sort((x, y) => x[0] - y[0]); if (r[n - 1][0] - r[0][0] < 3) return; det(D, 'Do que é feito o seu peso', c => c.append(p1(`A cada quilo que sobe ou desce, ${br(b * 1000, 0)} g são gordura e ${br((1 - b) * 1000, 0)} g são músculo e água, em ${n} pesagens do período.`), p1('A bioimpedância mistura água com músculo, então a parte de músculo pode ser menor.', 'mut')), 1); };
-const noites = (D, L, k) => { const H = (L.g.habitos || []).filter(q => q.desfecho === k && q.veredito !== 'nao_sei'), N = { deitar: 'Dormir 1 hora mais tarde', treino_noite: 'Treinar depois das 18h', estresse: 'Dia mais estressado' }, F = { hrv: v => `${br(Math.abs(v), 0)}% ${v < 0 ? 'a menos' : 'a mais'}`, fc: v => `${sgn(v)} bpm`, sono: v => `${sgn(v * 60, 0)} min` }[k];
-  const E = L.g.efeitos.filter(q => q.desfecho === k && q.noite === 1 && q.veredito === 'provavel'), X = [...E.map(q => [`Depois de ${{ bike: 'um pedal', corrida: 'uma corrida', escalada: 'escalada', forca: 'força' }[q.treino] || 'treinar'}`, F(q.efeito), `provável, ${q.n} treinos`]), ...H.map(q => [N[q.habito], F(q.efeito), q.veredito === 'junto' ? 'andam juntos, causa incerta' : q.habito === 'treino_noite' ? `provável, só ${q.vezes} noites` : 'provável'])]; if (X.length) det(D, 'O que muda a sua noite', c => c.append(pares(X), p1('São as suas noites comparadas com noites parecidas. Não é um experimento: álcool ou outra causa do mesmo dia pode explicar parte.', 'mut')), 1); };
-const meses = (D, L) => { if (!L.g) return; det(D, 'Mês a mês', c => { const m = t => Core.isoLocal(t).slice(0, 7), md = (s, k) => { const v = L.by[s].tudo.filter(p => m(p.t) === k).map(p => p.v); return v.length ? Core.med(v) : null; }, ks = [...new Set(L.g.dias.map(d => d[0].slice(0, 7)))].slice(-12).reverse(); c.append(tabela(['', 'Peso', 'VO2', 'HRV', 'FC', 'Sono'], ks.map(k => [mesc(k + '-15'), ...[['kg', 1], ['vo2', 1], ['hrv', 0], ['fc', 0], ['sono', 1]].map(([s, d]) => { const v = md(s, k); return v == null ? '' : br(v, d); })]))); }); };
-const listaT = (D, t, cols, R, f) => det(D, t, c => R.length ? c.append(tabela(cols, R.map(f))) : c.append(p1('Nenhum neste período.', 'mut')));
-const DT = {
-  kg(D, L) { det(D, 'Composição', c => { const S = L.S.filter(s => ['bmi', 'fkg', 'ffm', 'sk', 'h2o', 'vis'].includes(s.k) && s.tudo.length); c.append(S.length ? pares(S.map(s => { const u = s.tudo[s.tudo.length - 1]; return [s.n, val(s, u.m)]; })) : p1('Aparece depois da primeira pesagem.', 'mut')); }); doque(D, L); det(D, 'Calorias', c => { const d = he('div', 'an'); d.id = 'a-cal'; c.append(d); calorias(d); }); det(D, 'Inchaço', c => { const d = he('div', 'an'); d.id = 'a-agua'; c.append(d); inchaco(d); }); meses(D, L); medidas(D, L); },
-  fat(D, L) { DT.kg(D, L); }, cm(D, L) { const b = he('button', 'mais', 'Registrar cintura'); b.type = 'button'; b.onclick = goWaist; D.append(b); medidas(D, L); },
-  vo2(D, L, r) { const T = L.by.vo2.tudo, u = T[T.length - 1], kg = L.by.kg.tudo, now = kg.length && kg[kg.length - 1].v; if (!u) return; const mx = T.reduce((b, q) => q.v > b.v ? q : b), em = x => { const V = kg.filter(p => Math.abs(p.t - x) <= 12 * DAY); return V.length ? V.reduce((s, p) => s + p.v, 0) / V.length : null; }, k1 = em(mx.t), k2 = em(u.t); if (mx.v - u.v > .5 && u.t > mx.t && k1 && k2) { const a = mx.v * (k1 / k2 - 1), b = u.v - mx.v - a; D.prepend(det(D, 'Quanto da queda foi peso', c => c.append(pares([['Peso', sgn(a), `${br(k1)} para ${br(k2)} kg`], ['Condicionamento', sgn(b), 'o que sobra da queda']]), p1('O VO2 é dividido pelo peso, então dá para separar as duas partes.', 'mut')), 1)); }
-    if (L.x.idade_fisica) det(D, 'Idade física do Garmin', c => c.append(p1(`${br(L.x.idade_fisica, 0)} anos, na conta do relógio.`))); listaT(D, 'Todas as leituras', ['', 'VO2'], [...T].reverse(), q => [dshort(q.t), br(q.v)]); meses(D, L); },
-  run(D, L) { const C = corr(); if (C) listaT(D, 'Todas as corridas', ['', 'maior', 'pausas', 'cad.', 'FC'], [...C].reverse(), q => [[dshort(+new Date(q.ini)), `${br(q.km)} km`], br(Math.max(...q.tr)), String(q.pa.length), br(q.cad, 0), br(q.fcc, 0)]); else listaT(D, 'Últimas corridas', ['', 'km', 'min/km', 'FC'], L.x ? [...L.x.corrida.treinos].filter(q => +new Date(q.ini) >= L.from).reverse().slice(0, 12) : [], q => [[dshort(+new Date(q.ini)), q.rua ? 'rua' : 'esteira'], br(q.km), ritmo(q.v), br(q.fc, 0)]); if (!C) compara(D, L, 'corrida'); },
-  bike(D, L) { const C = funda('bike'); if (C) return listaT(D, 'Todos os pedais', ['', 'km/h', 'paradas', 'FC', 'W'], [...C].reverse(), q => [[dshort(+new Date(q.ini)), `${br(q.kmc)} km`], br(q.kmc / q.seg * 3600), String(q.pa.length), q.fc ? br(q.fc, 0) : '', q.p155 ? br(q.p155, 0) : '']); listaT(D, 'Últimos pedais', ['', 'km', 'km/h', 'FC', 'W a 155'], L.x ? [...L.x.bike.treinos].filter(q => +new Date(q.ini) >= L.from).reverse().slice(0, 12) : [], q => [dshort(+new Date(q.ini)), br(q.km, 0), br(q.v), br(q.fc, 0), q.p155 ? br(q.p155, 0) : '']); compara(D, L, 'bike'); },
-  hrv(D, L) { noites(D, L, 'hrv'); meses(D, L); }, fc(D, L) { noites(D, L, 'fc'); meses(D, L); }, sono(D, L) { noites(D, L, 'sono'); meses(D, L); },
-  treino(D, L) { det(D, 'No período', c => { const at = L.g.atividades.filter(q => +new Date(q.inicio) >= L.from), l = (n, q) => [n, String(q.length), hm(q.reduce((s, z) => s + z.min, 0)), q.some(z => z.tipo === 'bike' || z.tipo === 'corrida') ? br(q.reduce((s, z) => s + (z.tipo === 'bike' || z.tipo === 'corrida' ? z.km || 0 : 0), 0), 0) : '']; c.append(tabela(['', 'Treinos', 'Tempo', 'km'], [...['bike', 'corrida', 'escalada', 'forca', 'outro'].map(k => [TR[k], at.filter(q => q.tipo === k)]).filter(q => q[1].length).map(q => l(...q)), l('Total', at)])); }, 1); det(D, 'Efeito na noite seguinte', c => { const d = he('div', 'an'); d.id = 'a-ef'; c.append(d); efeitoTreinos(d); }); det(D, 'Suor', c => { const d = he('div', 'an'); d.id = 'a-suor'; c.append(d); suor(d); }); }
-};
-const compara = (D, L, e) => { const C = L.x ? Object.values(L.x[e].comp).filter(c => c.efeito != null) : []; if (C.length) det(D, 'Comparações', c => c.append(pares(C.map(q => [`${mesc(q.de_1)} a ${mesc(q.ate_1)} contra ${mesc(q.de_2)} a ${mesc(q.ate_2)}`, `${sgn(q.efeito, 0)}%`, `entre ${sgn(q.de, 0)}% e ${sgn(q.ate, 0)}%, ${q.n1} e ${q.n2} treinos`])))); };
-const medidas = (D, L) => { const d = det(D, 'Todas as medidas', c => { c.id = 'list'; [...L.A].filter(({ e }) => e.ts >= L.from).reverse().forEach(({ e, c: q }) => {
-  const r = he('div', 'item'), a = he('div'), what = e.cm ? 'cintura' : 'pesagem'; a.append(he('b', '', e.cm ? br(e.cm) + ' cm' : br(e.kg) + ' kg'), he('span', 'mut', e.gm ? dshort(e.ts) + ', do Garmin' : dlong(e.ts) + (e.cm ? ', cintura' : q.formula ? `, ${br(q.fatPct)}% de gordura` : ''))); r.append(a);
-  if (!demo && !e.gm) { const x = he('button', 'danger', 'Apagar'); x.type = 'button'; x.setAttribute('aria-label', `Apagar ${what} de ${dlong(e.ts)}`); x.onclick = () => { if (x.dataset.ok) { db.items = db.items.filter(i => i !== e); (db.gone = db.gone || []).push({ ts: e.ts, ...(e.cm ? { cm: e.cm } : { kg: e.kg }), ...(e.up || e.js ? {} : { up: 1 }) }); save(); listaAberta = 1; render(); Drive.push(); } else { x.dataset.ok = 1; x.textContent = 'Confirmar'; setTimeout(() => { delete x.dataset.ok; x.textContent = 'Apagar'; }, 4000); } }; r.append(x); } c.append(r); }); }, listaAberta); d.id = 'table'; listaAberta = 0; };
-let listaAberta = 0;
-const PESO = ['Peso, gordura e cintura mostram a média de 7 dias. Um dia sozinho varia mais de 1 kg por água e comida (Kay e outros 2013).', 'Calorias: inclinação do peso da manhã em 28 dias vezes 7.400 kcal por kg (Hall e Chow 2011; Sanghvi e outros 2015). Repouso por massa magra (Cunningham 1980). Treinos valem 72% do que o Garmin diz, porque o corpo compensa parte (Careau e outros 2021).', 'Inchaço: peso de hoje menos a tendência, em desvios da sua variação (Cheuvront e outros 2004). A impedância não mede litros nem detecta desidratação depois do treino (Wagner 2022).', 'Pesos digitados no Garmin entram nos dias sem pesagem e não vão para o seu Drive.'];
+const PESO = ['Peso, gordura e cintura mostram a média de 7 dias. Um dia sozinho varia mais de 1 kg por água e comida (Kay e outros 2013).', 'Pesos digitados no Garmin entram nos dias sem pesagem e não vão para o seu Drive.'];
 const NOITE = ['Média de 7 dias contra a dos 60 dias anteriores, mais ou menos meio desvio (Plews e outros 2013; Buchheit 2014).', 'O que muda a noite: regressão nos seus dias, ajustada por carga, dia da semana, tendência e noite anterior. "Provável" exige passar num corte para muitas contas, num teste com o dia seguinte e num teste contra o acaso. Vai na direção de Faust e outros 2020 e de Leota e outros 2025.'];
-const COMO = { kg: PESO, fat: PESO, cm: PESO.slice(0, 1), hrv: NOITE, fc: NOITE, sono: NOITE,
-  vo2: ['Estimativa do relógio pela relação entre velocidade e FC na corrida. Contra o laboratório, relógios Garmin erraram em média de 6% a 8% (Engel e outros 2026; Düking e outros 2022). Mudança menor que uns 2 pontos pode ser só erro.', 'Oito semanas de treino intervalado aumentaram o VO2 em até 7% em homens já ativos (Helgerud e outros 2007).'],
-  run: ['Velocidade no plano equivalente, com o custo das subidas de Minetti e outros 2002, corrigida para 155 batimentos. Ela acompanha a mudança de desempenho (Vesterinen e outros 2016; Buchheit 2014). Só entram corridas na rua, porque a esteira mostra a própria velocidade.', '"Melhorou" exige o intervalo de 90% inteiro acima de zero e ganho de 4% ou mais.'],
-  bike: ['Potência estimada pela velocidade no plano, pelo peso e pelo ar (Martin e outros 1998), comparando o mesmo trecho no mesmo sentido, a 155 batimentos. O valor em watts pode estar errado; vale a mudança. O vento é a maior dúvida (Millour e outros 2023).', '"Melhorou" exige intervalo de 90% acima de zero, ganho de 5% ou mais e a velocidade confirmando. Senão, fica "sinal". O Garmin só calcula VO2 de bike com medidor de potência.'],
-  treino: ['Tempo de todos os treinos do relógio. O efeito na noite seguinte vem de uma regressão nos seus dias, com intervalo de 90%.', 'Suor medido: 90% da perda de peso entre a pesagem antes e a de depois. Sem as duas, vale a estimativa do Garmin, que errou cerca de um terço num teste de outro modelo.'] };
+const VO2C = ['Estimativa do relógio pela relação entre velocidade e FC na corrida. Contra o laboratório, relógios Garmin erraram em média de 6% a 8% (Engel e outros 2026; Düking e outros 2022). Mudança menor que uns 2 pontos pode ser só erro.', 'Oito semanas de treino intervalado aumentaram o VO2 em até 7% em homens já ativos (Helgerud e outros 2007).'];
+/** Em Ajustes: as contas do site inteiro, num lugar só. */
+function contas() {
+  const el = $('contas'), X = dadosC(), F = X && X.F; el.textContent = ''; el.append(he('h2', '', 'Como os números são calculados'));
+  [['Plano e projeção', FONTES(F)], ['Peso, gordura e cintura', PESO], ['Recuperação', NOITE], ['O que mexe com a sua noite', CAUSA], ['VO2', VO2C], ['Corrida', CONTA(MC)], ['Bike', CONTA(MB)]].forEach(([t, L]) => el.append(he('h3', '', t), ...L.map(q => p1(q, 'mut'))));
+}
 /** Refaz a tela sem sair do lugar. Sem isso, o conteúdo some por um instante, a página encolhe e o navegador pula para o topo. */
 let noLugar = 0; function firme(f) {
-  if (noLugar) return f(); noLugar = 1; const m = document.querySelector('main'), y = scrollY, S = 'section:not([hidden]) details.dt', ab = new Map([...m.querySelectorAll(S)].map(d => [d.firstChild.textContent, d.open])); m.style.minHeight = m.offsetHeight + 'px';
-  try { f(); m.querySelectorAll(S).forEach(d => { const q = ab.get(d.firstChild.textContent); if (q === true && !d.open) d.abre(); else if (q === false) d.open = false; }); } finally { m.style.minHeight = ''; noLugar = 0; if (Math.abs(scrollY - y) > 1) scrollTo(0, y); }
+  if (noLugar) return f(); noLugar = 1; const m = document.querySelector('main'), y = scrollY; m.style.minHeight = m.offsetHeight + 'px'; try { f(); } finally { m.style.minHeight = ''; noLugar = 0; if (Math.abs(scrollY - y) > 1) scrollTo(0, y); }
 }
 const render = () => firme(desenha);
 /** A linha de cima: a data ou, na Semana, os dias que ela mostra. */
 function cabeca() { let x = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, c => c.toUpperCase()); if (telaAt === 'semana') { const X = dadosC(); if (X) { const a = semanaDe(X), b = Nut.mais(a, 6); x = a.slice(0, 7) === b.slice(0, 7) ? `${+a.slice(8)} a ${dma(b)}` : `${dma(a)} a ${dma(b)}`; } } if ($('hoje').textContent !== x) $('hoje').textContent = x; }
 function desenha() {
-  if (!$('tab-pesar').hidden) medir(); cabeca(); const on = k => !$('tab-' + k).hidden;
-  const g = Garmin.data(), src = demo ? demo.items : db.items, tem = src.length || g || db.nut || demo; $('demobar').hidden = !demo; $('gmbar').hidden = !!demo || !g || !['resultado', 'painel', 'causas'].some(on); if (g && !demo) { $('gmtxt').textContent = Garmin.status(); $('gmnow').disabled = Garmin.busy(); }
-  ['h-corpo', 's-corpo', 'r-corpo'].forEach(k => { if (!on({ h: 'hoje', s: 'semana', r: 'resultado' }[k[0]])) $(k).textContent = ''; }); $('empty').hidden = !!tem; $('h-corpo').hidden = !tem; $('home').hidden = !tem;
-  if (on('metrica') || on('painel')) rumo(dadosC()); if (on('metrica')) { $('home').textContent = ''; return metrica(); } $('m-corpo').textContent = ''; if (on('causas')) return causas(); if (on('acao')) return acaoPg(); if (on('semana')) return semanaP(); if (on('resultado')) return resultadoP(); if (on('painel') && tem) return inicio(); if (on('hoje') && tem) hojeP();
+  const on = k => !$('tab-' + k).hidden; if (on('pesar')) { medir(); ultimas(); } if (on('ajustes')) contas(); cabeca();
+  const g = Garmin.data(), src = demo ? demo.items : db.items, tem = src.length || g || db.nut || demo; $('demobar').hidden = !demo; $('gmbar').hidden = !!demo || !g || !on('resultado'); if (g && !demo) { $('gmtxt').textContent = Garmin.status(); $('gmnow').disabled = Garmin.busy(); }
+  ['h-corpo', 's-corpo', 'r-corpo'].forEach(k => { if (!on({ h: 'hoje', s: 'semana', r: 'resultado' }[k[0]])) $(k).textContent = ''; }); $('empty').hidden = !!tem; $('h-corpo').hidden = !tem;
+  if (on('semana')) semanaP(); else if (on('resultado')) resultadoP(); else if (on('hoje') && tem) hojeP();
 }
 
 // ---- Causas: o que mexe com o quê, e com que certeza
 const AC = { bike: ['Pedalar', 'pedalar'], corrida: ['Correr', 'correr'], escalada: ['Escalar', 'escalar'], forca: ['Treinar força', 'treinar força'], treino_noite: ['Treinar depois das 18h', 'treinar depois das 18h'], deitar: ['Dormir 1 hora mais tarde', 'dormir 1 hora mais tarde'], estresse: ['Um dia mais estressado', 'um dia mais estressado'] }, HAB = ['treino_noite', 'deitar', 'estresse'];
 const DZ = { hrv: ['HRV', v => `${sgn(v, 0)}%`], fc: ['FC de repouso', v => `${sgn(v)} bpm`], sono: ['Sono', v => `${sgn(v * 60, 0)} min`] };
-let acao = null, dz = null;
 /** Junta as contas de cada ação. noite 1 é a que vem logo depois. */
 function acoes() {
   const g = Garmin.data(); if (!g) return []; const A = {}; g.efeitos.filter(e => e.noite === 1).forEach(e => { (A[e.treino] = A[e.treino] || { k: e.treino, n: e.n, d: {} }).d[e.desfecho] = e; }); (g.habitos || []).forEach(e => { (A[e.habito] = A[e.habito] || { k: e.habito, n: e.vezes, d: {} }).d[e.desfecho] = e; });
@@ -1216,35 +1122,12 @@ function semanaPeso() {
   if (r.some(x => x.length < 8)) return null; return r.map((x, i) => { const m = x.reduce((a, b) => a + b, 0) / x.length, s = Math.sqrt(x.reduce((a, b) => a + (b - m) ** 2, 0) / (x.length - 1) / x.length); return { i, m, e: 1.65 * s, n: x.length }; });
 }
 const DS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
-function causas() {
-  const el = $('c-corpo'), g = Garmin.data(), A = acoes(), S = semanaPeso(); el.textContent = ''; const P = A.filter(a => a.tipo === 'provavel'), H = P.filter(a => a.achados.some(([k, e]) => k === 'hrv' && e.efeito < 0)).map(a => AC[a.k][1]);
-  const c = he('div', 'cab'), t = H.length ? lista(H) : null; c.append(he('h1', '', t ? `${t[0].toUpperCase() + t.slice(1)} ${H.length > 1 ? 'baixam' : 'baixa'} a sua HRV.` : g ? 'Ainda não há um efeito claro.' : 'O que mexe com o quê')); c.append(p1(g ? 'Comparo cada noite sua com noites parecidas. São dados observados, então digo provável, nunca certo.' : 'Entre com o Google e ligue o Garmin em Ajustes para ver o efeito dos treinos e do sono.')); el.append(c);
-  const ln = (n, s, f, x) => { const b = he('button', 'lin sm' + (x ? ' velho' : '')), a = he('span', 'a'); b.type = 'button'; a.append(he('span', 'n', n), he('span', 's', s)); b.append(a); b.onclick = f; return b; }, bl = (n, L) => { if (!L.length) return; const s = he('section', 'bl'); s.append(he('h2', '', n), ...L); el.append(s); }, ir = a => () => { acao = a.k; dz = null; tab('acao'); };
-  bl('Provável', P.map(a => ln(AC[a.k][0], dizer(a.achados), ir(a)))); bl('Andam juntos, causa incerta', A.filter(a => a.tipo === 'junto').map(a => ln(AC[a.k][0], dizer(a.achados), ir(a)))); bl('Ainda não sei', A.filter(a => a.tipo === 'nao_sei').map(a => ln(AC[a.k][0], a.n < 20 ? `só ${a.n} vezes até agora` : 'nenhum efeito claro', ir(a), 1)));
-  if (S) { const mx = S.reduce((a, b) => b.m > a.m ? b : a), mn = S.reduce((a, b) => b.m < a.m ? b : a); bl('No seu peso', [ln('Dia da semana', `${br(mx.m - mn.m)} kg entre ${DS[mx.i]} e ${DS[mn.i]}`, () => { acao = 'semana'; tab('acao'); })]); }
-  det(el, 'Como ter certeza', q => q.append(p1('Só um sorteio separa o efeito do treino do efeito do dia. O mais barato: toda semana, uma moeda decide se o treino forte cai na quarta ou na quinta. O volume fica igual e o dia da semana se cancela.', 'mut'), p1('Pela minha simulação com o ruído dos seus dados, 12 semanas mostram um efeito grande, como HRV 13% menor. Efeito pequeno pede uns seis meses. Cintura, gordura e VO2 por tipo de treino não saem dos dados de uma pessoa só.', 'mut')));
-  det(el, 'Como é calculado', q => [...NOITE, 'Causa escondida: robustez de Cinelli e Hazlett 2020, a parte do que sobra da ação e do resultado que algo não medido precisaria explicar para zerar o efeito.', 'Dia da semana no peso: cada pesagem contra a tendência das pesagens até 10 dias em volta.'].forEach(t => q.append(p1(t, 'mut'))));
-}
-/** Pontos com intervalo de 90%: noite antes (teste) e as três noites depois. */
-function eventos(el, L, k) {
-  const W = Math.max(270, el.clientWidth || 350), H = 220, R = 42, T = 14, B = 26, X1 = W - R - 8, m = Math.max(...L.flatMap(p => [Math.abs(p.de), Math.abs(p.ate)])) * 1.08, f = k === 'sono' ? v => v * 60 : v => v, y = v => T + (m - v) / (2 * m) * (H - T - B), x = i => X1 * (i + .5) / L.length, g = sv('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': L.map(p => `${p.n}: ${DZ[k][1](p.v)}`).join('; ') });
-  const st = [1, 2, 5, 10, 20, 50, 100].find(q => f(m) / q <= 2.6) || 1; for (let v = -Math.floor(f(m) / st) * st; v <= f(m); v += st) { const Y = y(v / f(1)); g.append(sv('line', { class: v ? 'gl' : 'zero', x1: 0, x2: X1, y1: Y, y2: Y }), sv('text', { class: 'ax', x: W, y: Y + 4.5, 'text-anchor': 'end' }, v ? sgn(v, 0) + (k === 'hrv' ? '%' : '') : '0')); }
-  L.forEach((p, i) => g.append(sv('line', { class: 'ic' + (p.ok ? ' on' : ''), x1: x(i), x2: x(i), y1: y(p.de), y2: y(p.ate) }), sv('circle', { class: p.ok ? 'fim' : 'so', cx: x(i), cy: y(p.v), r: 5.5 }), sv('text', { class: 'ax', x: x(i), y: H - 5, 'text-anchor': 'middle' }, p.n))); el.append(g);
-}
-function acaoPg() {
-  const el = $('a-corpo'), g = Garmin.data(); el.textContent = ''; if (acao === 'semana') return semanaPg(el); const a = acoes().find(q => q.k === acao); $('a-nome').textContent = a ? AC[a.k][0] : ''; if (!a) return;
-  const hab = HAB.includes(a.k); dz = dz && a.d[dz] ? dz : (a.achados[0] || ['hrv'])[0]; const e = a.d[dz], ok = e.veredito !== 'nao_sei', N = { hrv: 'a HRV', fc: 'a FC de repouso', sono: 'o sono' }[dz], c = he('div', 'cab'), q = { hrv: `${br(Math.abs(e.efeito), 0)}%`, fc: `${br(Math.abs(e.efeito))} bpm`, sono: `${br(Math.abs(e.efeito * 60), 0)} minutos` }[dz], mi = v => ({ hrv: `${sgn(v, 0)}%`, fc: sgn(v), sono: sgn(v * 60, 0) }[dz]);
-  c.append(he('h1', '', ok ? `Depois de ${AC[a.k][1]}, ${N} ${e.efeito < 0 ? 'cai' : 'sobe'} ${q}.` : `Ainda não sei se ${AC[a.k][1]} muda ${N}.`), p1(`O intervalo de 90% vai de ${mi(e.de)} a ${mi(e.ate)}${dz === 'fc' ? ' bpm' : dz === 'sono' ? ' minutos' : ''}, em ${hab && a.k !== 'treino_noite' ? `${e.dias} noites` : `${a.n} ${hab ? 'noites' : 'treinos'}`}.${e.veredito === 'junto' ? ' Uma noite ruim também estressa o dia, então não sei o que vem primeiro.' : ''}`)); el.append(c);
-  const s = he('div', 'seg'); s.setAttribute('role', 'group'); s.setAttribute('aria-label', 'Resultado'); Object.keys(DZ).filter(k => a.d[k]).forEach(k => { const b = he('button', '', DZ[k][0]); b.type = 'button'; b.setAttribute('aria-pressed', k === dz); b.onclick = () => { dz = k; firme(acaoPg); }; s.append(b); }); el.append(s);
-  const gr = he('div', 'gr'); el.append(gr); if (hab) eventos(gr, Object.keys(DZ).filter(k => k === dz).map(k => ({ n: 'na mesma noite', v: e.efeito, de: e.de, ate: e.ate, ok })), dz); else { const L = g.efeitos.filter(z => z.treino === a.k && z.desfecho === dz).sort((x, y) => x.noite - y.noite).map(z => ({ n: `${z.noite}ª noite`, v: z.efeito, de: z.de, ate: z.ate, ok: z.veredito === 'provavel' })); if (e.antes != null) L.unshift({ n: 'noite antes', v: e.antes, de: e.antes_de, ate: e.antes_ate }); eventos(gr, L, dz); }
-  const D = he('div', 'dts'); el.append(D); const T = []; if (e.placebo_ok != null) T.push([hab ? 'Teste com o dia seguinte' : 'Teste com a noite antes', e.placebo_ok ? 'passou' : 'não passou', 'o efeito não pode aparecer antes da ação']); if (e.conferencia != null) T.push(['Só com dias parecidos', mi(e.conferencia), 'a mesma conta sem os outros dias']); if (e.p_acaso != null) T.push(['Teste contra o acaso', e.p_acaso <= .05 ? 'passou' : 'não passou', 'a mesma conta com as datas trocadas']); if (e.rv != null) T.push(['Causa escondida', `${br(e.rv * 100, 0)}%`, 'quanto ela precisaria explicar dos dois lados para zerar o efeito']);
-  if (T.length) det(D, ok ? 'Por que acho isso' : 'Os testes', z => z.append(pares(T)), 1); det(D, 'O que ficou igual na comparação', z => z.append(p1(`Dia da semana, tendência do ano, carga e estresse do dia anterior, HRV e sono das noites anteriores${hab ? '' : ' e os outros treinos'}. Álcool, viagem e doença não estão nos dados e podem pesar.`, 'mut')));
-}
-function semanaPg(el) {
-  const S = semanaPeso(); $('a-nome').textContent = 'Dia da semana'; if (!S) return; const o = [1, 2, 3, 4, 5, 6, 0].map(i => S[i]), mx = S.reduce((a, b) => b.m > a.m ? b : a), mn = S.reduce((a, b) => b.m < a.m ? b : a), c = he('div', 'cab'), n = S.reduce((s, q) => s + q.n, 0);
-  c.append(he('h1', '', `Você pesa ${br(mx.m - mn.m)}\u00a0kg a mais ${mx.i === 0 || mx.i === 6 ? 'no' : 'na'} ${DS[mx.i]}.`), p1(`Contra ${mn.i === 0 || mn.i === 6 ? 'o' : 'a'} ${DS[mn.i]}, em ${n} pesagens. Deve ser água, sal e comida do fim de semana. Compare sempre o mesmo dia da semana.`)); el.append(c); const gr = he('div', 'gr'); gr.style.marginTop = '24px'; el.append(gr);
-  const W = Math.max(270, gr.clientWidth || 350), H = 220, T = 12, B = 26, m = Math.max(...S.map(q => Math.abs(q.m) + q.e)) * 1.05, y = v => T + (m - v) / (2 * m) * (H - T - B), X1 = W - 46, g = sv('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': o.map(q => `${DS[q.i]} ${sgn(q.m)} kg`).join('; ') }); [-.4, -.2, 0, .2, .4].filter(v => Math.abs(v) < m).forEach(v => g.append(sv('line', { class: v ? 'gl' : 'zero', x1: 0, x2: X1, y1: y(v), y2: y(v) }), sv('text', { class: 'ax', x: W, y: y(v) + 4.5, 'text-anchor': 'end' }, v ? sgn(v) : '0')));
-  o.forEach((q, i) => { const x = X1 * (i + .5) / 7, f = Math.abs(q.m) > q.e; g.append(sv('line', { class: 'ic' + (f ? ' on' : ''), x1: x, x2: x, y1: y(q.m - q.e), y2: y(q.m + q.e) }), sv('circle', { class: f ? 'fim' : 'so', cx: x, cy: y(q.m), r: 5 }), sv('text', { class: 'ax', x, y: H - 5, 'text-anchor': 'middle' }, DS[q.i].slice(0, 3))); }); gr.append(g); el.append(p1('Quilos acima ou abaixo da sua tendência. A barra é o intervalo de 90%; em azul, os dias que diferem da tendência.', 'mut nt'));
+const CAUSA = ['Causa escondida: robustez de Cinelli e Hazlett 2020, a parte do que sobra da ação e do resultado que algo não medido precisaria explicar para zerar o efeito.', 'O que fica igual na comparação: dia da semana, tendência do ano, carga e estresse do dia anterior, e HRV e sono das noites anteriores. Álcool, viagem e doença não estão nos dados e podem pesar.', 'Dia da semana no peso: cada pesagem contra a tendência das pesagens até 10 dias em volta.'];
+/** O que mexe com o sono, a HRV e o peso. Só o que tem algum sinal. */
+function causas(por) {
+  const A = acoes(), S = semanaPeso(), P = A.filter(a => a.tipo === 'provavel'), J = A.filter(a => a.tipo === 'junto'), H = P.filter(a => a.achados.some(([k, e]) => k === 'hrv' && e.efeito < 0)).map(a => AC[a.k][1]), t = H.length ? lista(H) : null, ln = a => linL(AC[a.k][0], dizer(a.achados)), s = bloco('O que mexe com a sua noite', he('p', 'vd1', t ? `${mai1(t)} ${H.length > 1 ? 'baixam' : 'baixa'} a sua HRV.` : 'Ainda não há um efeito claro.'), p1('Cada noite é comparada com noites parecidas. Não é um experimento, então digo provável, nunca certo.', 'mut'));
+  if (P.length) s.append(he('h3', '', 'Provável'), ...P.map(ln)); if (J.length) s.append(he('h3', '', 'Andam juntos, causa incerta'), ...J.map(ln));
+  if (S) { const mx = S.reduce((a, b) => b.m > a.m ? b : a), mn = S.reduce((a, b) => b.m < a.m ? b : a); s.append(he('h3', '', 'No seu peso'), linL(`${br(mx.m - mn.m)} kg a mais ${mx.i === 0 || mx.i === 6 ? 'no' : 'na'} ${DS[mx.i]} que ${mn.i === 0 || mn.i === 6 ? 'no' : 'na'} ${DS[mn.i]}`, 'Deve ser água, sal e comida. Compare sempre o mesmo dia da semana.')); } por(s);
 }
 
 // ---- Exercícios: a tela de cada um (os blocos e as linhas) e a tela de cada estatística. Um ponto por treino
@@ -1289,41 +1172,17 @@ function par4(k) { const E = ESTAT[k], C = E.L().filter(q => !E.fora(q)); return
 /** Valor da medida a FC fixa: média dos 4 últimos. */
 const valFc = (k, L) => { const u = ESTAT[k].pts(L).slice(-4); return u.length ? md(u.map(q => q.v)) : null; };
 function corrLe(o) { const [a, b, C] = par4('run'), u = C[C.length - 1]; if (!a) return null; const velho = faz(+new Date(u.ini)) > 45; return { ...o, val: br(a.tr), un: 'km', velho, st: velho ? `última em ${dshort(+new Date(u.ini))}` : `sem parar, em média${b ? `; antes ${br(b.tr)}` : ''}`, fr: MC.tr.h(a), ap: MC.tr.p(a, b, C) }; }
-const cabC = (el, h, p) => { const c = he('div', 'cab'); c.append(he('h1', '', h)); if (p) c.append(p1(p)); el.append(c); };
-/** Uma linha por treino: os blocos são os trechos sem parar; o azul é o maior. */
-function fitas(el, L, k, r) {
-  const E = ESTAT[k], M = E.M, [a, b, C] = par4(k), T = E.L().slice(-8).reverse(), mx = Math.max(...T.map(q => soma3(E.tam(q)))), G = he('div', 'fts'); if (E.capa) cabC(el, a ? M[E.capa].h(a) : E.vazio, a ? M[E.capa].p(a, b, C) : ''); else cabC(el, r.fr, r.ap);
-  const h = he('div', 'ft hd'); h.append(he('span'), he('span'), he('span', '', 'km'), he('span', '', E.un2)); G.append(h);
-  T.forEach(q => { const l = he('div', 'ft'), d = he('span', 'fd', dshort(+new Date(q.ini))), f = he('span', 'fb'), W = E.tam(q), X = Math.max(...W); d.append(he('small', '', E.tag(q))); f.style.width = Math.max(8, soma3(W) / mx * 100) + '%'; let um = 0; W.forEach(z => { const i = he('i', !um && z === X && !E.fora(q) ? (um = 1, 'mx') : ''); i.style.flexGrow = Math.max(.02, z / soma3(W) * 10); f.append(i); }); const w = he('span', 'fw'); w.append(f); w.setAttribute('role', 'img'); w.setAttribute('aria-label', `${W.length} ${W.length === 1 ? 'trecho' : 'trechos'}, o maior de ${br(Math.max(...q.tr))} km`); l.append(d, w, he('b', '', br(q.kmc)), he('span', 'fp', E.v2(q))); G.append(l); }); el.append(G, p1(E.blocos, 'mut ftn'));
-  const S = he('section', 'bl'); Object.keys(M).forEach(m => { const x = M[m], ef = m === E.fc, v = ef ? valFc(k, L) : a && a[m]; if (v == null) return; S.append(vai(x.n, ef ? E.sub(L) : b ? `antes ${x.f(b[m])}` : '', x.f(v), x.un, () => abrirEst(k, m))); }); el.append(S, p1(E.pe, 'mut ftn'));
-}
-/** Linha que leva a outra tela. */
-function vai(n, s, v, un, ir) { const b = he('button', 'lin vai'), a = he('span', 'a'), w = he('span', 'v', v); b.type = 'button'; if (un) w.append(he('small', '', un)); a.append(he('span', 'n', n)); if (s) a.append(he('span', 's', s)); b.append(a, w, he('i', 'ir')); b.onclick = ir; return b; }
-const ruaEf = L => L.x.corrida.treinos.filter(q => q.ok);
-/** Uma estatística: a frase, o gráfico com um ponto por treino, a lista e a conta. */
-function estatistica(el, L, k, q4) {
-  const E = ESTAT[k], m = E.M[q4], ef = q4 === E.fc, n = he('p', 'num'), g = he('div', 'gr'); let P, val;
-  if (ef) { const r = leitura(k, L, 1); cabC(el, r.fr, r.ap); P = E.pts(L); val = valFc(k, L); if (val == null) return; }
-  else { const [a, b, C] = par4(k); if (!a) return cabC(el, E.vazio, ''); cabC(el, m.h(a), m.p(a, b, C)); val = a[q4]; P = C.map(q => ({ t: +new Date(q.ini), v: m.v(q), cheio: E.cheio(q), tag: E.tag(q) })); }
-  P.forEach((p, i) => { p.m = md(P.slice(Math.max(0, i - 3), i + 1).map(q => q.v)); }); const sh = p => { n.textContent = ''; n.append(he('b', '', m.f(p ? p.v : val)), he('small', '', m.un), he('span', '', p ? [dshort(p.t), p.tag].filter(Boolean).join(', ') : (E.nota || {})[q4] || `${k === 'run' ? '4 últimas' : '4 últimos'}`)); }; sh(null); el.append(n, g); pontos(g, P, m, sh, E.seg);
-  if (P.length > 1) { const l = he('p', 'leg pts'); [['r1', E.leg[0], P.some(p => p.cheio)], ['r2', E.leg[1], P.some(p => !p.cheio)], ['r3', 'Média de 4', P.length > 3]].forEach(([c, t, v]) => { if (v) l.append(he('span', c, t)); }); el.append(l); }
-  const D = he('div', 'dts'); el.append(D); listaT(D, E.lista, ['', m.un], [...P].reverse(), p => [[dshort(p.t), p.tag], m.f(p.v)]); if (ef) compara(D, L, E.comp); det(D, 'Como é calculado', c => m.como.forEach(t => c.append(p1(t, 'mut'))));
-}
-function pontos(el, P, m, show, vz) {
-  if (P.length < 2) return el.append(p1(vz, 'mut vz')); const W = Math.max(270, el.clientWidth || 350), H = 220, R = 40, B = 26, T = 10, X1 = W - R - 8, vs = [...P.map(p => p.v), ...(m.ref ? [m.ref] : [])]; let lo = Math.min(...vs), hi = Math.max(...vs); const pad = (hi - lo) * .08 || m.st; lo -= pad; hi += pad; if (!m.inv && lo < m.st) lo = 0;
-  const x = i => 7 + i / (P.length - 1) * (X1 - 14), y = v => T + (m.inv ? v - lo : hi - v) / (hi - lo) * (H - T - B), g = sv('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `${m.n}: de ${m.f(P[0].v)} para ${m.f(P[P.length - 1].v)}` }), st = [1, 2, 4, 10].map(k => k * m.st).find(s => (hi - lo) / s <= 4.5) || m.st * 20;
-  for (let i = Math.ceil(lo / st - 1e-6); i * st <= hi + 1e-9; i++) g.append(sv('line', { class: 'gl', x1: 0, x2: X1, y1: y(i * st), y2: y(i * st) }), sv('text', { class: 'ax', x: W, y: y(i * st) + 4.5, 'text-anchor': 'end' }, (m.eixo || m.f)(i * st || 0)));
-  // treinos igualmente espaçados; o mês aparece no primeiro treino dele
-  let um = ''; const ms = []; P.forEach((p, i) => { const n = new Date(p.t).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', ''); if (n !== um) { um = n; ms.push([x(i), n, i]); } }); let ux = 1e9; ms.reverse().forEach(([X, n, i]) => { if (ux - X > 28) { ux = X; g.append(sv('text', { class: 'ax', x: Math.min(X, X1 - 12), y: H - 4, 'text-anchor': i ? 'middle' : 'start' }, n)); } });
-  if (m.ref) g.append(sv('line', { class: 'meta', x1: 0, x2: X1, y1: y(m.ref), y2: y(m.ref) }));
-  if (P.length > 3) g.append(sv('path', { class: 'ln', d: curve(P.slice(3).map((p, i) => [x(i + 3), y(p.m)])) })); P.forEach((p, i) => g.append(sv('circle', { class: p.cheio ? 'pr1' : 'pr2', cx: x(i), cy: y(p.v), r: 4 }))); const cp = sv('circle', { class: 'cp', r: 6, visibility: 'hidden' }); g.append(cp); el.append(g);
-  let at = P.length - 1; const pick = i => { at = Math.max(0, Math.min(P.length - 1, i)); const p = P[at]; cp.setAttribute('visibility', 'visible'); cp.setAttribute('cx', x(at)); cp.setAttribute('cy', y(p.v)); show(p); }, off = () => { cp.setAttribute('visibility', 'hidden'); show(null); };
-  el.onpointermove = el.onpointerdown = e => { const X = e.clientX - el.getBoundingClientRect().left; let b = 0; P.forEach((p, i) => { if (Math.abs(x(i) - X) <= Math.abs(x(b) - X)) b = i; }); pick(b); }; el.onpointerleave = el.onpointercancel = el.onblur = off; el.tabIndex = 0; el.onkeydown = e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); pick(at + (e.key === 'ArrowLeft' ? -1 : 1)); } };
+const ruaEf = L => L.x.corrida.treinos.filter(q => q.ok), CONTA = M => Object.values(M).flatMap(m => m.como.map((t, i) => i ? t : `${m.n}: ${min1(t)}`));
+/** Corrida ou bike: a frase, uma linha por treino e as médias. Nas linhas, os blocos são os trechos sem parar; o azul é o maior. */
+function exerc(k, t, L, por) {
+  const r = leitura(k, L), cab = [he('p', 'vd1', r.fr), ...(r.ap ? [p1(r.ap, 'mut')] : [])]; if (!funda(k)) return por(bloco(t, ...cab));
+  const E = ESTAT[k], M = E.M, [a, b] = par4(k), T = E.L().slice(-8).reverse(), mx = Math.max(...T.map(q => soma3(E.tam(q)))), G = he('div', 'fts'), h = he('div', 'ft hd'); h.append(he('span'), he('span'), he('span', '', 'km'), he('span', '', E.un2)); G.append(h);
+  T.forEach(q => { const l = he('div', 'ft'), d = he('span', 'fd', dshort(+new Date(q.ini))), f = he('span', 'fb'), W = E.tam(q), X = Math.max(...W); d.append(he('small', '', E.tag(q))); f.style.width = Math.max(8, soma3(W) / mx * 100) + '%'; let um = 0; W.forEach(z => { const i = he('i', !um && z === X && !E.fora(q) ? (um = 1, 'mx') : ''); i.style.flexGrow = Math.max(.02, z / soma3(W) * 10); f.append(i); }); const w = he('span', 'fw'); w.append(f); w.setAttribute('role', 'img'); w.setAttribute('aria-label', `${W.length} ${W.length === 1 ? 'trecho' : 'trechos'}, o maior de ${br(Math.max(...q.tr))} km`); l.append(d, w, he('b', '', br(q.kmc)), he('span', 'fp', E.v2(q))); G.append(l); });
+  por(bloco(t, ...cab, G, p1(E.blocos, 'mut ftn'), pares(Object.keys(M).map(m => { const x = M[m], ef = m === E.fc, v = ef ? valFc(k, L) : a && a[m]; return v == null ? null : [x.n, `${x.f(v)} ${x.un}`, ef ? E.sub(L) : b ? `antes ${x.f(b[m])}` : '']; }).filter(Boolean)), p1(E.pe, 'mut ftn')));
 }
 
 // ---- Treino: os minutos da semana, o gasto de cada atividade e o que isso muda na projeção única do site
 const AT = { z2: ['Pedal Z2', 'pedal Z2'], escalada: ['Escalada', 'escalada'], corrida: ['Corrida', 'corrida'], subida: ['Pedal com subida', 'pedal com subida'], forca: ['Musculação', 'musculação'] }, AK = Object.keys(AT), DC = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
-let sel = null;
 const zero = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return +d; }, soma = (t, n) => { const d = new Date(t); d.setDate(d.getDate() + n); return +d; }, quant = (a, q) => { const s = [...a].sort((x, y) => x - y), i = (s.length - 1) * q, b = Math.floor(i); return s.length ? s[b] + (s[Math.min(s.length - 1, b + 1)] - s[b]) * (i - b) : null; };
 const dext = t => new Date(t).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', ...(new Date(t).getFullYear() !== new Date().getFullYear() && t - Date.now() > 300 * DAY ? { year: 'numeric' } : {}) }), cem = v => Math.round(v / 50) * 50;
 const nomeAt = (k, i) => { const g = Garmin.data(), n = g && g.plano && g.plano.nomes && g.plano.nomes[k]; return n ? i ? n[0].toLowerCase() + n.slice(1) : n : AT[k][i]; };
@@ -1360,11 +1219,11 @@ const IC = { z2: '<circle cx="6" cy="16" r="3.6"/><circle cx="18" cy="16" r="3.6
 const icone = k => { const s = sv('svg', { width: 22, height: 22, viewBox: '0 0 24 24', class: 'ic2', 'aria-hidden': 'true' }); s.innerHTML = IC[k]; return s; };
 /** Duração de costume de cada atividade: é o que um toque no + coloca. */
 function costume(g, k) { const m = quant(g.atividades.filter(a => qual(a) === k && a.min >= 20).slice(-8).map(a => a.min), .5) || { z2: 90, escalada: 80, corrida: 30, subida: 50, forca: 45 }[k]; return Math.max(5, Math.round(m / 5) * 5); }
-/** As cinco atividades de um dia. Um toque no + põe a duração de costume; depois, − e + ajustam, ou digite. */
-function editor(d, mudou) {
-  const g = Garmin.data(), c = he('div', 'ed'), M = minutos()[d]; AK.forEach((k, j) => { const m = M[j], r = he('div', 'edl' + (m ? '' : ' nada')), pm = he('span', 'pm'), ps = k === 'z2' || k === 'escalada' ? 15 : 5, bt = (t, l, v, q) => { const b = he('button', '', t); b.type = 'button'; b.dataset.q = `${d}-${k}-${q}`; b.setAttribute('aria-label', `${nomeAt(k, 0)}, ${l}`); b.onclick = () => { grava(d, j, Math.max(0, Math.min(600, v()))); mudou(b.dataset.q); }; return b; };
-    r.append(icone(k), he('span', 'n', nomeAt(k, 0))); if (m) { const i = he('input'); i.type = 'text'; i.inputMode = 'numeric'; i.maxLength = 3; i.autocomplete = 'off'; i.enterKeyHint = 'done'; i.value = m; i.setAttribute('aria-label', `${nomeAt(k, 0)}, minutos ${dia7(soma(zero(Date.now()), (d - new Date().getDay() + 7) % 7))}`); i.onfocus = () => i.select(); i.onkeydown = e => { if (e.key === 'Enter') i.blur(); }; i.oninput = () => { const v = i.value.replace(/\D/g, ''); if (v !== i.value) i.value = v; grava(d, j, Math.min(600, +v || 0)); vivo(); }; i.onblur = () => { envia(); setTimeout(() => { if (!c.contains(document.activeElement)) mudou(); }, 150); };
-      pm.append(bt('−', 'menos', () => (m % ps ? Math.floor(m / ps) * ps : m - ps), 'a'), i, he('small', '', 'min'), bt('+', 'mais', () => (Math.floor(m / ps) + 1) * ps, 'b')); } else pm.append(bt('+', `adicionar ${costume(g, k)} minutos`, () => costume(g, k), 'b')); r.append(pm); c.append(r); }); return c;
+/** Um treino da semana: − e + ajustam, ou digite. Com zero minutos ele sai. */
+function linhaEd(d, j, m, mudou, c) {
+  const k = AK[j], r = he('div', 'edl'), pm = he('span', 'pm'), n = he('span', 'n', nomeAt(k, 0)), ps = k === 'z2' || k === 'escalada' ? 15 : 5, bt = (t, l, v, q) => { const b = he('button', '', t); b.type = 'button'; b.dataset.q = `${d}-${k}-${q}`; b.setAttribute('aria-label', `${nomeAt(k, 0)} ${dia7(soma(zero(Date.now()), (d - new Date().getDay() + 7) % 7))}, ${l}`); b.onclick = () => { grava(d, j, Math.max(0, Math.min(600, v()))); mudou(b.dataset.q); }; return b; };
+  const i = he('input'); i.type = 'text'; i.inputMode = 'numeric'; i.maxLength = 3; i.autocomplete = 'off'; i.enterKeyHint = 'done'; i.value = m; i.setAttribute('aria-label', `${nomeAt(k, 0)}, minutos ${dia7(soma(zero(Date.now()), (d - new Date().getDay() + 7) % 7))}`); i.onfocus = () => i.select(); i.onkeydown = e => { if (e.key === 'Enter') i.blur(); }; i.oninput = () => { const v = i.value.replace(/\D/g, ''); if (v !== i.value) i.value = v; grava(d, j, Math.min(600, +v || 0)); vivo(); }; i.onblur = () => { envia(); setTimeout(() => { if (!c.contains(document.activeElement)) mudou(); }, 150); };
+  n.append(he('small', '', mai1(DS[d]))); pm.append(bt('−', 'menos', () => (m % ps ? Math.floor(m / ps) * ps : m - ps), 'a'), i, he('small', '', 'min'), bt('+', 'mais', () => (Math.floor(m / ps) + 1) * ps, 'b')); r.append(icone(k), n, pm); return r;
 }
 const envia = () => { if (!demo && Drive.live()) { clearTimeout(envia.t); envia.t = setTimeout(() => Drive.push(), 1500); } }, resumoDia = v => lista(AK.map((k, j) => v[j] ? `${nomeAt(k, 0)} ${hm(v[j])}` : '').filter(Boolean)) || '';
 const dia7 = t => { const d = new Date(t).getDay(); return (d === 0 || d === 6 ? 'no ' : 'na ') + DS[d]; };
@@ -1534,7 +1393,7 @@ const Nut = (() => {
 })();
 
 // ---- A rotina: o que comer agora, a semana e as compras. Os pratos vêm da planilha do Drive; quem registra é o Claude ou o botão Comi
-let diaC = null, abre1 = null, troca1 = null, maisO = false, edita = false, erroC = { k: '' };
+let trD = null, trR = 'almoco', inD = null, inA = 'forca', erroC = { k: '' };
 const kcalx = v => br(v, 0) + ' kcal', fxk = (a, b) => `${br(a, 0)} a ${br(b, 0)} kcal`, dma = d => dext(Nut.t0(d)), dsem = d => DS[new Date(d + 'T12:00:00').getDay()], mai1 = t => t[0].toUpperCase() + t.slice(1), min1 = t => t[0].toLowerCase() + t.slice(1);
 /** A projeção única. A margem de erro vem do passado dele e só é refeita quando entra pesagem nova. */
 function projetaC(W, F, hoje, v, kgv, P0) {
@@ -1558,7 +1417,7 @@ function dadosC() {
 }
 function comi(p, r, d) {
   const n = new Date(), id = 's' + n.getTime().toString(36) + Math.random().toString(36).slice(2, 5), e = (p.err || 20) / 100, row = Nut.linha({ data: Nut.serial(d), hora: Nut.iso(n) === d ? `${String(n.getHours()).padStart(2, '0')}:${String(n.getMinutes()).padStart(2, '0')}` : '', refeicao: r, descricao: p.n + (p.com ? ', com ' + p.com : ''), entrada: 'cardapio', kcal: p.kcal, kcal_min: Math.round(p.kcal * (1 - e)), kcal_max: Math.round(p.kcal * (1 + e)), prot_g: p.p, carb_g: p.c, gord_g: p.g, fibra_g: p.f, lugar: p.pe != null ? 'restaurante' : r === 'almoco' ? Nut.lugar(d) : '', fonte: 'site, cardápio ' + p.id, registrado_em: Core.isoLocal(n.getTime()).slice(0, 16) }, id);
-  const o = demo || db; (o.nutq = o.nutq || []).push(row); abre1 = troca1 = null; if (!demo) { save(); Drive.login(); } render();
+  const o = demo || db; (o.nutq = o.nutq || []).push(row); if (!demo) { save(); Drive.login(); } render();
 }
 function desfaz(id) { const o = demo || db; o.nutq = (o.nutq || []).filter(r => r[r.length - 1] !== id); if (!demo) save(); render(); }
 const naFila = id => ((demo ? demo.nutq : db.nutq) || []).some(r => r[r.length - 1] === id);
@@ -1578,73 +1437,86 @@ function fraseC(S, h) {
 function barC(v, e, lo, hi, cl) { const d = he('div', 'bq' + (cl ? ' ' + cl : '')), T = Math.max(hi * 1.06, v + e), pc = x => `${Math.max(0, Math.min(100, x / T * 100)).toFixed(1)}%`, f = (c, a, b) => { const i = he('i', c); i.style.left = pc(a); i.style.width = pc(b - a); d.append(i); }; if (e) f('er', Math.max(0, v - e), v + e); f('ch', 0, Math.max(0, v - e)); f('mt', lo, hi); d.setAttribute('aria-hidden', 'true'); return d; }
 /** O dia: quanto comer, quanto já foi e os macros. */
 function diaCx(el, X) {
-  const A = Nut.alvo(X.F, X.tipo(X.hoje)); if (!A) return null; const S = Nut.saldo(X.R, X.hoje, X.h, A), t = fraseC(S, X.h), cb = he('div', 'cab diac'), s = he('section', 'mcs'), ok = S.est !== 'nada' && S.est !== 'lacuna'; cb.append(he('p', 'vd1', t[0]), p1(t[1])); if (S.n) cb.append(barC(S.kcal, S.e, A.lo, A.hi, 'gr2')); el.append(cb);
-  S.M.forEach(m => { if (!m.lo) return; const d = he('div', 'mc'), h = he('p', 'mch'), w = m.falta ? 'pelo menos ' : '', v5 = br(Math.round(m.v / 5) * 5, 0); h.append(he('span', '', MAC[m.k]), he('b', '', !S.n ? `${br(m.lo, 0)} a ${br(m.hi, 0)} g` : !ok ? `${w}${v5} g` : m.falta ? `${w}${v5} g` : m.v > m.hi * 1.05 && m.k !== 'p' ? `${br(Math.round((m.v - m.hi) / 5) * 5, 0)} g a mais` : m.resta >= 5 ? `faltam ${br(Math.round(m.resta / 5) * 5, 0)} g` : 'na meta')); d.append(h); if (S.n) d.append(barC(m.v, 0, m.lo, m.hi), he('p', 'mcp', ok && !m.falta ? `${v5} g de ${br(m.lo, 0)} a ${br(m.hi, 0)}` : `meta de ${br(m.lo, 0)} a ${br(m.hi, 0)} g`)); s.append(d); }); el.append(s);
-  if (X.h >= 18) { const d = Nut.mais(X.hoje, 1), B = Nut.alvo(Nut.fase(X.plano, d), X.tipo(d)); s.append(p1(`Amanhã é ${TIPO[B.tipo]}: ${fxk(B.lo, B.hi)}.`, 'mut')); } return S;
+  const A = Nut.alvo(X.F, X.tipo(X.hoje)); if (!A) return null; const S = Nut.saldo(X.R, X.hoje, X.h, A), t = fraseC(S, X.h), cb = he('div', 'cab diac'), s = he('section', 'mcs'); cb.append(he('p', 'vd1', t[0]), p1(t[1])); cb.append(barC(S.kcal, S.e, A.lo, A.hi, 'gr2')); el.append(cb);
+  S.M.forEach(m => { if (!m.lo) return; const d = he('div', 'mc'), v = Math.round(m.v / 5) * 5; d.append(he('span', 's', MAC[m.k]), he('b', '', `${br(v, 0)}${m.falta && v ? '+' : ''} g`), barC(m.v, 0, m.lo, m.hi), he('span', 's', `de ${br(m.lo, 0)} a ${br(m.hi, 0)}`)); s.append(d); }); el.append(s);
+  if (X.h >= 18) { const d = Nut.mais(X.hoje, 1), B = Nut.alvo(Nut.fase(X.plano, d), X.tipo(d)); el.append(p1(`Amanhã é ${TIPO[B.tipo]}: ${fxk(B.lo, B.hi)}.`, 'mut')); } return S;
 }
 // ---- Hoje e Semana
 const trocasC = () => { const o = demo || db; return o.troca || (o.troca = {}); };
 /** Guarda a troca de um dia e joga fora as antigas. */
-function trocaC(d, r, id) { const T = trocasC(), lim = Nut.mais(Nut.iso(new Date()), -8); for (const k in T) if (k.slice(0, 10) < lim) delete T[k]; if (id) T[d + '|' + r] = id; else delete T[d + '|' + r]; troca1 = null; if (!demo) save(); render(); }
+function trocaC(d, r, id) { const T = trocasC(), lim = Nut.mais(Nut.iso(new Date()), -8); for (const k in T) if (k.slice(0, 10) < lim) delete T[k]; if (id) T[d + '|' + r] = id; else delete T[d + '|' + r]; if (!demo) save(); render(); }
 const pratoDe = (X, d, r) => Nut.doDia({ rot: X.rot, card: X.C }, d, r, trocasC()), nomeP = q => q ? q.n : 'Livre', qtd = i => `${br(i.q, i.q % 1 ? 1 : 0)}${i.u ? ' ' + i.u + (i.q > 1 && !/^(g|ml)$/.test(i.u) ? 's' : '') : ''}`.replace('colhers', 'colheres'), nomeI = i => i.u === 'marmita' ? i.n : min1(i.n) + (!i.u && i.q > 1 ? 's' : '');
 const subP = (q, d, hoje) => q.pe != null ? `${q.pe} min a pé${q.tro ? ', ' + min1(q.tro) : ''}` : q.ves ? d > hoje ? 'deixe pronto na véspera' : 'pronto desde ontem' : q.min ? `${q.min} minutos` : q.min === 0 ? 'sem preparo' : q.com && q.gr === 'Marmita' ? 'com ' + q.com : '';
 const bt1 = (t, c, f) => { const b = he('button', c, t); b.type = 'button'; b.onclick = f; return b; };
 function ingC(q) { const u = he('ul', 'ing'); q.ing.filter(i => i.u !== 'marmita').forEach(i => { const l = he('li'); l.append(he('b', '', qtd(i)), he('span', '', nomeI(i) + (i.x ? ' ' + i.x : ''))); u.append(l); }); return u; }
-/** O miolo de uma refeição: o que tem, o que fazer e os botões. */
-function corpoR(X, d, r, q, pri) {
-  const w = he('div', 'mio'), k = d + '|' + r, tc = troca1 === k;
+/** Os pratos que cabem numa refeição: o do plano, as outras opções e livre. */
+function pratosT(X, d, r) { const T = { rot: X.rot, card: X.C }, q = Nut.doDia(T, d, r, {}); return [q, ...Nut.opcoes(T, d, r, q && q.id), ...(q ? [null] : [])]; }
+const poeT = (L, d, r, q) => trocaC(d, r, q === L[0] ? null : q ? q.id : 'livre');
+/** O miolo de uma refeição: o que tem, o que fazer e os botões. Trocar passa para o prato seguinte, sem abrir nada. */
+function corpoR(X, d, r, q) {
+  const w = he('div', 'mio');
   if (q) { if (q.pe != null) { const L = [...(q.tro ? [['Peça', min1(q.tro)]] : []), ...(q.pre ? [['Preço', q.pre]] : [])]; if (q.com) w.append(p1('Com ' + q.com + '.')); if (L.length) w.append(pares(L)); } else if (q.ves && d <= X.hoje) w.append(p1(q.nah || q.prep)); else if (q.ing.length) { w.append(ingC(q)); if (q.prep) w.append(p1(q.prep, 'mut')); } else if (q.com) w.append(p1(mai1(q.com), 'mut')); } else w.append(p1('Coma o que quiser e conte no chat. O Claude faz a conta.', 'mut'));
-  const b = he('div', 'bt'), ja = X.R.some(z => z.d === d && (z.r === r || z.r === 'dia')); if (q && d <= X.hoje && !ja) b.append(bt1('Comi', pri ? 'pri' : '', () => comi(q, r, d))); if (!ja) { const t = bt1(q ? 'Trocar' : 'Ver opções', '', () => { troca1 = tc ? null : k; maisO = false; render(); }); t.setAttribute('aria-expanded', tc); b.append(t); } if (b.childNodes.length) w.append(b);
-  if (tc) { const L = Nut.opcoes({ rot: X.rot, card: X.C }, d, r, q && q.id), o = he('div', 'ops'); if (trocasC()[k]) o.append(linO('Voltar ao plano', 'só neste dia', () => trocaC(d, r, null))); L.slice(0, maisO ? 99 : 5).forEach(z => o.append(linO(z.n, [subP(z, d, X.hoje), `cerca de ${kcalx(Math.round(z.kcal / 50) * 50)}`].filter(Boolean).join(', '), () => trocaC(d, r, z.id)))); if (L.length > 5 && !maisO) o.append(linO('Mais opções', `outras ${L.length - 5}`, () => { maisO = true; render(); })); if (q) o.append(linO('Livre', 'sem prato marcado', () => trocaC(d, r, 'livre'))); w.append(o); } return w;
+  const b = he('div', 'bt'), L = pratosT(X, d, r), i = L.findIndex(z => (z && z.id) === (q && q.id)); if (q && d <= X.hoje) b.append(bt1('Comi', 'pri', () => comi(q, r, d))); if (L.length > 1) b.append(bt1('Trocar', '', () => poeT(L, d, r, L[(i + 1) % L.length]))); if (b.childNodes.length) w.append(b);
+  if (trocasC()[d + '|' + r]) { const z = he('div', 'rg2 vp'), a = he('span', 'a'); a.append(he('span', 's', `No plano: ${nomeP(L[0])}.`)); z.append(a, bt1('Voltar ao plano', 'txt', () => trocaC(d, r, null))); w.append(z); } return w;
 }
-function linO(n, s, f) { const b = bt1('', 'lin opc', f), a = he('span', 'a'); a.append(he('span', 'n', n), he('span', 's', s)); b.append(a); return b; }
-/** Uma refeição em linha; tocar abre o miolo. */
-function linR(X, d, r, q) { const k = d + '|' + r, on = abre1 === k, w = he('div', 'rf' + (on ? ' on' : '')), b = bt1('', 'lin vai2', () => { abre1 = on ? null : k; troca1 = null; render(); }), a = he('span', 'a'); b.setAttribute('aria-expanded', on); b.dataset.r = k; a.append(he('span', 'n', nomeP(q)), he('span', 's', [Nut.NR[r], q ? subP(q, d, X.hoje) : ''].filter(Boolean).join(', '))); b.append(a, he('span', 'seta')); w.append(b); if (on) w.append(corpoR(X, d, r, q)); return w; }
+/** Uma linha só de leitura, com um botão à direita quando há algo a fazer. */
+function linL(n, s, bt) { const b = he('div', 'rg2'), a = he('span', 'a'); a.append(he('span', 'n', n)); if (s) a.append(he('span', 's', s)); b.append(a); if (bt) b.append(bt); return b; }
+const linR = (X, d, r, q, bt) => linL(nomeP(q), [Nut.NR[r], q ? subP(q, d, X.hoje) : ''].filter(Boolean).join(', '), bt);
 const treinoD = (d, f) => { const M = minutos()[Nut.dow(d)], L = AK.map((k, j) => [k, M[j], f ? f[j] : 0]).filter(q => q[1]); return { L, min: L.reduce((s, q) => s + q[1], 0), ok: L.length && L.every(q => q[2] >= q[1] / 2), tx: L.length ? mai1(lista(L.map(q => nomeAt(q[0], 1)))) : '' }; };
 /** O que comer por causa do treino do dia. */
 const extraT = (X, d) => { const t = X.tipo(d), q = X.C.find(z => z.r === { longo: 'pedal', forte: 'forte' }[t] && (t !== 'longo' || z.ing.length)); return !q ? '' : t === 'longo' ? `Leve ${lista(q.ing.map(i => `${qtd(i)} ${i.u ? 'de ' : ''}${nomeI(i)}`))}.` : `Coma antes: ${q.com}.`; };
 const subT = (X, d, t) => [`${t.ok ? 'Treino feito' : 'Treino'}, ${hm(t.min)}`, t.ok ? '' : extraT(X, d)].filter(Boolean).join('. ');
-function linT(X, d, f) { const t = treinoD(d, f); if (!t.L.length) return null; const b = he('div', 'rg2'), a = he('span', 'a'); a.append(he('span', 'n', t.tx), he('span', 's', subT(X, d, t))); b.append(a); return b; }
+function linT(X, d, f) { const t = treinoD(d, f); return t.L.length ? linL(t.tx, subT(X, d, t)) : null; }
 const semanaDe = X => X.F && X.F.futura ? Nut.segunda(X.F.ini) : Nut.segunda(X.hoje), semCompras = X => X.F && X.F.futura ? Nut.segunda(X.F.ini) : [5, 6, 0].includes(Nut.dow(X.hoje)) ? Nut.mais(Nut.segunda(X.hoje), 7) : Nut.segunda(X.hoje);
 function comprasC(X) { const w = semCompras(X), o = demo || db; if (!o.cmp || o.cmp.w !== w) o.cmp = { w, ok: {} }; const L = Nut.compras({ rot: X.rot, card: X.C }, w, trocasC(), d => X.tipo(d) === 'longo'); return { w, L, ok: o.cmp.ok, falta: L.filter(i => !o.cmp.ok[i.k]).length }; }
 /** A lista: um toque risca o item, e ela recomeça a cada semana. */
-function listaC(el, X, dentro) { const C = comprasC(X); let s = ''; if (!dentro) el.append(p1(`Para a semana de ${dma(C.w)}.`, 'mut')); C.L.forEach(i => { if (i.s !== s) { s = i.s; el.append(he('h2', 'dia', s)); } const b = bt1('', 'chk', () => { if (C.ok[i.k]) delete C.ok[i.k]; else C.ok[i.k] = 1; if (!demo) save(); render(); }); b.setAttribute('role', 'checkbox'); b.setAttribute('aria-checked', !!C.ok[i.k]); b.append(he('i'), he('span', '', i.n), he('b', '', i.u && i.u !== 'marmita' ? qtd(i) : br(Math.ceil(i.q), 0))); el.append(b); }); }
+function listaC(el, C) { let s = ''; C.L.forEach(i => { if (i.s !== s) { s = i.s; el.append(he('h3', '', s)); } const b = bt1('', 'chk', () => { if (C.ok[i.k]) delete C.ok[i.k]; else C.ok[i.k] = 1; if (!demo) save(); render(); }); b.setAttribute('role', 'checkbox'); b.setAttribute('aria-checked', !!C.ok[i.k]); b.append(he('i'), he('span', '', i.n), he('b', '', i.u && i.u !== 'marmita' ? qtd(i) : br(Math.ceil(i.q), 0))); el.append(b); }); }
 const semC = (el, X) => { const c = he('div', 'empty'); c.append(he('h1', '', db.on ? 'Sua rotina vem do Drive' : 'Entre para ver sua rotina'), p1(db.nuterr || 'Os pratos da semana ficam na planilha do seu Google Drive.'), bt1(db.on ? 'Atualizar' : 'Entrar com o Google', 'pri', () => Drive.login())); el.append(c); };
-function avisoN(X) { const d = Nut.mais(X.hoje, 1), q = pratoDe(X, d, 'cafe'); if (!q || !q.ves) return null; const on = abre1 === 'noite', s = he('section', 'av'), b = bt1('', 'avb', () => { abre1 = on ? null : 'noite'; render(); }), a = he('span', 'a'); b.setAttribute('aria-expanded', on); a.append(he('b', '', 'Hoje à noite: deixe o café de amanhã pronto.'), he('small', '', `${q.n}, ${q.min || 3} minutos.`)); b.append(sv('svg', { width: 22, height: 22, viewBox: '0 0 24 24', class: 'ic2', 'aria-hidden': 'true' }), a, he('span', 'seta')); b.firstChild.innerHTML = IR.lua; s.append(b); if (on) { const m = he('div', 'mio'); m.append(ingC(q)); if (q.prep) m.append(p1(q.prep, 'mut')); s.append(m); } return s; }
-function avisoL(X) { if (!(X.F && X.F.futura) && ![5, 6, 0].includes(Nut.dow(X.hoje))) return null; const C = comprasC(X); if (!C.falta) return null; const on = abre1 === 'lista', s = he('section', 'av'), b = bt1('', 'avb', () => { abre1 = on ? null : 'lista'; render(); }), a = he('span', 'a'); b.setAttribute('aria-expanded', on); a.append(he('b', '', 'Compre para a semana.'), he('small', '', `${C.falta === 1 ? 'Falta 1 item' : `Faltam ${C.falta} itens`} para a semana de ${dma(C.w)}.`)); b.append(sv('svg', { width: 22, height: 22, viewBox: '0 0 24 24', class: 'ic2', 'aria-hidden': 'true' }), a, he('span', 'seta')); b.firstChild.innerHTML = IR.cesta; s.append(b); if (on) { const m = he('div', 'mio'); listaC(m, X, 1); s.append(m); } return s; }
-const IR = { lua: '<path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/>', cesta: '<path d="M4 9.500h16l-1.600 9a2 2 0 0 1-2 1.700H7.600a2 2 0 0 1-2-1.700zM8 9.500l3-5.500M16 9.500L13 4"/>', pote: '<path d="M5.500 8h13l-1.300 11.200a1.600 1.600 0 0 1-1.600 1.300H8.400a1.600 1.600 0 0 1-1.600-1.300zM4.500 5h15v3h-15z"/>', ovo: '<path d="M12 3.500c3.400 0 6.200 5 6.200 9.300a6.200 6.200 0 0 1-12.400 0C5.800 8.500 8.600 3.500 12 3.500z"/>', caixa: '<rect x="3.500" y="7" width="17" height="11.500" rx="2.500"/><path d="M3.500 11.500h17M12 11.500v7"/>', garfo: '<path d="M7 3.500v6a2.500 2.500 0 0 0 5 0v-6M9.500 3.500v17M17 3.500c-2 1.500-2.500 4-2.500 7.500H17v9.500z"/>', livre: '<path d="M8 12h8"/>' }, icR = q => !q ? 'livre' : q.pe != null || q.gr === 'Restaurante' ? 'garfo' : q.gr === 'Marmita' ? 'caixa' : q.ves ? 'lua' : /\bovos?\b|omelete/i.test(q.n) ? 'ovo' : q.r === 'cafe' || q.r === 'lanche' ? 'pote' : 'garfo';
+const bloco = (t, ...c) => { const s = he('section', 'bl'); s.append(he('h2', '', t), ...c); return s; };
+/** À noite, o que deixar pronto para o café de amanhã. */
+function avisoN(X) { const q = pratoDe(X, Nut.mais(X.hoje, 1), 'cafe'); return q && q.ves ? bloco('Hoje à noite, para amanhã', he('p', 'vd1', `${q.n}, ${q.min || 3} minutos.`), ingC(q), ...(q.prep ? [p1(q.prep, 'mut')] : [])) : null; }
+/** Do fim de semana até a compra feita: só lembra. A lista fica em Semana. */
+function avisoL(X) { if (!(X.F && X.F.futura) && ![5, 6, 0].includes(Nut.dow(X.hoje))) return null; const C = comprasC(X); return C.falta ? bloco('Compras', linL(C.falta === 1 ? 'Falta 1 item' : `Faltam ${C.falta} itens`, `Para a semana de ${dma(C.w)}. A lista está em Semana.`)) : null; }
 function hojeP() {
-  const el = $('h-corpo'), X = dadosC(); el.textContent = ''; if (!X || !X.C.length) return semC(el, X); const R0 = X.R.filter(q => q.d === X.hoje), g = Garmin.data(), cb = he('div', 'cab'), fut = X.F && X.F.futura; el.append(cb);
-  const macros = () => { const s = he('section', 'bl cmh'); s.append(he('h2', '', 'Calorias e macros de hoje')); if (diaCx(s, X)) el.append(s); }, px = X.px, q = pratoDe(X, px.d, px.r), am = px.d !== X.hoje, kpx = px.d + '|' + px.r, noite = avisoN(X), tarde = X.h >= 17;
-  if (fut) { cb.append(he('h1', '', `O plano começa ${Nut.dif(X.hoje, X.F.ini) === 1 ? 'amanhã' : dsem(X.F.ini)}, ${dma(X.F.ini)}.`), p1('Até lá, compre o que falta. No domingo à noite, deixe o café de segunda pronto.')); macros(); const a = avisoL(X); if (a) el.append(a); if (noite && Nut.dif(X.hoje, X.F.ini) === 1) el.append(noite); }
+  const el = $('h-corpo'), X = dadosC(); el.textContent = ''; if (!X || !X.C.length) return semC(el, X); const R0 = X.R.filter(q => q.d === X.hoje), g = Garmin.data(), cb = he('div', 'cab'), fut = X.F && X.F.futura, px = X.px, q = pratoDe(X, px.d, px.r), am = px.d !== X.hoje, noite = avisoN(X), por = (...L) => L.forEach(z => z && el.append(z)); el.append(cb);
+  const mc = bloco('Calorias e macros de hoje'), temM = diaCx(mc, X); mc.classList.add('cmh');
+  if (fut) { cb.append(he('h1', '', `O plano começa ${Nut.dif(X.hoje, X.F.ini) === 1 ? 'amanhã' : dsem(X.F.ini)}, ${dma(X.F.ini)}.`), p1('Até lá, compre o que falta. No domingo à noite, deixe o café de segunda pronto.')); por(temM && mc, avisoL(X), Nut.dif(X.hoje, X.F.ini) === 1 && noite); }
   else {
-    cb.append(he('p', 'sobre', [`${am ? 'Amanhã, ' : ''}${am ? min1(Nut.NR[px.r]) : Nut.NR[px.r]}`, q ? q.pe != null ? `${q.pe} min a pé` : q.ves && !am ? 'já pronto' : q.min ? `${q.min} minutos` : '' : ''].filter(Boolean).join(', ')), he('h1', '', q ? `${q.n}.` : `${am ? 'Café' : { cafe: 'Café', almoco: 'Almoço', lanche: 'Lanche', jantar: 'Jantar' }[px.r]} livre.`)); el.append(corpoR(X, px.d, px.r, q, 1)); macros();
-    if (noite && tarde && !am) el.append(noite); const i = am ? 9 : Nut.REF.indexOf(px.r), tem = r => R0.some(z => z.r === r || z.r === 'dia'), D = Nut.REF.filter((r, j) => j > i && !tem(r)), A = Nut.REF.filter((r, j) => j < i && !tem(r)), t = linT(X, X.hoje, g ? fez(g, Nut.t0(X.hoje)) : null);
-    if (D.length || t) { const s = he('section', 'bl'); s.append(he('h2', '', D.length ? 'Depois' : 'Treino')); const V = D.filter(r => !pratoDe(X, X.hoje, r)); D.forEach(r => { if (V.length < 2 || !V.includes(r)) return s.append(linR(X, X.hoje, r, pratoDe(X, X.hoje, r))); if (r === V[0]) { const b = he('div', 'rg2'), a = he('span', 'a'); a.append(he('span', 'n', 'Livre'), he('span', 's', mai1(lista(V.map(z => min1(Nut.NR[z])))))); b.append(a); s.append(b); } }); if (t) s.append(t); el.append(s); } if (noite && !tarde) el.append(noite); const l = avisoL(X); if (l) el.append(l);
-    if (A.length) { const s = he('section', 'bl'); s.append(he('h2', '', 'Antes, sem registro')); A.forEach(r => s.append(linR(X, X.hoje, r, pratoDe(X, X.hoje, r)))); el.append(s); }
+    cb.append(he('p', 'sobre', [`${am ? 'Amanhã, ' : ''}${am ? min1(Nut.NR[px.r]) : Nut.NR[px.r]}`, q ? q.pe != null ? `${q.pe} min a pé` : q.ves && !am ? 'já pronto' : q.min ? `${q.min} minutos` : '' : ''].filter(Boolean).join(', ')), he('h1', '', q ? `${q.n}.` : `${am ? 'Café' : { cafe: 'Café', almoco: 'Almoço', lanche: 'Lanche', jantar: 'Jantar' }[px.r]} livre.`)); por(corpoR(X, px.d, px.r, q), temM && mc, X.h >= 17 && !am && noite);
+    const i = am ? 9 : Nut.REF.indexOf(px.r), tem = r => R0.some(z => z.r === r || z.r === 'dia'), D = Nut.REF.filter((r, j) => j > i && !tem(r)), A = Nut.REF.filter((r, j) => j < i && !tem(r)), t = linT(X, X.hoje, g ? fez(g, Nut.t0(X.hoje)) : null), V = D.filter(r => !pratoDe(X, X.hoje, r));
+    if (D.length || t) por(bloco(D.length ? 'Depois' : 'Treino', ...D.filter(r => V.length < 2 || !V.includes(r) || r === V[0]).map(r => V.length > 1 && r === V[0] ? linL('Livre', mai1(lista(V.map(z => min1(Nut.NR[z]))))) : linR(X, X.hoje, r, pratoDe(X, X.hoje, r))), ...(t ? [t] : []))); por(avisoL(X));
+    if (A.length) por(bloco('Antes, sem registro', ...A.map(r => { const z = pratoDe(X, X.hoje, r); return linR(X, X.hoje, r, z, z && bt1('Comi', 'mini', () => comi(z, r, X.hoje))); })));
   }
-  if (R0.length) { const s = he('section', 'bl'); s.append(he('h2', '', 'O que você comeu hoje')); R0.forEach(z => s.append(regC(z))); el.append(s); } el.append(p1('Comeu outra coisa? Mande no chat uma frase ou uma foto.', 'mut nt'));
-  const r = bt1('', 'lin prox', () => tab('resultado')), a = he('span', 'a'); a.append(he('span', 'n', fraseR(X).replace(/\.$/, '')), he('span', 's', 'Seguindo esta semana, com treino e comida')); r.append(a, he('span', 'ir', '')); el.append(r); pe(el, X);
+  if (R0.length) por(bloco('O que você comeu hoje', ...R0.map(regC))); por(p1('Comeu outra coisa? Mande no chat uma frase ou uma foto.', 'mut nt'), bloco('Meta', linL(fraseR(X).replace(/\.$/, ''), 'Seguindo esta semana, com treino e comida'))); pe(el, X);
 }
 /** Rodapé: quando a planilha foi lida. */
 function pe(el, X) { if (demo) return; const r = he('div', 'demo atu'), at = db.nut && db.nut.at, n = (db.nutq || []).length; r.append(he('span', '', n ? `${n} ${n === 1 ? 'registro espera' : 'registros esperam'} para ir ao Drive` : at ? `Lido ${Nut.iso(new Date(at)) === X.hoje ? '' : dshort(at) + ' '}às ${hh(at)}` : ''), bt1('Atualizar', '', () => Drive.login())); el.append(r); }
 // ---- Semana
 const DW = [1, 2, 3, 4, 5, 6, 0];
 /** Atualiza só as frases da projeção, sem refazer a tela: é o que roda enquanto ele digita minutos. */
-function vivo() { const X = dadosC(), h = $('s-corpo').querySelector('h1'), v = $('s-corpo').querySelector('.vivo'); if (!X) return; if (h) h.textContent = fraseR(X, 'Com esta semana, '); if (v) v.textContent = fraseR(X); }
+function vivo() { const X = dadosC(); if (X) $('s-corpo').querySelectorAll('.vivo').forEach(v => { v.textContent = fraseR(X, 'Seguindo tudo, '); }); }
+/** Campo de escolha. O iPhone abre a lista dele; a página não muda. */
+function escolha(t, L, v, f) { const l = he('label', '', t), s = he('select'); L.forEach(([k, n]) => { const o = he('option', '', n); o.value = k; s.append(o); }); s.value = v; s.onchange = () => f(s.value); l.append(s); return l; }
 function semanaP() {
-  const el = $('s-corpo'), X = dadosC(); if (document.activeElement && document.activeElement.matches && document.activeElement.matches('#s-corpo .ed input')) return vivo(); el.textContent = ''; if (!X || !X.C.length) return semC(el, X);
-  const ini = semanaDe(X), D7 = DW.map((_, i) => Nut.mais(ini, i)), M = minutos(), g = Garmin.data(), cb = he('div', 'cab'), dentro = D7.includes(X.hoje); if (sel == null || !D7.includes(sel)) sel = dentro ? X.hoje : D7[0]; cb.append(he('h1', '', fraseR(X, 'Com esta semana, '))); el.append(cb);
-  const esc = d => { sel = d; abre1 = troca1 = null; render(); }, tt = M.map(v => v.reduce((a, b) => a + b, 0)), mx = Math.max(90, ...tt), c = he('div', 'cols'); el.append(he('p', 'rf0', 'Treino'));
-  D7.forEach(d => { const w = Nut.dow(d), b = bt1('', 'col', () => esc(d)), z = he('span', 'bar'), hj = d === X.hoje; b.dataset.q = 'c' + w; b.setAttribute('aria-pressed', sel === d); b.setAttribute('aria-label', `${DS[w]}${hj ? ', hoje' : ''}, ${resumoDia(M[w]) || 'descanso'}`); AK.forEach((k, j) => { if (M[w][j]) { const bl = he('i'); bl.style.height = Math.max(26, M[w][j] / mx * 84) + 'px'; bl.append(icone(k)); z.append(bl); } }); if (!tt[w]) z.append(he('i', 'vaz')); b.append(z, he('span', 'cd' + (hj ? ' hj' : ''), hj ? 'hoje' : DC[w]), he('small', '', tt[w] ? hm(tt[w]).replace(' min', '') : '')); c.append(b); }); el.append(c);
-  [['cafe', 'Café da manhã'], ['almoco', 'Almoço'], ['jantar', 'Jantar']].forEach(([r, t]) => { const f = he('div', 'fl'); D7.forEach(d => { const q = pratoDe(X, d, r), b = bt1('', '', () => esc(d)), s = sv('svg', { width: 22, height: 22, viewBox: '0 0 24 24', class: 'ic2', 'aria-hidden': 'true' }); s.innerHTML = IR[icR(q)]; b.append(s); b.setAttribute('aria-pressed', sel === d); b.setAttribute('aria-label', `${t} de ${dsem(d)}: ${nomeP(q)}`); f.append(b); }); el.append(he('p', 'rf0', t), f); });
-  const s = he('section', 'bl dsl'), on = Nut.lugar(sel) === 'casa' ? 'em casa' : 'no escritório', t = treinoD(sel, g ? fez(g, Nut.t0(sel)) : null), ln = he('div', 'rg2'), a = he('span', 'a'); s.append(he('h2', 'dia', `${sel === X.hoje ? 'Hoje, ' : ''}${sel === X.hoje ? dsem(sel) : mai1(dsem(sel))}, ${on}`)); Nut.REF.forEach(r => s.append(linR(X, sel, r, pratoDe(X, sel, r))));
-  a.append(he('span', 'n', t.tx || 'Descanso'), he('span', 's', t.L.length ? subT(X, sel, t) : 'Sem treino marcado')); ln.append(a); if (g) { const b = bt1(edita ? 'Pronto' : 'Mudar', 'txt', () => { edita = !edita; render(); }); b.id = 'muda'; b.setAttribute('aria-expanded', edita); ln.append(b); } s.append(ln);
-  if (g && edita) { const w = Nut.dow(sel); s.append(editor(w, q => { envia(); render(); const b = q && (el.querySelector(`[data-q="${q}"]`) || el.querySelector(`[data-q="${q.replace(/a$/, 'b')}"]`)); if (b) b.focus({ preventScroll: true }); }), he('p', 'vivo', fraseR(X)), p1('Vale para toda semana.', 'mut')); if (g.plano && (demo ? demo.sem : db.sem)) s.append(bt1('Voltar ao calendário original', 'txt', () => { if (demo) demo.sem = null; else { db.sem = null; db.semx = Date.now(); save(); envia(); } render(); })); } el.append(s);
-  const D = he('div', 'dts'), C = comprasC(X), G = X.C.filter(q => q.pe != null).sort((a, b) => (a.gr === 'Com colegas') - (b.gr === 'Com colegas') || a.pe - b.pe), RC = X.C.filter(q => q.r === 'cafe' && q.prep), dt = (n, x, f) => { const d = det(D, n, f); d.firstChild.append(he('small', '', x)); }; el.append(D);
-  dt('Lista de compras', C.falta ? C.falta === C.L.length ? `${C.L.length} itens` : C.falta === 1 ? 'falta 1' : `faltam ${C.falta}` : 'pronta', c => listaC(c, X)); if (RC.length) dt('Receitas do café', String(RC.length), c => RC.forEach(q => { c.append(he('h2', 'dia', q.n), p1([q.ves ? `${q.min} minutos na véspera` : q.min ? `${q.min} minutos` : 'Sem preparo', `cerca de ${kcalx(q.kcal)}`, `${br(q.p, 0)} g de proteína`].join(', '), 'mut'), ingC(q), p1(q.prep + (q.nah ? ' De manhã: ' + min1(q.nah) : ''), 'mut')); }));
-  if (G.length) dt('Onde comer perto do escritório', `${G.length} lugares`, c => { let k = ''; G.forEach(q => { const b = he('div', 'rg2'), a = he('span', 'a'); if (q.gr === 'Com colegas' && k !== q.gr) c.append(he('h2', 'dia', q.gr)); k = q.gr; a.append(he('span', 'n', q.n), he('span', 's', [`${q.pe} min a pé`, `cerca de ${kcalx(q.kcal)}`, `${br(q.p, 0)} g de proteína`].join(', ')), he('span', 's', [q.tro, q.pre].filter(Boolean).join('. '))); b.append(a); c.append(b); }); c.append(p1('Calorias dos restaurantes são estimativas, com margem de 30%.', 'mut')); });
+  const el = $('s-corpo'), X = dadosC(); if (document.activeElement && document.activeElement.matches && document.activeElement.matches('#s-corpo .edl input')) return vivo(); el.textContent = ''; if (!X || !X.C.length) return semC(el, X);
+  const ini = semanaDe(X), D7 = DW.map((_, i) => Nut.mais(ini, i)), g = Garmin.data(), cb = he('div', 'cab'), por = (...L) => L.forEach(z => z && el.append(z)), LA = D7.filter(d => pratoDe(X, d, 'lanche')), um = LA.length > 1 && new Set(LA.map(d => pratoDe(X, d, 'lanche').id)).size === 1;
+  cb.append(he('h1', '', 'A sua semana.'), he('p', 'vivo', fraseR(X, 'Seguindo tudo, '))); if (um) cb.append(p1(`O lanche é igual ${LA.length === 5 && LA[0] === D7[0] && LA[4] === D7[4] ? 'de segunda a sexta' : LA.length === 7 ? 'todo dia' : lista(LA.map(d => dia7(Nut.t0(d))))}: ${min1(nomeP(pratoDe(X, LA[0], 'lanche')))}.`)); el.append(cb);
+  D7.forEach(d => { const s = he('section', 'di'), h = he('h2', '', mai1(dsem(d))), hj = d === X.hoje, t = treinoD(d, g && d <= X.hoje ? fez(g, Nut.t0(d)) : null), ln = (a, b, c) => { const p = he('p'); p.append(he('span', '', a), he('b', c || '', b)); s.append(p); }; h.append(he('small', hj ? 'hj' : '', (hj ? 'hoje, ' : '') + (Nut.lugar(d) === 'casa' ? 'em casa' : 'no escritório'))); s.append(h);
+    [['cafe', 'Café'], ['almoco', 'Almoço'], ...(um ? [] : [['lanche', 'Lanche']]), ['jantar', 'Jantar']].forEach(([r, n]) => { const q = pratoDe(X, d, r); ln(n, nomeP(q), q ? '' : 'mut'); }); if (t.L.length) ln('Treino', `${t.tx}, ${hm(t.min)}${t.ok ? ', feito' : ''}`); el.append(s); });
+  // trocar um prato de qualquer dia que ainda não passou
+  const DT = D7.filter(d => d >= X.hoje), LT = DT.length ? (DT.includes(trD) || (trD = DT[0]), pratosT(X, trD, trR)) : []; if (LT.length) { const q = pratoDe(X, trD, trR), w = he('div', 'duo'); w.append(escolha('Dia', DT.map(d => [d, d === X.hoje ? 'Hoje' : mai1(dsem(d))]), trD, v => { trD = v; render(); }), escolha('Refeição', Nut.REF.map(r => [r, Nut.NR[r]]), trR, v => { trR = v; render(); })); por(bloco('Trocar um prato', w, escolha('Prato', LT.map((z, i) => [z ? z.id : 'livre', (z ? z.n : 'Livre') + (i ? '' : ', no plano')]), q ? q.id : 'livre', v => poeT(LT, trD, trR, LT.find(z => (z ? z.id : 'livre') === v))), p1('Vale só nesse dia.', 'mut'))); }
+  if (g) por(treinoEd(el)); const C = comprasC(X), cp = bloco('Compras da semana', p1(C.falta ? C.falta === 1 ? 'Falta 1 item.' : `Faltam ${C.falta} itens.` : 'Tudo comprado.', 'vd1'), p1(`Para a semana de ${dma(C.w)}.`, 'mut')); listaC(cp, C); por(cp);
+  const RC = X.C.filter(q => q.r === 'cafe' && q.prep), G = X.C.filter(q => q.pe != null).sort((a, b) => (a.gr === 'Com colegas') - (b.gr === 'Com colegas') || a.pe - b.pe);
+  if (RC.length) por(bloco('Receitas do café', ...RC.map(q => { const r = he('div', 'rec'); r.append(he('h3', '', q.n), p1([q.ves ? `${q.min} minutos na véspera` : q.min ? `${q.min} minutos` : 'Sem preparo', `cerca de ${kcalx(q.kcal)}`, `${br(q.p, 0)} g de proteína`].join(', '), 'mut'), ingC(q), p1(q.prep + (q.nah ? ' De manhã: ' + min1(q.nah) : ''), 'mut')); return r; })));
+  if (G.length) { const s = bloco('Onde comer perto do escritório'); let k = ''; G.forEach(q => { if (q.gr === 'Com colegas' && k !== q.gr) s.append(he('h3', '', q.gr)); k = q.gr; const b = linL(q.n, [`${q.pe} min a pé`, `cerca de ${kcalx(q.kcal)}`, `${br(q.p, 0)} g de proteína`].join(', ')); b.firstChild.append(he('span', 's', [q.tro, q.pre].filter(Boolean).join('. '))); s.append(b); }); s.append(p1('Calorias dos restaurantes são estimativas, com margem de 30%.', 'mut')); por(s); }
   pe(el, X);
+}
+/** Os treinos da semana, com − e + em cada um, e a linha de incluir. */
+function treinoEd(el) {
+  const M = minutos(), g = Garmin.data(), s = bloco('Mudar o treino'), muda = q => { envia(); render(); const b = q && (el.querySelector(`[data-q="${q}"]`) || el.querySelector(`[data-q="${q.replace(/a$/, 'b')}"]`)); if (b) b.focus({ preventScroll: true }); };
+  DW.forEach(d => AK.forEach((k, j) => { if (M[d][j]) s.append(linhaEd(d, j, M[d][j], muda, s)); })); if (!DW.some(d => M[d].some(Boolean))) s.append(p1('Sem treino marcado.', 'mut')); if (inD == null) inD = DW.find(d => !M[d].some(Boolean)) ?? 1;
+  const w = he('div', 'duo'); w.append(escolha('Dia', DW.map(d => [d, mai1(DS[d])]), inD, v => { inD = +v; }), escolha('Treino', AK.map(k => [k, nomeAt(k, 0)]), inA, v => { inA = v; })); const b = bt1('Incluir treino', 'larga', () => { const j = AK.indexOf(inA); grava(inD, j, Math.min(600, minutos()[inD][j] + costume(g, inA))); muda(); }); b.id = 'inclui';
+  s.append(w, b, p1('Vale para toda semana.', 'mut')); if (g.plano && (demo ? demo.sem : db.sem)) s.append(bt1('Voltar ao calendário original', 'txt', () => { if (demo) demo.sem = null; else { db.sem = null; db.semx = Date.now(); save(); envia(); } render(); })); return s;
 }
 /** Exemplo inventado, para abrir o site sem login. */
 function demoNut() {
@@ -1696,11 +1568,11 @@ function compC(el, X) {
   L.forEach(([n, c]) => { const g = Math.max(0, -c.g), m = Math.max(0, -c.m), d = he('div', 'cmp2'), h = he('p', 'ch2'), b = he('div', 'vbb'), x = he('i', 'p'), y = he('i', 't'), l = he('p', 'cl2'); h.append(he('span', '', n), he('b', '', `${br(c.P)} kg`.replace('-', '−'))); b.style.width = `${Math.max(12, -c.P / mx * 100)}%`; x.style.flexGrow = g || .01; y.style.flexGrow = m || .01; b.append(x, y); b.setAttribute('role', 'img'); b.setAttribute('aria-label', `Gordura de ${br(c.pa)}% para ${br(c.pb)}%. Massa magra: ${br(m)} kg a menos`); l.append(he('span', 'g', `Gordura ${br(c.pa)}% para ${br(c.pb)}%`), he('span', '', `Massa magra ${c.m < 0 ? '−' : '+'}${br(Math.abs(c.m))} kg`)); d.append(h, b, l); if (c.forca != null) d.append(p1(`${c.forca === 0 ? 'Nenhum treino' : c.forca === 1 ? '1 treino' : c.forca + ' treinos'} de força no relógio nesse período.`, 'mut')); s.append(d); });
   el.append(s);
 }
-/** Quatro semanas em quadrados. Tocar num dia abre as refeições dele. */
-function calC(el, X) {
-  const a = Nut.mais(Nut.segunda(X.hoje), -21), s = he('div'), g = he('div', 'cal'); ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'].forEach(t => g.append(he('span', 'ch', t)));
-  for (let i = 0; i < 28; i++) { const d = Nut.mais(a, i), q = Nut.dia(X.R, d), f = d > X.hoje, c = f ? 'f' : !q.n || !q.cheio ? 'z' : Nut.naMeta(q, Nut.alvo(X.F, X.tipo(d))) ? 'ok' : 'df', b = he('button', `cq ${c}${d === X.hoje ? ' hj2' : ''}`); b.type = 'button'; b.disabled = f || !q.n; b.setAttribute('aria-label', `${dma(d)}: ${{ f: 'ainda não chegou', z: q.n ? 'registro incompleto' : 'sem registro', ok: 'na meta', df: 'fora da meta' }[c]}`); b.setAttribute('aria-pressed', d === diaC); b.onclick = () => { diaC = diaC === d ? null : d; render(); }; g.append(b); } s.append(g);
-  const l = he('p', 'leg'); [['l1', 'na meta'], ['l2', 'fora da meta'], ['l3', 'incompleto']].forEach(([c, t]) => l.append(he('span', c, t))); s.append(l); if (diaC) { s.append(he('h2', 'dia', dma(diaC))); X.R.filter(q => q.d === diaC).forEach(q => s.append(regC(q))); } el.append(s);
+/** Quatro semanas em quadrados: o que foi registrado e se ficou na meta. */
+function calC(X) {
+  const a = Nut.mais(Nut.segunda(X.hoje), -21), g = he('div', 'cal'), l = he('p', 'leg'), T = { f: 'ainda não chegou', ok: 'na meta', df: 'fora da meta' }; ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'].forEach(t => g.append(he('span', 'ch', t)));
+  for (let i = 0; i < 28; i++) { const d = Nut.mais(a, i), q = Nut.dia(X.R, d), c = d > X.hoje ? 'f' : !q.n || !q.cheio ? 'z' : Nut.naMeta(q, Nut.alvo(X.F, X.tipo(d))) ? 'ok' : 'df', b = he('span', `cq ${c}${d === X.hoje ? ' hj2' : ''}`); b.setAttribute('role', 'img'); b.setAttribute('aria-label', `${dma(d)}: ${T[c] || (q.n ? 'registro incompleto' : 'sem registro')}`); g.append(b); }
+  [['l1', 'na meta'], ['l2', 'fora da meta'], ['l3', 'sem registro completo']].forEach(([c, t]) => l.append(he('span', c, t))); return [g, l];
 }
 const FONTES = F => [`Calorias: ${F && F.gasto ? `gasto estimado em ${br(F.gasto, 0)} por dia, com margem de uns 300 para cada lado, menos ${br(F.def, 0)}` : 'gasto estimado menos um corte moderado'}. A balança corrige esse número, porque nenhuma fórmula acerta uma pessoa. O corte moderado protege o músculo: 300 a 500 kcal por dia (Garthe e outros 2011; Murphy e Koehler 2022).`, 'Proteína: perto de 2 g por kg de massa magra (Morton e outros 2018; Refalo e outros). A divisão entre as refeições importa pouco.', 'VO2: é dividido pelo peso. Emagrecer sem perder condicionamento já o aumenta, e por isso a comida sobe no pedal longo. O número do relógio é uma estimativa; mudança menor que uns 2 pontos pode ser só erro.', 'Refeição pronta de porção fixa: em homens, 8 semanas com duas por dia deram 2,3 kg a mais de perda, num estudo pago pelo fabricante (Hannum e outros). A vantagem some quando a pessoa para de usar.', 'Registro: uma frase erra até 40% num prato e uns 15% a 20% na média da semana. Por isso aparecem faixas, e quem decide é o peso da manhã em 3 a 6 semanas (Hall e Chow 2011). Dia pela metade não entra na média.', 'Projeção: uma conta só, para o site inteiro. Junta o corte de comida do plano com o treino da semana e usa o modelo de Hall (2011) com a divisão de Forbes. Conta só 70% do ritmo, porque ele costuma cair com as semanas. Depois de 4 semanas de plano, vale o ritmo que a balança mostra.', 'Treino na projeção: muda o gasto, com 72% valendo porque o corpo compensa parte (Careau e outros 2021), e o fôlego: 4% a mais em 12 semanas com três treinos de corrida ou bike por semana, menos com menos treinos e um pouco mais com quatro ou cinco. No pedal longo, a comida sobe junto e cobre o gasto, então ele ajuda o fôlego e quase não muda o peso. Musculação conta metade do gasto do relógio, um palpite meu.', 'Margem: é o erro que essa conta teria cometido em cada semana do seu passado. Depois de 12 semanas ela não foi testada.', 'Massa magra: a balança não mede músculo. A fórmula dela põe cerca de um terço de qualquer perda como massa magra, e água conta junto. Por isso o aviso só aparece com 12 semanas, 3 kg perdidos e mais da metade em massa magra.'];
 /** O que fazer agora: o aviso do peso vem antes do resto. */
@@ -1716,23 +1588,24 @@ function curvaC(el, X, show) {
   el.onpointermove = el.onpointerdown = ev => { const t = t0 + (ev.clientX - el.getBoundingClientRect().left - 6) / (X1 - 12) * (t1 - t0); let q; if (t > h0 || !P.length) { const o = p.em(Math.max(0, Math.min(n, Math.round((t - h0) / DAY) - i0))); q = { t: Nut.t0(o.d), v: o.vo2, e: o.evo2 }; } else { const a = P.reduce((b, c) => Math.abs(c.t - t) < Math.abs(b.t - t) ? c : b); q = { t: a.t, v: a.v }; } vis('visible'); cur.setAttribute('x1', x(q.t)); cur.setAttribute('x2', x(q.t)); cp.setAttribute('cx', x(q.t)); cp.setAttribute('cy', y(q.v)); show(q); }; el.onpointerleave = el.onpointercancel = () => { vis('hidden'); show(null); };
 }
 function resultadoP() {
-  const el = $('r-corpo'), X = dadosC(), L = X ? X.L : linha(), cb = he('div', 'cab'), bl = (t, ...c) => { const s = he('section', 'bl'); s.append(he('h2', '', t), ...c); el.append(s); return s; }; el.textContent = ''; el.append(cb);
-  const m = rumo(X), tem = m.p && m.o.vo2; if (!X || !X.F) cb.append(he('h1', '', 'Seu resultado'), p1(db.on ? 'A projeção aparece quando o plano chega da planilha do seu Drive.' : 'Entre com o Google para ver a projeção do seu plano.'));
+  const el = $('r-corpo'), X = dadosC(), cb = he('div', 'cab'), por = (...L) => L.forEach(z => z && el.append(z)), dps = []; el.textContent = ''; el.append(cb); const m = rumo(X), L = linha(), tem = m.p && m.o.vo2; // linha depois de rumo: a meta de peso do gráfico vem da projeção
+  if (!X || !X.F) cb.append(he('h1', '', 'Seu resultado'), p1(db.on ? 'A projeção aparece quando o plano chega da planilha do seu Drive.' : 'Entre com o Google para ver a projeção do seu plano.'));
   else {
     const T = L.by.vo2.tudo, u = T[T.length - 1], ap = p1(''), sh = q => { ap.textContent = q ? `Em ${dext(q.t)}: ${q.e ? `${br(q.v)}, entre ${br(q.v - q.e)} e ${br(q.v + q.e)}` : br(q.v)}.` : u ? `A última leitura foi ${br(u.v)}, em ${dext(u.t)}.` : m.p ? 'O relógio mede em corrida na rua, com GPS, de 10 minutos ou mais.' : 'A conta parte do seu peso de hoje.'; }; cb.append(he('h1', '', fraseR(X)), ap); sh(null); if (tem) { const g = he('div', 'gr cv'); el.append(g); curvaC(g, X, sh); }
-    const a = agoraC(X); bl('O que fazer agora', he('p', 'vd1', a[0]), p1(a[1], 'mut'));
+    const a = agoraC(X); por(bloco('O que fazer agora', he('p', 'vd1', a[0]), p1(a[1], 'mut')));
     if (m.p) {
-      const q = (n, t) => n == null ? 'não chega em um ano' : n === 0 ? 'já chegou' : dma(m.p.em(n).d), o = m.o, h = m.p.em(0), e = m.p.en, fx = (v, e) => `${br(v - e)} a ${br(v + e)}`; if (tem && e) bl(`O que leva ao VO2 ${br(m.vo2, m.vo2 % 1 ? 1 : 0)}`, pares([['Treino e comida', q(m.p.chega), 'seguindo a sua semana'], ['Só a comida', q(m.p.comida), 'com o treino de antes'], ['Só o treino', q(m.p.treino), 'comendo como antes']]), p1(`A data vale se você cumprir a semana. Nas últimas 4, você fez ${e.F4} ${e.F4 === 1 ? 'treino' : 'treinos'}.`, 'mut'));
-      bl(m.n ? `Em ${dma(o.d)}` : 'Hoje', pares([['Peso', `${br(o.kg)} kg`, `hoje ${br(h.kg)}, margem de ${fx(o.kg, o.ekg)}`], ['Gordura', `${br(o.pc)}%`, `hoje ${br(h.pc)}%, margem de ${fx(o.pc, o.epc)}`], ['Massa magra', `${br(o.m)} kg`, `hoje ${br(h.m)}, margem de ${fx(o.m, o.em)}`]]));
+      const q = n => n == null ? 'não chega em um ano' : n === 0 ? 'já chegou' : dma(m.p.em(n).d), o = m.o, h = m.p.em(0), e = m.p.en, fx = (v, e) => `${br(v - e)} a ${br(v + e)}`; if (tem && e) por(bloco(`O que leva ao VO2 ${br(m.vo2, m.vo2 % 1 ? 1 : 0)}`, pares([['Treino e comida', q(m.p.chega), 'seguindo a sua semana'], ['Só a comida', q(m.p.comida), 'com o treino de antes'], ['Só o treino', q(m.p.treino), 'comendo como antes']]), p1(`A data vale se você cumprir a semana. Nas últimas 4, você fez ${e.F4} ${e.F4 === 1 ? 'treino' : 'treinos'}.`, 'mut')));
+      if (m.n) por(bloco(`Previsto em ${dma(o.d)}`, pares([['Peso', `${br(o.kg)} kg`, `hoje ${br(h.kg)}, margem de ${fx(o.kg, o.ekg)}`], ['Gordura', `${br(o.pc)}%`, `hoje ${br(h.pc)}%, margem de ${fx(o.pc, o.epc)}`], ['Massa magra', `${br(o.m)} kg`, `hoje ${br(h.m)}, margem de ${fx(o.m, o.em)}`]])));
     }
+    if (!X.F.futura) { const F = X.F, DD = Nut.dias(X.R, Nut.mais(X.hoje, -27), X.hoje), k = Nut.media(DD), C = DD.filter(q => q.cheio), v = VER[X.ver.e](X.ver); por(bloco('Comida', he('p', 'vd1', v[0]), p1(v[1], 'mut'), pares([['Comida por dia', k.n ? fxk(k.lo, k.hi) : 'sem dias completos', `meta de ${fxk(F.lo, F.hi)} no dia comum`], ['Proteína por dia', k.n ? `${br(k.p, 0)} g` : '–', `meta de ${br(F.p, 0)} a ${br(F.pm, 0)} g`], ['Dias na meta', C.length ? `${C.filter(q => Nut.naMeta(q, Nut.alvo(F, X.tipo(q.d)))).length} de ${C.length}` : '–', 'nos últimos 28 dias']]), ...calC(X))); }
   }
-  const s = bl('Ver em detalhe'), R = (n, t, f) => { const b = bt1('', 'lin vai', f), a = he('span', 'a'); a.append(he('span', 'n', n), he('span', 's', t)); b.append(a, he('span', 'v', ''), he('span', 'ir', '')); s.append(b); return b; };
-  Object.entries(GR).forEach(([g, [n, K]]) => { if (g === 'corpo' || L.g) R(n, { corpo: 'peso, gordura e cintura', cond: 'treino, bike, corrida e VO2', recup: 'HRV, FC de repouso e sono' }[g], () => { foco = K.find(k => L.by[k] && L.by[k].tudo.length) || K[0]; tab('painel'); }).dataset.g = g; }); R('Causas', 'o que mexe com o seu sono e a sua HRV', () => tab('causas')).dataset.g = 'causas';
-  if (X && X.F) {
-    const D = he('div', 'dts cur1'), F = X.F; el.append(D); det(D, 'O que você comeu', c => { const DD = Nut.dias(X.R, Nut.mais(X.hoje, -27), X.hoje), k = Nut.media(DD), C = DD.filter(q => q.cheio); c.append(pares([['Comida por dia', k.n ? fxk(k.lo, k.hi) : 'sem dias completos', `meta de ${fxk(F.lo, F.hi)} no dia comum`], ['Proteína por dia', k.n ? `${br(k.p, 0)} g` : '–', `meta de ${br(F.p, 0)} a ${br(F.pm, 0)} g`], ['Dias na meta', C.length ? `${C.filter(q => Nut.naMeta(q, Nut.alvo(F, X.tipo(q.d)))).length} de ${C.length}` : '–', 'nos últimos 28 dias']])); calC(c, X); });
-    det(D, 'O plano está funcionando?', c => { const v = VER[X.ver.e](X.ver); c.append(he('p', 'vd1', v[0]), p1(v[1], 'mut')); }); if (X.comp) det(D, 'Gordura e massa magra', c => compC(c, X));
-    det(D, 'Quando procurar um médico', c => ['Dor no peito, desmaio, palpitação ou falta de ar fora do normal: pare o treino e procure atendimento na hora.', 'Tontura que volta, cansaço que não passa com descanso, infecções repetidas ou queda de libido: marque consulta, porque pode ser falta de energia.', 'Perda de mais de 1% do peso por semana por três semanas, mesmo comendo mais: marque consulta.', 'Exames de sangue, remédios e suplementos como ferro e vitamina D ficam com um profissional.'].forEach(t => c.append(p1(t, 'mut')))); det(D, 'Como é calculado', c => FONTES(F).forEach(t => c.append(p1(t, 'mut'))));
-  }
+  const R = k => leitura(k, L), dz = (k, u) => { const r = R(k); return [NM[k], r.val ? r.val + (u ?? (r.un ? (r.un === '%' ? '' : ' ') + r.un : '')) : '–', r.st]; }, fr = r => [he('p', 'vd1', r.fr), ...(r.ap ? [p1(r.ap, 'mut')] : [])], com = (t, r, G, ...c) => { const f = G && G.pop(); por(bloco(t, ...fr(r), ...(G || []), ...c)); if (f) f(); };
+  const kg = R('kg'), ult = k => { const T = L.by[k].tudo, u = T[T.length - 1]; return u ? [L.by[k].n, val(L.by[k], u.m), `em ${dshort(u.t)}`] : null; }; if (kg.falta) por(bloco('Corpo', p1('O peso aparece depois da primeira pesagem, em Medir.', 'mut'))); else com('Corpo', kg, quadro('kg', L, kg), pares([dz('fat'), ult('ffm'), ult('sk'), dz('cm')].filter(Boolean)));
+  if (X && X.F && X.comp) { const s = bloco('Gordura e massa magra'); compC(s, X); por(s); }
+  if (!L.g) return por(p1('Para ver treino, VO2 e recuperação, entre com o Google e ligue o Garmin em Ajustes.', 'mut nt'));
+  const tr = R('treino'); com('Condicionamento', tr, tr.falta ? null : treinoG(L, tr), ...(R('vo2').falta ? [] : [pares([dz('vo2')])])); exerc('run', 'Corrida', L, por); exerc('bike', 'Bike', L, por);
+  const H = R('hrv'); por(bloco('Recuperação', he('p', 'vd1', H.fr), ...(H.ruim ? [p1('Prefira um treino leve hoje.', 'mut')] : []), pares(DIA.map(k => { const r = R(k), d = dz(k); if (r.f) d[2] = `${r.st}, de ${br(r.f.lo, L.by[k].d)} a ${br(r.f.hi, L.by[k].d)}`; return d; })))); causas(por);
+  por(bloco('Quando procurar um médico', ...['Dor no peito, desmaio, palpitação ou falta de ar fora do normal: pare o treino e procure atendimento na hora.', 'Tontura que volta, cansaço que não passa com descanso, infecções repetidas ou queda de libido: marque consulta, porque pode ser falta de energia.', 'Perda de mais de 1% do peso por semana por três semanas, mesmo comendo mais: marque consulta.', 'Exames de sangue, remédios e suplementos como ferro e vitamina D ficam com um profissional.'].map(t => p1(t, 'mut'))), p1('As contas e as fontes estão em Ajustes.', 'mut nt'));
 }
 
 // ---- Medir: antes de pesar, o anel enquanto a balança mede, e a medida do dia até a meia-noite
@@ -1764,7 +1637,7 @@ const doDia = () => (demo ? demo.items : db.items).filter(e => e.kg && day(e.ts)
 function medir() {
   const e = anel ? 'anel' : doDia() ? 'dia' : 'antes', b = !!navigator.bluetooth, a = APP && !b, vis = (id, v) => { $(id).hidden = !v; };
   vis('nobt', !b && !a && (e === 'antes' || pediuBt)); vis('noapp', a && e === 'antes'); vis('medir', !a || e === 'dia'); $('medir').dataset.e = e;
-  vis('m-tit', e === 'antes'); vis('anel', e === 'anel'); vis('state', e !== 'dia'); vis('sub', e === 'anel'); vis('dia', e === 'dia'); vis('connect', e !== 'anel' && !a); vis('safari2', a && e === 'dia'); vis('cancela', e === 'anel'); vis('como', e === 'antes' && !a); vis('cinturad', e !== 'anel');
+  vis('m-tit', e === 'antes'); vis('anel', e === 'anel'); vis('state', e !== 'dia'); vis('sub', e === 'anel'); vis('dia', e === 'dia'); vis('connect', e !== 'anel' && !a); vis('safari2', a && e === 'dia'); vis('cancela', e === 'anel'); vis('como', e === 'antes' && !a); vis('cinturad', e !== 'anel'); vis('ultimas', e !== 'anel' && $('ultimas').childNodes.length);
   if (e === 'antes' && !recado) say('Feche o app da Liti antes de conectar.');
   $('connect').textContent = e === 'dia' ? 'Pesar de novo' : recado ? 'Tentar de novo' : 'Conectar à balança'; $('connect').classList.toggle('pri', e !== 'dia'); $('connect').disabled = !b && e === 'antes'; $('note').textContent = e === 'dia' ? recado : '';
   if (e === 'dia') diaUi($('dia'), doDia());
@@ -1773,7 +1646,7 @@ function diaUi(el, e) {
   const c = Core.compose(e, profAt(e)) || {}, src = demo ? demo.items : db.items, n = he('p', 'huge'), R = he('div', 'mds'), L = (a, v, s) => { const d = he('div'); d.append(he('span', '', a), he('b', '', v)); if (s) d.firstChild.append(he('small', '', s)); R.append(d); return d; };
   el.textContent = ''; n.append(he('span', '', br(e.kg)), he('small', '', 'kg')); el.append(n, he('p', 'mut', `Medido às ${hh(e.ts)}`)); mudanca(el, src, e);
   if (c.formula) { L('Gordura', br(c.fatPct) + '%'); if (c.skeletalKg) L('Músculo', br(c.skeletalKg) + ' kg'); }
-  const w = src.filter(x => x.cm).reduce((a, b) => a && a.ts > b.ts ? a : b, null), k = he('button'); k.type = 'button'; k.onclick = goWaist; k.append(he('span', '', 'Cintura'), he('b', '', w ? br(w.cm, w.cm % 1 ? 1 : 0) + ' cm' : 'Registrar')); if (w && day(w.ts) !== day(e.ts)) k.firstChild.append(he('small', '', dshort(w.ts))); R.append(k); el.append(R);
+  const w = src.filter(x => x.cm).reduce((a, b) => a && a.ts > b.ts ? a : b, null); if (w) L('Cintura', br(w.cm, w.cm % 1 ? 1 : 0) + ' cm', day(w.ts) !== day(e.ts) ? dshort(w.ts) : ''); el.append(R);
   if (!c.formula) el.append(he('p', 'mut', db.profile || demo ? 'Desta vez a balança não mediu gordura e músculo. Pés descalços e secos ajudam.' : 'Preencha o perfil para ver gordura e músculo.'));
 }
 /** Quanto da mudança desde a pesagem anterior mexeu na tendência, e quanto foi oscilação. */
@@ -1799,7 +1672,6 @@ function viraDia() { const d = day(Date.now()); if (d === diaAt) return; const e
 
 // ---- Cintura, medida à mão
 const day = t => Core.isoLocal(t).slice(0, 10);
-function goWaist() { tab('pesar'); $('cinturad').open = true; $('cintura').scrollIntoView({ block: 'center' }); $('c-cm').focus(); }
 function example() { // série inventada, sempre rotulada como exemplo
   let s = 7; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647, items = [], now = new Date(); now.setHours(7, 10, 0, 0);
   for (let d = 200; d >= 0; d--) { if (rnd() < (d < 30 ? 0.12 : 0.42)) continue; const k = 1 - d / 200, kg = 78 - 5.2 * k + 0.5 * Math.sin(d / 9) + (rnd() - .5) * 0.9, f = (0.245 - 0.045 * k) * kg + (rnd() - .5) * 0.5; items.push({ ts: +now - d * DAY + Math.round(rnd() * 40) * 6e4, kg: Math.round(kg * 100) / 100, fatEx: f, src: 'exemplo' }); if (d % 9 === 2) items.push({ ts: +now - d * DAY + 36e5, cm: Math.round((91 - 5.5 * k + (rnd() - .5) * 1.1) * 2) / 2, src: 'manual' }); }
@@ -1807,16 +1679,14 @@ function example() { // série inventada, sempre rotulada como exemplo
   items.filter(e => e.kg).forEach(e => { const z = [24, 300, 290, 250, 250, 22, 265, 255, 220, 220], w = Core.wla25(p.h, e.kg, z); z[8] += (e.fatEx - w.fatKg) / 0.07 * 0.5; z[9] += (e.fatEx - w.fatKg) / 0.153 * 0.5; e.seg = z; }); return { profile: p, items, gm: { ...demoGarmin(items), plano: demoPlano() }, nut: demoNut() };
 }
 async function copy(text, msg) { try { await navigator.clipboard.writeText(text); msg.textContent = 'Copiado.'; } catch (_) { const f = $('fallback'); f.hidden = false; f.value = text; f.scrollIntoView(); f.focus(); f.select(); msg.textContent = 'Não consegui copiar sozinho. Selecione o texto no fim da página e copie.'; } }
-const lugar = {}; let telaAt = null;
-const PAI = { painel: 'resultado', metrica: 'resultado', causas: 'resultado', acao: 'resultado' };
-function tab(t, volta) {
-  if (telaAt) lugar[telaAt] = scrollY; if (t !== telaAt) { abre1 = troca1 = null; if (t === 'semana') { sel = null; edita = false; } } telaAt = t;
-  for (const k of ['hoje', 'semana', 'resultado', 'painel', 'metrica', 'causas', 'acao', 'pesar', 'ajustes']) $('tab-' + k).hidden = k !== t; $('topo').hidden = !!PAI[t]; cabeca();
-  document.querySelectorAll('nav button, #abreaj').forEach(b => b.dataset.t === (PAI[t] || t) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); render(); if (t !== 'pesar' && t !== 'ajustes') Garmin.pull(); if ((t === 'hoje' || t === 'semana') && Drive.live() && Date.now() - Drive.last() > 3e4) Drive.push(); if (t === 'ajustes') { Drive.show(); Garmin.show(); } scrollTo(0, volta && lugar[t] || 0);
+let telaAt = null;
+function tab(t) {
+  const igual = t === telaAt; telaAt = t; if (t === 'semana' && !igual) trD = null;
+  for (const k of ['hoje', 'semana', 'resultado', 'pesar', 'ajustes']) $('tab-' + k).hidden = k !== t; document.querySelectorAll('nav button, #abreaj').forEach(b => b.dataset.t === t ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  render(); if (t !== 'pesar' && t !== 'ajustes') Garmin.pull(); if ((t === 'hoje' || t === 'semana') && Drive.live() && Date.now() - Drive.last() > 3e4) Drive.push(); if (t === 'ajustes') { Drive.show(); Garmin.show(); } scrollTo(0, 0);
 }
 // O toque em Hoje ou Semana já busca o que o Claude registrou
 document.querySelectorAll('nav button, #abreaj').forEach(b => { b.onclick = () => { tab(b.dataset.t); if (['hoje', 'semana'].includes(b.dataset.t) && !demo && db.on && !Drive.live() && Date.now() - ((db.nut || {}).at || 0) > 9e5) Drive.login(); }; });
-$('volta').onclick = sobe; $('volta2').onclick = () => tab('causas', 1); $('volta0').onclick = $('volta3').onclick = () => tab('resultado', 1);
 const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : null; };
 const fillP = () => { const p = db.profile, pl = !!(db.nut && (db.nut[Nut.TABS.plano] || []).length > 1); $('l-g').hidden = $('l-gv').hidden = pl; $('perfil').hidden = !!p; if (p) { $('p-h').value = p.h; $('p-y').value = p.y; $('p-s').value = p.s; for (const [k, q] of [['g', 'g'], ['gc', 'gc'], ['gv', 'gv']]) $('p-' + k).value = p[q] ? String(p[q]).replace('.', ',') : ''; } };
 $('perfil').onsubmit = ev => { ev.preventDefault(); const g = num($('p-g').value), gc = num($('p-gc').value), gv = num($('p-gv').value); db.profile = { h: +$('p-h').value, y: +$('p-y').value, s: $('p-s').value, g: g > 30 && g < 300 ? g : null, gc: gc > 40 && gc < 200 ? gc : null, gv: gv > 15 && gv < 90 ? gv : null, at: Date.now() }; save(); fillP(); Drive.push(); recado = ''; render(); };

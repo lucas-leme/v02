@@ -27,7 +27,7 @@ const doDia = () => (demo ? demo.items : db.items).filter(e => e.kg && day(e.ts)
 function medir() {
   const e = anel ? 'anel' : doDia() ? 'dia' : 'antes', b = !!navigator.bluetooth, a = APP && !b, vis = (id, v) => { $(id).hidden = !v; };
   vis('nobt', !b && !a && (e === 'antes' || pediuBt)); vis('noapp', a && e === 'antes'); vis('medir', !a || e === 'dia'); $('medir').dataset.e = e;
-  vis('m-tit', e === 'antes'); vis('anel', e === 'anel'); vis('state', e !== 'dia'); vis('sub', e === 'anel'); vis('dia', e === 'dia'); vis('connect', e !== 'anel' && !a); vis('safari2', a && e === 'dia'); vis('cancela', e === 'anel'); vis('como', e === 'antes' && !a); vis('cinturad', e !== 'anel');
+  vis('m-tit', e === 'antes'); vis('anel', e === 'anel'); vis('state', e !== 'dia'); vis('sub', e === 'anel'); vis('dia', e === 'dia'); vis('connect', e !== 'anel' && !a); vis('safari2', a && e === 'dia'); vis('cancela', e === 'anel'); vis('como', e === 'antes' && !a); vis('cinturad', e !== 'anel'); vis('ultimas', e !== 'anel' && $('ultimas').childNodes.length);
   if (e === 'antes' && !recado) say('Feche o app da Liti antes de conectar.');
   $('connect').textContent = e === 'dia' ? 'Pesar de novo' : recado ? 'Tentar de novo' : 'Conectar à balança'; $('connect').classList.toggle('pri', e !== 'dia'); $('connect').disabled = !b && e === 'antes'; $('note').textContent = e === 'dia' ? recado : '';
   if (e === 'dia') diaUi($('dia'), doDia());
@@ -36,7 +36,7 @@ function diaUi(el, e) {
   const c = Core.compose(e, profAt(e)) || {}, src = demo ? demo.items : db.items, n = he('p', 'huge'), R = he('div', 'mds'), L = (a, v, s) => { const d = he('div'); d.append(he('span', '', a), he('b', '', v)); if (s) d.firstChild.append(he('small', '', s)); R.append(d); return d; };
   el.textContent = ''; n.append(he('span', '', br(e.kg)), he('small', '', 'kg')); el.append(n, he('p', 'mut', `Medido às ${hh(e.ts)}`)); mudanca(el, src, e);
   if (c.formula) { L('Gordura', br(c.fatPct) + '%'); if (c.skeletalKg) L('Músculo', br(c.skeletalKg) + ' kg'); }
-  const w = src.filter(x => x.cm).reduce((a, b) => a && a.ts > b.ts ? a : b, null), k = he('button'); k.type = 'button'; k.onclick = goWaist; k.append(he('span', '', 'Cintura'), he('b', '', w ? br(w.cm, w.cm % 1 ? 1 : 0) + ' cm' : 'Registrar')); if (w && day(w.ts) !== day(e.ts)) k.firstChild.append(he('small', '', dshort(w.ts))); R.append(k); el.append(R);
+  const w = src.filter(x => x.cm).reduce((a, b) => a && a.ts > b.ts ? a : b, null); if (w) L('Cintura', br(w.cm, w.cm % 1 ? 1 : 0) + ' cm', day(w.ts) !== day(e.ts) ? dshort(w.ts) : ''); el.append(R);
   if (!c.formula) el.append(he('p', 'mut', db.profile || demo ? 'Desta vez a balança não mediu gordura e músculo. Pés descalços e secos ajudam.' : 'Preencha o perfil para ver gordura e músculo.'));
 }
 /** Quanto da mudança desde a pesagem anterior mexeu na tendência, e quanto foi oscilação. */

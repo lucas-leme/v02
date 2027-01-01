@@ -1,7 +1,6 @@
 // ---- Comida: a dieta sugerida, o que foi registrado e se está levando ao VO2. Quem registra é o Claude, na planilha do Drive
 let usaRes = null, diaC = null, outroC = 0;
 const kcalx = v => br(v, 0) + ' kcal', fxk = (a, b) => `${br(a, 0)} a ${br(b, 0)} kcal`, dma = d => dext(Nut.t0(d)), dsem = d => DS[new Date(d + 'T12:00:00').getDay()];
-let jc = +(/[?&]comida=([12])/.exec(location.search) || [])[1] || 0; const jeitoC = () => jc || db.cj || 1; // duas telas em teste
 /** Junta a planilha lida com os toques que ainda não chegaram lá. */
 function dadosC() {
   const T = demo ? demo.nut : db.nut; if (!T) return null; const t = Nut.le(T), fila = ((demo ? demo.nutq : db.nutq) || []).filter(r => !t.ref.some(q => q.id === r[r.length - 1]));
@@ -38,11 +37,11 @@ function desfaz(id) { const o = demo || db; o.nutq = (o.nutq || []).filter(r => 
 const naFila = id => ((demo ? demo.nutq : db.nutq) || []).some(r => r[r.length - 1] === id);
 function regC(q, X) { const b = he('div', 'rg2'), a = he('span', 'a'); a.append(he('span', 'n', q.tx || Nut.NR[q.r]), he('span', 's', [Nut.NR[q.r], q.h, q.plano === 0 ? 'fora do plano' : ''].filter(Boolean).join(', '))); b.append(a, he('span', 'v', q.kcal == null ? 'sem conta' : q.hi - q.lo > .25 * q.kcal ? `${br(q.lo, 0)} a ${br(q.hi, 0)}` : br(q.kcal, 0))); if (naFila(q.id) && !(Drive.live() && !demo)) { const u = he('button', 'txt', 'Desfazer'); u.type = 'button'; u.onclick = () => desfaz(q.id); b.append(u); } return b; }
 /** A refeição em destaque, com um toque para registrar e uma só alternativa. */
-function destaque(el, X, peq) {
+function destaque(pai, X) {
+  const el = he('section', 'bl prox2'); pai.append(el);
   const { r, d } = X.px, on = r === 'almoco' ? Nut.lugar(d) : 'casa', A = Nut.prato(X.C, r, d), B = Nut.prato(X.C, r, d, true), p = usaRes === r + d && B ? B : A, am = d !== X.hoje; if (!p) { el.append(p1('O cardápio está vazio na planilha.', 'mut')); return; }
   const o = p === B ? A : B, tit = `${Nut.NR[r]} ${am ? 'de amanhã' : 'de hoje'}${r === 'almoco' ? ', ' + porC[on] : ''}`;
-  if (peq) { const s = he('section', 'bl'); s.append(he('h2', '', tit)); const l = vai(p.n, p.com ? 'com ' + p.com : '', br(p.kcal, 0), 'kcal', () => { jc = 1; render(); scrollTo(0, 0); }); s.append(l); el.append(s); return; }
-  const c = he('div', 'cab'); c.append(he('p', 'sobre', tit), he('h1', '', p.n)); if (p.com) c.append(p1('Com ' + p.com + '.')); el.append(c); const n = he('p', 'num c2'); n.append(he('b', '', br(p.kcal, 0)), he('small', '', 'kcal'), he('b', '', br(p.p, 0)), he('small', '', 'g de proteína')); el.append(n);
+  el.append(he('h2', '', tit), he('p', 'vd1', p.n)); if (p.com) el.append(p1('Com ' + p.com + '.', 'mut')); const n = he('p', 'num c2'); n.append(he('b', '', br(p.kcal, 0)), he('small', '', 'kcal'), he('b', '', br(p.p, 0)), he('small', '', 'g de proteína')); el.append(n);
   if (!am) { const b = he('button', 'pri larga', 'Comi isso'); b.type = 'button'; b.onclick = () => comi(X, p, r, d); el.append(b); }
   if (o) { const t = he('button', 'lin alt'), a = he('span', 'a'); t.type = 'button'; a.append(he('span', 's', p === B ? 'Voltar ao plano' : r === 'almoco' && on === 'escritorio' ? 'Sem marmita hoje' : 'Outra opção'), he('span', 'n', o.n)); t.append(a, he('span', 'v', br(o.kcal, 0))); t.lastChild.append(he('small', '', 'kcal')); t.onclick = () => { usaRes = p === B ? null : r + d; render(); }; el.append(t); }
 }
@@ -54,16 +53,11 @@ function depoisC(el, X) {
 function linC(n, s, k) { const b = he('div', 'rg2'), a = he('span', 'a'); a.append(he('span', 'n', n), he('span', 's', s)); b.append(a, he('span', 'v', br(k, 0))); return b; }
 function hojeC(el, X) { const L = X.R.filter(q => q.d === X.hoje); if (!L.length) return; const s = he('section', 'bl'); s.append(he('h2', '', 'Registrado hoje')); L.forEach(q => s.append(regC(q, X))); el.append(s); }
 const contaC = (el) => el.append(p1('Comeu outra coisa? Mande no chat uma frase ou uma foto, e o Claude registra aqui.', 'mut nt'));
-/** Opção 1: o que eu como agora. */
-function telaAgora(el, X) {
-  destaque(el, X); hojeC(el, X); depoisC(el, X); contaC(el); const s = he('section', 'bl'), v = VER[X.ver.e](X.ver), m = Nut.media(Nut.dias(X.R, Nut.mais(X.hoje, -6), X.hoje)); s.append(he('h2', '', X.cam && X.cam.meta ? `Rumo ao VO2 ${br(X.cam.meta, 0)}` : 'O plano')); if (X.cam && X.cam.meta) s.append(barraVo2(X.cam));
-  s.append(he('p', 'vd1', v[0]), p1(v[1], 'mut')); if (m.n) s.append(p1(`Nos últimos 7 dias, ${m.n} ${m.n === 1 ? 'completo' : 'completos'}: em média ${fxk(m.lo, m.hi)} e ${br(m.p, 0)} g de proteína.`, 'mut')); el.append(s);
-}
-/** Opção 2: isto está me levando à meta? */
+/** A tela: isto está me levando à meta? Embaixo, a próxima refeição. */
 function telaRumo(el, X) {
   const c = X.cam && X.cam.meta ? X.cam : null, cb = he('div', 'cab'), v = VER[X.ver.e](X.ver); cb.append(he('h1', '', c ? c.falta > .1 ? `Faltam ${br(c.falta)} pontos para o VO2 ${br(c.meta, 0)}.` : `Você chegou ao VO2 ${br(c.meta, 0)}.` : 'Ligue o Garmin para ver o VO2.')); if (c && c.falta > .1) cb.append(p1(`Com o condicionamento de hoje, seria preciso pesar ${br(c.so)} kg. Dividindo com o treino, bastam ${br(c.alvo)}.`)); el.append(cb); if (c) el.append(barraVo2(c));
   const s = he('section', 'bl'); s.append(he('p', 'vd1', v[0]), p1(v[1], 'mut')); el.append(s); pesoC(s, X); calC(el, X);
-  const m = Nut.media(Nut.dias(X.R, Nut.mais(X.hoje, -27), X.hoje)), P = []; if (X.F) P.push(['Comida por dia', m.n ? fxk(m.lo, m.hi) : 'sem dias completos', `plano de ${fxk(X.F.lo, X.F.hi)}`], ['Proteína por dia', m.n ? `${br(m.p, 0)} g` : '–', `plano de ${br(X.F.p, 0)} g ou mais`], ['Refeições no plano', m.ades == null ? '–' : `${br(m.ades * 100, 0)}%`, m.com ? `${m.com} dias com registro` : 'ainda sem registro']); const q = he('section', 'bl'); q.append(he('h2', '', 'Últimos 28 dias'), pares(P)); el.append(q); destaque(el, X, 1); contaC(el);
+  const m = Nut.media(Nut.dias(X.R, Nut.mais(X.hoje, -27), X.hoje)), P = []; if (X.F) P.push(['Comida por dia', m.n ? fxk(m.lo, m.hi) : 'sem dias completos', `plano de ${fxk(X.F.lo, X.F.hi)}`], ['Proteína por dia', m.n ? `${br(m.p, 0)} g` : '–', `plano de ${br(X.F.p, 0)} g ou mais`], ['Refeições no plano', m.ades == null ? '–' : `${br(m.ades * 100, 0)}%`, m.com ? `${m.com} dias com registro` : 'ainda sem registro']); const q = he('section', 'bl'); q.append(he('h2', '', 'Últimos 28 dias'), pares(P)); el.append(q); destaque(el, X); hojeC(el, X); depoisC(el, X); contaC(el);
 }
 /** Peso da manhã contra o caminho previsto, do início do plano até o peso alvo. */
 function pesoC(el, X) {
@@ -87,7 +81,7 @@ function detC(el, X) {
 }
 function comida() {
   const el = $('n-corpo'), X = dadosC(); el.textContent = ''; if (!X || !X.C.length) { const c = he('div', 'empty'); c.append(he('h1', '', db.on ? 'Sua dieta vem do Drive' : 'Entre para ver sua dieta'), p1(db.nuterr || 'O cardápio e o que você comeu ficam na planilha do seu Google Drive.')); const b = he('button', 'pri', db.on ? 'Atualizar' : 'Entrar com o Google'); b.type = 'button'; b.onclick = () => Drive.login(); c.append(b); el.append(c); return; }
-  const J = jeitoC(), sg = he('div', 'ab'); sg.setAttribute('role', 'group'); sg.setAttribute('aria-label', 'Tela de teste'); [[1, '1. Agora'], [2, '2. Rumo à meta']].forEach(([j, t]) => { const b = he('button', '', t); b.type = 'button'; b.setAttribute('aria-pressed', j === J); b.onclick = () => { jc = j; if (!demo) { db.cj = j; save(); } render(); scrollTo(0, 0); }; sg.append(b); }); el.append(sg); (J === 2 ? telaRumo : telaAgora)(el, X); detC(el, X);
+  telaRumo(el, X); detC(el, X);
   if (!demo) { const r = he('div', 'demo atu'), at = db.nut && db.nut.at, n = (db.nutq || []).length; r.append(he('span', '', n ? `${n} ${n === 1 ? 'registro espera' : 'registros esperam'} para ir ao Drive` : at ? `Lido ${Nut.iso(new Date(at)) === X.hoje ? '' : dshort(at) + ' '}às ${hh(at)}` : '')); const b = he('button', '', 'Atualizar'); b.type = 'button'; b.onclick = () => Drive.login(); r.append(b); el.append(r); }
 }
 /** Exemplo inventado, para abrir o site sem login. */

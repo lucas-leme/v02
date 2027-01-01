@@ -13,13 +13,13 @@ const Nut = (() => {
   const t0 = s => +new Date(s + 'T00:00:00'), mais = (s, n) => { const d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() + n); return iso(d); }, dif = (a, b) => Math.round((t0(b) - t0(a)) / D);
   const linhas = rows => { const h = (rows && rows[0] || []).map(sem); return (rows || []).slice(1).filter(r => r.some(c => c !== '' && c != null)).map(r => Object.fromEntries(h.map((k, i) => [k, r[i] == null ? '' : r[i]]))); };
   function refeicoes(rows) {
-    return linhas(rows).map(r => { const d = data(r.data), k = { 'cafe da manha': 'cafe' }[sem(r.refeicao)] || sem(r.refeicao); if (!d || !NR[k]) return null; const kc = num(r.kcal), a = num(r.kcal_min), b = num(r.kcal_max), pl = sem(r.plano);
-      return { d, h: hora(r.hora), r: k, tx: String(r.descricao || r.itens || '').trim(), kcal: kc, lo: a == null ? kc : a, hi: b == null ? kc : b, p: num(r.prot_g), f: num(r.fibra_g), alc: num(r.alcool_doses) || 0, onde: sem(r.lugar), plano: pl === 'sim' ? 1 : pl === 'quase' ? .5 : pl === 'nao' ? 0 : null, ent: sem(r.entrada), id: String(r.id || '') }; }).filter(Boolean).sort((a, b) => (a.d + (a.h || '99')).localeCompare(b.d + (b.h || '99')));
+    return linhas(rows).map(r => { const d = data(r.data), k = { 'cafe da manha': 'cafe' }[sem(r.refeicao)] || sem(r.refeicao); if (!d || !NR[k]) return null; const kc = num(r.kcal), a = num(r.kcal_min), b = num(r.kcal_max);
+      return { d, h: hora(r.hora), r: k, tx: String(r.descricao || r.itens || '').trim(), kcal: kc, lo: a == null ? kc : a, hi: b == null ? kc : b, p: num(r.prot_g), c: num(r.carb_g), g: num(r.gord_g), f: num(r.fibra_g), alc: num(r.alcool_doses) || 0, onde: sem(r.lugar), ent: sem(r.entrada), id: String(r.id || '') }; }).filter(Boolean).sort((a, b) => (a.d + (a.h || '99')).localeCompare(b.d + (b.h || '99')));
   }
-  const cardapio = rows => linhas(rows).map(r => ({ id: String(r.id), r: sem(r.refeicao), onde: sem(r.onde), res: sem(r.papel) === 'reserva', n: String(r.nome || '').trim(), com: String(r.com || '').trim(), kcal: num(r.kcal), p: num(r.prot_g), f: num(r.fibra_g), err: num(r.erro_pct) || 30, nota: num(r.nota), gr: String(r.grupo || '').trim(), on: sem(r.ativo) !== 'nao' })).filter(r => r.on && r.n && !(r.nota != null && r.nota < 5) && (NR[r.r] || /^parte /.test(r.r)));
-  const planos = rows => linhas(rows).map(r => ({ tipo: sem(r.tipo) || 'fase', ini: data(r.inicio), fim: data(r.fim), lo: num(r.kcal_min), hi: num(r.kcal_max), plo: num(r.kcal_pedal_min), phi: num(r.kcal_pedal_max), flo: num(r.kcal_forte_min), fhi: num(r.kcal_forte_max), p: num(r.prot_min), pm: num(r.prot_max), fib: num(r.fibra_g), def: num(r.deficit_kcal), gasto: num(r.gasto_kcal), casa: sem(r.dias_em_casa) ? sem(r.dias_em_casa).split(/[^a-z]+/).map(x => SEMANA.indexOf(x.slice(0, 3))).filter(x => x >= 0) : null, folga: num(r.folga_kcal), piso: num(r.piso_kcal), vo2: num(r.meta_vo2), kg: num(r.meta_kg), porque: String(r.motivo || '').trim() })).filter(r => r.ini).sort((a, b) => a.ini.localeCompare(b.ini));
+  const cardapio = rows => linhas(rows).map(r => ({ id: String(r.id), r: sem(r.refeicao), onde: sem(r.onde), res: sem(r.papel) === 'reserva', n: String(r.nome || '').trim(), com: String(r.com || '').trim(), kcal: num(r.kcal), p: num(r.prot_g), c: num(r.carb_g), g: num(r.gord_g), f: num(r.fibra_g), err: num(r.erro_pct) || 30, nota: num(r.nota), gr: String(r.grupo || '').trim(), on: sem(r.ativo) !== 'nao' })).filter(r => r.on && r.n && !(r.nota != null && r.nota < 5) && NR[r.r]);
+  const planos = rows => linhas(rows).map(r => ({ tipo: sem(r.tipo) || 'fase', ini: data(r.inicio), fim: data(r.fim), lo: num(r.kcal_min), hi: num(r.kcal_max), plo: num(r.kcal_pedal_min), phi: num(r.kcal_pedal_max), flo: num(r.kcal_forte_min), fhi: num(r.kcal_forte_max), p: num(r.prot_min), pm: num(r.prot_max), fib: num(r.fibra_g), cb: { comum: [num(r.carb_min), num(r.carb_max)], forte: [num(r.carb_forte_min), num(r.carb_forte_max)], longo: [num(r.carb_pedal_min), num(r.carb_pedal_max)] }, gd: [num(r.gord_min), num(r.gord_max)], def: num(r.deficit_kcal), gasto: num(r.gasto_kcal), casa: sem(r.dias_em_casa) ? sem(r.dias_em_casa).split(/[^a-z]+/).map(x => SEMANA.indexOf(x.slice(0, 3))).filter(x => x >= 0) : null, folga: num(r.folga_kcal), piso: num(r.piso_kcal), vo2: num(r.meta_vo2), kg: num(r.meta_kg), porque: String(r.motivo || '').trim() })).filter(r => r.ini).sort((a, b) => a.ini.localeCompare(b.ini));
   const SEMANA = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab']; let CASA = new Set([0, 6]);
-  const le = t => { const o = { ref: refeicoes(t[TABS.ref]), card: cardapio(t[TABS.card]).filter(q => NR[q.r]), partes: cardapio(t[TABS.card]).filter(q => !NR[q.r]).map(q => ({ ...q, r: q.r.slice(6) })), plano: planos(t[TABS.plano]) }, c = o.plano.filter(q => q.casa).pop(); CASA = new Set(c ? c.casa : [0, 6]); return o; };
+  const le = t => { const o = { ref: refeicoes(t[TABS.ref]), card: cardapio(t[TABS.card]), plano: planos(t[TABS.plano]) }, c = o.plano.filter(q => q.casa).pop(); CASA = new Set(c ? c.casa : [0, 6]); return o; };
   /** A fase que vale numa data. Antes da primeira, a primeira, marcada como futura. */
   const fase = (P, d) => { const F = P.filter(q => q.tipo === 'fase'), a = F.filter(q => q.ini <= d), q = a[a.length - 1] || F[0]; return q ? { ...q, futura: q.ini > d } : null; };
   // Os dias em casa vêm da planilha; feriado é em casa
@@ -28,11 +28,20 @@ const Nut = (() => {
   const servem = (C, r, onde, res) => C.filter(q => q.r === r && q.res === res && (q.onde === onde || q.onde === 'qualquer') && !(q.nota != null && q.nota < 5));
   /** O prato do dia roda pela data: o mesmo dia mostra sempre o mesmo prato. */
   function prato(C, r, d, res = false) { const L = servem(C, r, r === 'almoco' ? lugar(d) : 'casa', res); if (!L.length) return null; const n = dif('2027-01-04', d), w = r === 'almoco' ? Array.from({ length: Math.abs(n) % 700 }, (_, i) => mais(d, -i - 1)).filter(x => lugar(x) === lugar(d)).length : Math.abs(n); return L[w % L.length]; }
-  /** Todos os pratos que servem numa refeição, o do dia primeiro. Se o dia já passou do previsto, os leves sobem; se falta proteína, os com mais proteína. */
-  function opcoes(C, r, d, R) {
-    const on = r === 'almoco' ? lugar(d) : 'casa', L = C.filter(q => q.r === r && (q.onde === on || q.onde === 'qualquer')), h = prato(C, r, d), J = R.filter(q => q.d === d && NR[q.r]), pad = k => { const a = C.filter(q => q.r === k && !q.res); return a.length ? { kcal: a.reduce((s, q) => s + q.kcal, 0) / a.length, p: a.reduce((s, q) => s + q.p, 0) / a.length } : { kcal: 0, p: 0 }; }, K = J.filter(q => REF.includes(q.r) && q.r !== r);
-    const dk = K.reduce((s, q) => s + (q.kcal || 0), 0) - [...new Set(K.map(q => q.r))].reduce((s, k) => s + pad(k).kcal, 0) + J.filter(q => q.r === 'extra').reduce((s, q) => s + (q.kcal || 0), 0), dp = K.reduce((s, q) => s + (q.p || 0), 0) - [...new Set(K.map(q => q.r))].reduce((s, k) => s + pad(k).p, 0), por = dk > 250 ? 'leve' : dp < -20 ? 'prot' : null;
-    const S = [...L].sort((a, b) => por === 'leve' ? a.kcal - b.kcal : por === 'prot' ? b.p - a.p : (b === h) - (a === h) || a.res - b.res); return { L: S, por, on, lo: Math.min(...L.map(q => q.kcal)), hi: Math.max(...L.map(q => q.kcal)) };
+  /** Pratos que cabem no que falta do dia, alternando marmita, restaurante e casa. Com a proteína atrás, os que têm mais vêm primeiro. */
+  function ideias(C, r, d, cabe, prot, max = 6) {
+    const on = r === 'almoco' ? lugar(d) : 'casa', h = prato(C, r, d), L = C.filter(q => q.r === r && (q.onde === on || q.onde === 'qualquer') && q.kcal <= cabe).sort((a, b) => prot ? b.p - a.p : (b === h) - (a === h) || a.res - b.res), G = [...new Set(L.map(q => q.gr))].map(g => L.filter(q => q.gr === g)), o = [];
+    for (let i = 0; o.length < Math.min(max, L.length); i++) G.forEach(g => { if (g[i] && o.length < max) o.push(g[i]); }); return o;
+  }
+  /** A meta do dia. Carboidrato e gordura são guias: o que manda é a energia e a proteína. */
+  const alvo = (F, tipo = 'comum') => { if (!F) return null; const [lo, hi] = tipo === 'longo' ? [F.plo, F.phi] : tipo === 'forte' ? [F.flo, F.fhi] : []; return { tipo, lo: lo || F.lo, hi: hi || F.hi, p: [F.p, F.pm], c: F.cb[tipo][0] ? F.cb[tipo] : null, g: F.gd[0] ? F.gd : null }; };
+  const r50 = v => Math.round(v / 50) * 50, PASSOU = { cafe: 11, almoco: 15.5, jantar: 23 };
+  /** O que já foi comido, com a margem de erro, e o que falta. Refeição que já devia ter sido contada vira lacuna, e não comida que falta. */
+  function saldo(R, d, h, A) {
+    const q = dia(R, d), tem = k => q.L.some(z => z.r === k), vazias = q.L.filter(z => z.kcal == null).length, e = AE(q.h2 + (.1 * q.kcal) ** 2), meio = (A.lo + A.hi) / 2, soma = k => ({ v: q.L.reduce((s, z) => s + (z[k] || 0), 0), falta: q.L.some(z => z[k] == null && z.kcal !== 0) });
+    const lac = q.n && !tem('dia') ? Object.keys(PASSOU).filter(k => h >= PASSOU[k] && !tem(k)) : [], resto = meio - q.kcal, est = !q.n ? 'nada' : lac.length || vazias ? 'lacuna' : q.kcal - A.hi > Math.max(50, e) ? 'passou' : resto > 125 || q.kcal < A.lo - 50 ? 'falta' : 'bateu';
+    const M = ['p', 'c', 'g'].map(k => { const t = A[k], x = soma(k); return { k, ...x, lo: t && t[0], hi: t && (t[1] || t[0]), resta: t ? Math.max(0, t[0] - x.v) : null }; });
+    return { ...q, est, lac, vazias, e, eRed: r50(e), kcalRed: r50(q.kcal), resto, cabe: Math.max(0, r50(resto)), passou: Math.max(0, r50(q.kcal - A.hi)), M, A };
   }
   const ATE = { cafe: 10.5, almoco: 15, lanche: 18.5, jantar: 22.5 };
   /** A próxima refeição: a deste horário, ou a seguinte se já foi registrada. Depois do jantar, o café de amanhã. */
@@ -40,15 +49,15 @@ const Nut = (() => {
   const AE = Math.sqrt;
   /** Um dia só entra na média com almoço, jantar e mais uma refeição, ou com a linha "dia". Dia pela metade não é dia de pouca comida. */
   function dia(R, d) {
-    const L = R.filter(q => q.d === d), tem = r => L.some(q => q.r === r), cheio = tem('dia') || (tem('almoco') && tem('jantar') && L.length >= 3), K = L.filter(q => q.kcal != null), pl = L.filter(q => q.plano != null);
-    return { d, L, n: L.length, cheio: cheio && K.length === L.length && L.length > 0, kcal: K.reduce((s, q) => s + q.kcal, 0), h2: K.reduce((s, q) => s + ((q.hi - q.lo) / 2) ** 2, 0), p: L.reduce((s, q) => s + (q.p || 0), 0), alc: L.reduce((s, q) => s + q.alc, 0), ades: pl.length ? pl.reduce((s, q) => s + q.plano, 0) / pl.length : null, np: pl.length };
+    const L = R.filter(q => q.d === d), tem = r => L.some(q => q.r === r), cheio = tem('dia') || (tem('almoco') && tem('jantar') && L.length >= 3), K = L.filter(q => q.kcal != null);
+    return { d, L, n: L.length, cheio: cheio && K.length === L.length && L.length > 0, kcal: K.reduce((s, q) => s + q.kcal, 0), h2: K.reduce((s, q) => s + ((q.hi - q.lo) / 2) ** 2, 0), p: L.reduce((s, q) => s + (q.p || 0), 0), alc: L.reduce((s, q) => s + q.alc, 0) };
   }
   const dias = (R, a, b) => { const r = []; for (let d = a; d <= b; d = mais(d, 1)) r.push(dia(R, d)); return r; };
   /** Média dos dias completos. A faixa junta o erro de cada prato, que se cancela em parte, com 10% que não se cancelam. */
   function media(DD) {
-    const C = DD.filter(q => q.cheio), n = C.length, P = DD.filter(q => q.np); if (!n) return { n: 0, ades: P.length ? P.reduce((s, q) => s + q.ades * q.np, 0) / P.reduce((s, q) => s + q.np, 0) : null, com: DD.filter(q => q.n).length };
+    const C = DD.filter(q => q.cheio), n = C.length; if (!n) return { n: 0, com: DD.filter(q => q.n).length };
     const m = C.reduce((s, q) => s + q.kcal, 0) / n, e = AE(C.reduce((s, q) => s + q.h2, 0) / n / n + (.1 * m) ** 2), c = v => Math.round(v / 50) * 50;
-    return { n, m, lo: c(m - e), hi: c(m + e), p: C.reduce((s, q) => s + q.p, 0) / n, ades: P.length ? P.reduce((s, q) => s + q.ades * q.np, 0) / P.reduce((s, q) => s + q.np, 0) : null, com: DD.filter(q => q.n).length };
+    return { n, m, lo: c(m - e), hi: c(m + e), p: C.reduce((s, q) => s + q.p, 0) / n, com: DD.filter(q => q.n).length };
   }
   /** Peso esperado, com o gasto caindo junto com o peso (Hall e outros 2011): déficit em kcal por dia. */
   const esperado = (P0, def, n) => { let P = P0; for (let i = 0; i < n; i++) P += (-def - 24 * (P - P0)) / 8700; return P; };
@@ -59,13 +68,13 @@ const Nut = (() => {
   }
   const MIN = 21, AGUA = 7;
   /** Revisão num dia: só a tendência do peso decide; o registro só explica. */
-  function olha(W, P, R, d) {
+  function olha(W, P, R, d, tipo = () => 'comum') {
     const F = fase(P, d); if (!F || F.futura) return { e: 'antes', F }; const ag = P.filter(q => q.tipo === 'agua' && q.ini <= d && q.ini >= F.ini), u = ag[ag.length - 1], ini = [mais(F.ini, AGUA), mais(d, -42), ...(u ? [mais(u.fim || u.ini, AGUA)] : [])].sort().pop(), n = dif(ini, d) + 1;
     if (u && (!u.fim || u.fim >= d)) return { e: 'agua', F, u }; if (n < MIN) return { e: 'cedo', F, falta: MIN - n, abre: mais(ini, MIN - 1 + 7) };
     const L = W.filter(q => q.d >= ini && q.d <= d).map(q => ({ x: dif(ini, q.d), kg: q.kg })); let bur = L.length ? Math.max(L[0].x, n - 1 - L[L.length - 1].x) : n; L.forEach((q, i) => { if (i) bur = Math.max(bur, q.x - L[i - 1].x - 1); });
     if (L.length < 8 || L.length / n * 7 < 4 || bur > 5) return { e: 'sem', F, n: L.length, bur }; const r = reta(L); if (r.sd > .9) return { e: 'sem', F, n: L.length, ruido: 1 };
-    const k = dif(F.ini, ini), P0 = r.my, esp = (esperado(P0, F.def || 450, k + n - 1) - esperado(P0, F.def || 450, k)) / (n - 1) * 7, rap = r.sem < -.01 * P0 && r.sem + r.ep < -.0075 * P0, len = r.sem - r.ep > .5 * esp, m = media(dias(R, ini, d));
-    return { e: rap ? 'rapido' : len ? 'lento' : 'bem', F, r, esp, ini, n, m, ades: m.com >= n * .5 ? m.ades : null };
+    const k = dif(F.ini, ini), P0 = r.my, esp = (esperado(P0, F.def || 450, k + n - 1) - esperado(P0, F.def || 450, k)) / (n - 1) * 7, rap = r.sem < -.01 * P0 && r.sem + r.ep < -.0075 * P0, len = r.sem - r.ep > .5 * esp, DD = dias(R, ini, d), m = media(DD), ch = DD.filter(q => q.cheio), alem = ch.length ? ch.reduce((s, q) => { const a = alvo(F, tipo(q.d)); return s + q.kcal - (a.lo + a.hi) / 2; }, 0) / ch.length : null;
+    return { e: rap ? 'rapido' : len ? 'lento' : 'bem', F, r, esp, ini, n, m, alem: ch.length >= n * .5 ? alem : null };
   }
   /** O caminho até o VO2: ele é dividido pelo peso, então dá para separar o que vem de emagrecer e o que vem de treinar. */
   function caminho(v0, kgv, kg, meta, alvo) { if (!v0 || !kg || !meta) return null; const v = v0 * (kgv || kg) / kg, so = v * kg / meta, a = Math.min(kg, alvo || so), vp = v * kg / a; return { v, kg, meta, alvo: a, so, peso: Math.max(0, vp - v), treino: Math.max(0, meta - vp), pct: Math.max(0, (meta / vp - 1) * 100), falta: Math.max(0, meta - v) }; }
@@ -75,10 +84,10 @@ const Nut = (() => {
   const serial = d => Math.round((Date.parse(d + 'T00:00:00Z')) / D) + 25569;
   const segunda = d => mais(d, -((new Date(d + 'T12:00:00').getDay() + 6) % 7));
   /** O veredito da semana, feito na segunda. Só muda o plano com duas revisões seguidas iguais. */
-  function veredito(W, P, R, hoje) {
+  function veredito(W, P, R, hoje, tipo) {
     const d = segunda(hoje), prox = mais(d, 7), F = fase(P, hoje); if (!F) return { e: 'nada' }; if (F.futura) return { e: 'antes', F, prox };
-    const a = olha(W, P, R, d), b = olha(W, P, R, mais(d, -7)), base = a.e === 'antes' ? olha(W, P, R, hoje) : a, o = { ...base, prox }; if (base.e === 'lento' && b.e !== 'lento') return { ...o, e: 'olho' }; if (base.e === 'rapido' && b.e !== 'rapido') return { ...o, e: 'bem' };
-    if (base.e === 'lento') { if (base.ades == null || base.ades < .8) return { ...o, e: 'naotestado' }; const falta = Math.max(0, (base.r.sem - base.esp) / 7 * 8700), c = Math.round(Math.min(200, Math.max(100, falta / 2)) / 50) * 50; return { ...o, e: F.piso && F.lo - c < F.piso ? 'piso' : 'ajustar', corte: c }; } return o;
+    const a = olha(W, P, R, d, tipo), b = olha(W, P, R, mais(d, -7), tipo), base = a.e === 'antes' ? olha(W, P, R, hoje, tipo) : a, o = { ...base, prox }; if (base.e === 'lento' && b.e !== 'lento') return { ...o, e: 'olho' }; if (base.e === 'rapido' && b.e !== 'rapido') return { ...o, e: 'bem' };
+    if (base.e === 'lento') { if (base.alem == null || base.alem > 150) return { ...o, e: 'naotestado' }; const falta = Math.max(0, (base.r.sem - base.esp) / 7 * 8700), c = Math.round(Math.min(200, Math.max(100, falta / 2)) / 50) * 50; return { ...o, e: F.piso && F.lo - c < F.piso ? 'piso' : 'ajustar', corte: c }; } return o;
   }
   // ---- Composição: gordura e massa magra, e a projeção com o erro medido no próprio passado
   const FB = 10.4, EPS = 22, RITMO = .7; // Forbes 2000; Hall e outros 2011; RITMO: quanto de um ritmo de perda durou nas semanas seguintes, no histórico
@@ -123,7 +132,9 @@ const Nut = (() => {
     const o = { forca: tr.filter(q => q.tipo === 'forca').length, treinos: tr.length, fc: md(fc5), fcb: md(fcb), sono: son.length >= 4 ? md(son) : null, hrv: md(ult(2, 0, 7)), hrvb: md(ult(2, 7, 67)), prot: m.n >= 4 ? m.p : null, tem: D.length > 0 };
     o.e = ver && ver.e === 'rapido' ? 'coma' : fc5.length >= 4 && fcb.length >= 14 && o.fc - o.fcb >= 7 ? 'fc' : o.tem && o.forca < 4 ? 'forca' : o.sono != null && o.sono < 6.75 ? 'sono' : o.prot != null && F && F.p && o.prot < .93 * F.p ? 'prot' : 'segue'; return o;
   }
+  /** Dia completo dentro da meta, com folga de 150 kcal para cada lado. */
+  const naMeta = (q, A) => q.cheio && q.kcal >= A.lo - 150 && q.kcal <= A.hi + 150;
   const linha = (o, id) => COL.map(k => k === 'id' ? id : o[k] == null ? '' : o[k]);
-  return { REF, NR, TABS, COL, num, data, hora, iso, mais, dif, t0, le, fase, lugar, servem, prato, opcoes, proxima, dia, dias, media, esperado, reta, olha, veredito, segunda, primeira, caminho, corre, erros, projeta, compara, composicao, acao, semanas, serial, linha, sem };
+  return { REF, NR, TABS, COL, num, data, hora, iso, mais, dif, t0, le, fase, lugar, servem, prato, ideias, alvo, saldo, naMeta, proxima, dia, dias, media, esperado, reta, olha, veredito, segunda, primeira, caminho, corre, erros, projeta, compara, composicao, acao, semanas, serial, linha, sem };
 })();
 if (typeof module !== 'undefined') module.exports = Nut;

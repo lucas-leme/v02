@@ -667,7 +667,11 @@ const Drive = (() => {
   const LAST = colName(Core.SHEET.length - 1);
   const loadG = () => window.google && google.accounts && google.accounts.oauth2 ? Promise.resolve() : loadG.p || (loadG.p = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.onload = ok; s.onerror = () => { loadG.p = null; no(new Error('Não consegui abrir o login do Google. Veja a conexão.')); }; document.head.append(s); }));
   async function api(url, method, body, asText) {
-    const r = await fetch(url, { method: method || 'GET', headers: { Authorization: 'Bearer ' + token, ...(body && !(body instanceof Blob) ? { 'Content-Type': 'application/json' } : {}) }, body: body ? body instanceof Blob ? body : JSON.stringify(body) : undefined });
+    const lim = new AbortController(), rl = setTimeout(() => lim.abort(), body instanceof Blob ? 9e4 : 3e4); // sem prazo, uma conexão que cai deixava a tela em "Salvando" para sempre
+    try { return await pede(url, method, body, asText, lim.signal); } catch (e) { throw lim.signal.aborted ? new Error('O Google demorou a responder. Toque em Atualizar para tentar de novo.') : e; } finally { clearTimeout(rl); }
+  }
+  async function pede(url, method, body, asText, signal) {
+    const r = await fetch(url, { signal, method: method || 'GET', headers: { Authorization: 'Bearer ' + token, ...(body && !(body instanceof Blob) ? { 'Content-Type': 'application/json' } : {}) }, body: body ? body instanceof Blob ? body : JSON.stringify(body) : undefined });
     if (r.ok) return r.status === 204 ? null : asText ? r.text() : r.json();
     let m = ''; try { m = (await r.json()).error.message; } catch (_) {}
     if (r.status === 401) token = null;
@@ -675,6 +679,7 @@ const Drive = (() => {
   }
   function signIn() { // precisa vir de um toque
     return new Promise((ok, no) => {
+      setTimeout(() => no(new Error('O login não terminou. Toque em Atualizar para tentar de novo.')), 18e4);
       const c = google.accounts.oauth2.initTokenClient({ client_id: cid(), scope: SCOPE, prompt: '',
         callback: r => { if (r.error) return no(new Error('O Google não liberou o acesso: ' + (r.error_description || r.error))); if (!google.accounts.oauth2.hasGrantedAllScopes(r, SCOPE)) return no(new Error('Faltou marcar a permissão do Drive no login.')); token = r.access_token; until = Date.now() + (r.expires_in - 60) * 1000; ok(); },
         error_callback: e => no(new Error(e.type === 'popup_closed' ? 'Login cancelado.' : e.type === 'popup_failed_to_open' ? 'O navegador bloqueou a janela do Google. Permita pop-ups para este site.' : 'O login do Google falhou.')) });
@@ -815,6 +820,12 @@ const Drive = (() => {
     db.items.forEach(e => { e.up = 1; }); save();
     try { await comer(top, id, g.sheets.map(x => x.properties.title)); delete db.nuterr; } catch (e) { db.nuterr = 'Não consegui ler a comida na planilha. ' + e.message; log('comida: ' + e.message); } save(); return send.length;
   }
+  /** A comida vem antes de tudo: é o que ele abre para ver, e não depende de as pesagens terminarem. Só leitura; a gravação fica em comer(). */
+  async function comidaJa() {
+    const id = db.sheet || await first('planilha'), A = Object.values(Nut.TABS); if (!id) return;
+    const r = await api(`${SH}/${id}/values:batchGet?${A.map(n => 'ranges=' + encodeURIComponent(`'${n}'`)).join('&')}&valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=SERIAL_NUMBER`), T = {}; A.forEach((n, i) => { T[n] = (r.valueRanges[i] || {}).values || []; });
+    db.nut = { ...T, at: Date.now() }; db.on = 1; save(); render();
+  }
   // ---- Comida: o Claude escreve nas abas da planilha; o site lê, acrescenta os toques em "Comi isso" e guarda cópia
   async function comer(top, id, abas) {
     const A = Object.values(Nut.TABS).filter(n => abas.includes(n)); if (!A.length) return; const R = Nut.TABS.ref, url = `${SH}/${id}/values`;
@@ -833,14 +844,14 @@ const Drive = (() => {
     if (busy) { denovo = 1; return busy; }
     if (!cid()) { tab('ajustes'); show(); return Promise.resolve(); }
     busy = (async () => {
-      try { if (!token || Date.now() > until) { if (!login) return; msg = 'Abrindo o login do Google.'; show(); await signIn(); } msg = 'Salvando no Drive.'; show(); await sync(); db.on = 1; last = Date.now(); save(); msg = ''; fillP(); render(); Garmin.show(); Garmin.pull(); }
+      try { if (!token || Date.now() > until) { if (!login) return; msg = 'Abrindo o login do Google.'; show(); await signIn(); } msg = 'Atualizando com o Drive.'; show(); await comidaJa().catch(e => log('comida antes: ' + e.message)); await sync(); db.on = 1; last = Date.now(); save(); msg = ''; fillP(); render(); Garmin.show(); Garmin.pull(); }
       catch (e) { msg = e.message; log('drive: ' + e.message); }
     })().finally(() => { busy = null; show(); if (denovo) { denovo = 0; if (token && Date.now() < until && pending()) run(false); } });
     show(); return busy;
   }
   function show() {
     const live = token && Date.now() < until, n = pending(), st = busy ? 'busy' : !db.on ? 'off' : n || msg ? 'wait' : APP && !live ? 'old' : 'ok';
-    $('chip').dataset.s = st; $('chip').lastElementChild.textContent = { busy: 'Salvando', off: 'Conectar Drive', wait: n ? 'Salvar no Drive' : 'Ver Drive', old: 'Atualizar', ok: 'No Drive' }[st];
+    $('chip').dataset.s = st; $('chip').lastElementChild.textContent = { busy: n || (db.nutq || []).length ? 'Salvando' : 'Atualizando', off: 'Conectar Drive', wait: n ? 'Salvar no Drive' : 'Ver Drive', old: 'Atualizar', ok: 'No Drive' }[st];
     $('g-state').textContent = msg || (!cid() ? 'O login do Google ainda não foi ligado neste site. As medidas ficam no aparelho.' : !db.on ? 'Entre com o Google para salvar cada medida no seu Drive.' : n ? 'As últimas mudanças estão guardadas neste aparelho e vão para o Drive ao sincronizar.' : 'Tudo salvo na pasta "Minha balança".');
     $('g-sync').textContent = !db.on ? 'Entrar com o Google' : live ? 'Sincronizar agora' : 'Entrar e sincronizar'; $('g-sync').disabled = !cid() || !!busy;
     $('g-open').hidden = !db.dir; if (db.dir) $('g-open').href = 'https://drive.google.com/drive/folders/' + encodeURIComponent(db.dir); $('g-out').hidden = !db.on;
@@ -1411,8 +1422,9 @@ function dadosC() {
   const T = demo ? demo.nut : db.nut; if (!T) return null; const t = Nut.le(T), fila = ((demo ? demo.nutq : db.nutq) || []).filter(r => !t.ref.some(q => q.id === r[r.length - 1]));
   if (fila.length) t.ref = Nut.le({ [Nut.TABS.ref]: [...(T[Nut.TABS.ref] || [Nut.COL]), ...fila.map(r => { const h = (T[Nut.TABS.ref] || [Nut.COL])[0].map(Nut.sem); return h.map(k => r[Nut.COL.indexOf(k)]); })] }).ref;
   const n = new Date(), hoje = Nut.iso(n), h = n.getHours() + n.getMinutes() / 60, L = linha(), F = Nut.fase(t.plano, hoje), IT = demo ? demo.items : db.items, PT = new Map(IT.filter(e => e.kg).map(e => [e.ts, e])), W = Core.mornings(IT).map(q => { const e = PT.get(q.ts), c = e && Core.compose(e, profAt(e)); return { d: Nut.iso(new Date(q.ts)), kg: q.kg, g: c && c.fatKg != null ? c.fatKg : null }; }), V = L.by.vo2 ? L.by.vo2.tudo : [], v = V[V.length - 1], K = L.by.kg ? L.by.kg.tudo : [], k = K[K.length - 1], kv = v && K.length ? K.reduce((a, q) => Math.abs(q.t - v.t) < Math.abs(a.t - v.t) ? q : a) : null;
-  const M = d => { const r = minutos()[new Date(d + 'T12:00:00').getDay()], g = Garmin.data(), f = g ? fez(g, Nut.t0(d)) : [], z = (i => Math.max(r[i] || 0, f[i] || 0)); return z(AK.indexOf('z2')) + z(AK.indexOf('subida')) >= 90; };
-  const g = Garmin.data(), pl = g && g.plano, forte = d => { if (M(d)) return false; if (g && g.atividades.some(a => a.inicio.slice(0, 10) === d && (a.sub != null || a.tipo === 'hiit'))) return true; if (!pl || !pl.semanas) return false; const w = Math.floor(Nut.dif(pl.ini, d) / 7), dw = new Date(d + 'T12:00:00').getDay(); return w >= 0 && (pl.semanas[Math.min(w, pl.semanas.length - 1)] || []).some(q => q[0] === dw && (q[3] === 'tiros' || q[1] === 'subida')); };
+  const antes = d => F && F.futura && d < F.ini; // antes de o plano começar, o treino só conta depois de feito
+  const M = d => { const r = antes(d) ? [] : minutos()[new Date(d + 'T12:00:00').getDay()], g = Garmin.data(), f = g ? fez(g, Nut.t0(d)) : [], z = (i => Math.max(r[i] || 0, f[i] || 0)); return z(AK.indexOf('z2')) + z(AK.indexOf('subida')) >= 90; };
+  const g = Garmin.data(), pl = g && g.plano, forte = d => { if (M(d)) return false; if (g && g.atividades.some(a => a.inicio.slice(0, 10) === d && (a.sub != null || a.tipo === 'hiit'))) return true; if (!pl || !pl.semanas || antes(d)) return false; const w = Math.floor(Nut.dif(pl.ini, d) / 7), dw = new Date(d + 'T12:00:00').getDay(); return w >= 0 && (pl.semanas[Math.min(w, pl.semanas.length - 1)] || []).some(q => q[0] === dw && (q[3] === 'tiros' || q[1] === 'subida')); };
   const tipo = d => M(d) ? 'longo' : forte(d) ? 'forte' : 'comum', ver = Nut.veredito(W, t.plano, t.ref, hoje, tipo), D = g ? g.dias.map(q => q.slice(0, 4)) : [], A = g ? g.atividades : [], ac = Nut.acao(D, A, t.ref, F, hoje, ver), hp = (demo ? demo.profile : db.profile || {}).h, kf = hp ? 1 - (2.657e4 / hp / hp - .138) : .345;
   const passado = t.plano.filter(q => q.tipo === 'passado' && q.fim).map(q => { const c = Nut.compara(W, q.ini, q.fim, kf), i = D.length ? D[0][0] : null; if (c && i && Nut.dif(i, q.fim) > .5 * Nut.dif(q.ini, q.fim)) c.forca = A.filter(a => a.tipo === 'forca' && a.inicio.slice(0, 10) >= q.ini && a.inicio.slice(0, 10) <= q.fim).length; return c; }).filter(Boolean);
   return { ...t, hoje, h, L, F, W, tipo, R: t.ref, C: t.card, ver, ac, passado, comp: Nut.composicao(W, F, hoje, kf), pj: projetaC(W, F, hoje, v && v.v, kv && kv.m, k && k.m), px: Nut.proxima(t.ref, hoje, h), v };
@@ -1438,8 +1450,8 @@ function fraseC(S, h) {
 /** Barra de um número do dia: cheio é o que foi comido, a parte clara é a margem de erro, a faixa marcada é a meta. */
 function barC(v, e, lo, hi, cl) { const d = he('div', 'bq' + (cl ? ' ' + cl : '')), T = Math.max(hi * 1.06, v + e), pc = x => `${Math.max(0, Math.min(100, x / T * 100)).toFixed(1)}%`, f = (c, a, b) => { const i = he('i', c); i.style.left = pc(a); i.style.width = pc(b - a); d.append(i); }; if (e) f('er', Math.max(0, v - e), v + e); f('ch', 0, Math.max(0, v - e)); f('mt', lo, hi); d.setAttribute('aria-hidden', 'true'); return d; }
 /** O dia: quanto comer, quanto já foi e os macros. */
-function diaCx(el, X) {
-  const A = Nut.alvo(X.F, X.tipo(X.hoje)); if (!A) return null; const S = Nut.saldo(X.R, X.hoje, X.h, A), t = fraseC(S, X.h), cb = he('div', 'cab diac'), s = he('section', 'mcs'); cb.append(he('p', 'vd1', t[0]), p1(t[1])); cb.append(barC(S.kcal, S.e, A.lo, A.hi, 'gr2')); el.append(cb);
+function diaCx(el, X, topo) {
+  const A = Nut.alvo(X.F, X.tipo(X.hoje)); if (!A) return null; const S = Nut.saldo(X.R, X.hoje, X.h, A), t = fraseC(S, X.h), cb = he('div', 'cab diac'), s = he('section', 'mcs'); (topo || cb).append(he(topo ? 'h1' : 'p', topo ? '' : 'vd1', t[0]), p1(t[1])); cb.append(barC(S.kcal, S.e, A.lo, A.hi, 'gr2')); el.append(cb);
   S.M.forEach(m => { if (!m.lo) return; const d = he('div', 'mc'), v = Math.round(m.v / 5) * 5; d.append(he('span', 's', MAC[m.k]), he('b', '', `${br(v, 0)}${m.falta && v ? '+' : ''} g`), barC(m.v, 0, m.lo, m.hi), he('span', 's', `de ${br(m.lo, 0)} a ${br(m.hi, 0)}`)); s.append(d); }); el.append(s);
   if (X.h >= 18) { const d = Nut.mais(X.hoje, 1), B = Nut.alvo(Nut.fase(X.plano, d), X.tipo(d)); el.append(p1(`Amanhã é ${TIPO[B.tipo]}: ${fxk(B.lo, B.hi)}.`, 'mut')); } return S;
 }
@@ -1479,15 +1491,17 @@ const bloco = (t, ...c) => { const s = he('section', 'bl'); s.append(he('h2', ''
 function avisoN(X) { const q = pratoDe(X, Nut.mais(X.hoje, 1), 'cafe'); return q && q.ves ? bloco('Hoje à noite, para amanhã', he('p', 'vd1', `${q.n}, ${q.min || 3} minutos.`), ingC(q), ...(q.prep ? [p1(q.prep, 'mut')] : [])) : null; }
 function hojeP() {
   const el = $('h-corpo'), X = dadosC(); el.textContent = ''; if (!X || !X.C.length) return semC(el, X); const R0 = X.R.filter(q => q.d === X.hoje), g = Garmin.data(), cb = he('div', 'cab'), fut = X.F && X.F.futura, px = X.px, q = pratoDe(X, px.d, px.r), am = px.d !== X.hoje, noite = avisoN(X), por = (...L) => L.forEach(z => z && el.append(z)); el.append(cb);
-  const mc = bloco('Calorias e macros de hoje'), temM = diaCx(mc, X); mc.classList.add('cmh');
-  if (fut) { cb.append(he('h1', '', `O plano começa ${Nut.dif(X.hoje, X.F.ini) === 1 ? 'amanhã' : dsem(X.F.ini)}, ${dma(X.F.ini)}.`), p1('A lista de compras está em Semana. No domingo à noite, o café de segunda fica pronto em poucos minutos.')); por(temM && mc, Nut.dif(X.hoje, X.F.ini) === 1 && noite); }
+  const mc = fut ? he('section', 'cmh') : bloco('Calorias e macros de hoje'), temM = diaCx(mc, X, fut && cb); mc.classList.add('cmh');
+  if (fut) { // o plano ainda não começou, mas o dia de hoje já conta: as calorias são o assunto da tela
+    const lg = minutos()[Nut.dow(X.hoje)], a = Nut.alvo(X.F, 'longo'), c = Nut.alvo(X.F); if (temM && X.h < 18 && temM.A.tipo === 'comum' && (lg[AK.indexOf('z2')] || 0) + (lg[AK.indexOf('subida')] || 0) >= 90) mc.append(p1(`Se fizer o pedal longo, cabem mais ${br(a.lo - c.lo, 0)} kcal.`, 'mut'));
+    por(temM && mc, Nut.dif(X.hoje, X.F.ini) === 1 && noite); }
   else {
     cb.append(he('p', 'sobre', [`${am ? 'Amanhã, ' : ''}${am ? min1(Nut.NR[px.r]) : Nut.NR[px.r]}`, q ? q.pe != null ? `${q.pe} min a pé` : q.ves && !am ? 'já pronto' : q.min ? `${q.min} minutos` : '' : ''].filter(Boolean).join(', ')), he('h1', '', q ? `${q.n}.` : `${am ? 'Café' : { cafe: 'Café', almoco: 'Almoço', lanche: 'Lanche', jantar: 'Jantar' }[px.r]} livre.`)); por(corpoR(X, px.d, px.r, q), temM && mc, X.h >= 17 && !am && noite);
     const i = am ? 9 : Nut.REF.indexOf(px.r), tem = r => R0.some(z => z.r === r || z.r === 'dia'), D = Nut.REF.filter((r, j) => j > i && !tem(r)), A = Nut.REF.filter((r, j) => j < i && !tem(r)), t = linT(X, X.hoje, g ? fez(g, Nut.t0(X.hoje)) : null), V = D.filter(r => !pratoDe(X, X.hoje, r));
     if (D.length || t) por(bloco(D.length ? 'Depois' : 'Treino', ...D.filter(r => V.length < 2 || !V.includes(r) || r === V[0]).map(r => V.length > 1 && r === V[0] ? linL('Livre', mai1(lista(V.map(z => min1(Nut.NR[z]))))) : linR(X, X.hoje, r, pratoDe(X, X.hoje, r))), ...(t ? [t] : [])));
     const ul = A.filter(r => pratoDe(X, X.hoje, r)).pop(); if (ul) { const z = pratoDe(X, X.hoje, ul); por(bloco('Mais cedo', linR(X, X.hoje, ul, z, bt1('Comi', 'mini', () => comi(z, ul, X.hoje))))); } // só a última, para não virar lista do que passou
   }
-  if (R0.length) por(bloco('O que você comeu hoje', ...R0.map(regC))); por(p1('Comeu outra coisa? Mande no chat uma frase ou uma foto.', 'mut nt'), bloco('Meta', linL(fraseR(X).replace(/\.$/, ''), 'Seguindo esta semana, com treino e comida'))); pe(el, X);
+  if (R0.length) por(bloco('O que você comeu hoje', ...R0.map(regC))); por((!fut || R0.length) && p1('Comeu outra coisa? Mande no chat uma frase ou uma foto.', 'mut nt'), bloco('Meta', linL(fraseR(X).replace(/\.$/, ''), fut ? `Com o plano, que começa ${Nut.dif(X.hoje, X.F.ini) === 1 ? 'amanhã' : dsem(X.F.ini)}, ${dma(X.F.ini)}` : 'Seguindo esta semana, com treino e comida'))); pe(el, X);
 }
 /** Rodapé: quando a planilha foi lida. */
 function pe(el, X) { if (demo) return; const r = he('div', 'demo atu'), at = db.nut && db.nut.at, n = (db.nutq || []).length; r.append(he('span', '', n ? `${n} ${n === 1 ? 'registro guardado' : 'registros guardados'} neste aparelho` : at ? `Lido ${Nut.iso(new Date(at)) === X.hoje ? '' : dshort(at) + ' '}às ${hh(at)}` : ''), bt1('Atualizar', '', () => Drive.login())); el.append(r); }

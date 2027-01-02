@@ -8,7 +8,11 @@ const Drive = (() => {
   const LAST = colName(Core.SHEET.length - 1);
   const loadG = () => window.google && google.accounts && google.accounts.oauth2 ? Promise.resolve() : loadG.p || (loadG.p = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.onload = ok; s.onerror = () => { loadG.p = null; no(new Error('Não consegui abrir o login do Google. Veja a conexão.')); }; document.head.append(s); }));
   async function api(url, method, body, asText) {
-    const r = await fetch(url, { method: method || 'GET', headers: { Authorization: 'Bearer ' + token, ...(body && !(body instanceof Blob) ? { 'Content-Type': 'application/json' } : {}) }, body: body ? body instanceof Blob ? body : JSON.stringify(body) : undefined });
+    const lim = new AbortController(), rl = setTimeout(() => lim.abort(), body instanceof Blob ? 9e4 : 3e4); // sem prazo, uma conexão que cai deixava a tela em "Salvando" para sempre
+    try { return await pede(url, method, body, asText, lim.signal); } catch (e) { throw lim.signal.aborted ? new Error('O Google demorou a responder. Toque em Atualizar para tentar de novo.') : e; } finally { clearTimeout(rl); }
+  }
+  async function pede(url, method, body, asText, signal) {
+    const r = await fetch(url, { signal, method: method || 'GET', headers: { Authorization: 'Bearer ' + token, ...(body && !(body instanceof Blob) ? { 'Content-Type': 'application/json' } : {}) }, body: body ? body instanceof Blob ? body : JSON.stringify(body) : undefined });
     if (r.ok) return r.status === 204 ? null : asText ? r.text() : r.json();
     let m = ''; try { m = (await r.json()).error.message; } catch (_) {}
     if (r.status === 401) token = null;
@@ -16,6 +20,7 @@ const Drive = (() => {
   }
   function signIn() { // precisa vir de um toque
     return new Promise((ok, no) => {
+      setTimeout(() => no(new Error('O login não terminou. Toque em Atualizar para tentar de novo.')), 18e4);
       const c = google.accounts.oauth2.initTokenClient({ client_id: cid(), scope: SCOPE, prompt: '',
         callback: r => { if (r.error) return no(new Error('O Google não liberou o acesso: ' + (r.error_description || r.error))); if (!google.accounts.oauth2.hasGrantedAllScopes(r, SCOPE)) return no(new Error('Faltou marcar a permissão do Drive no login.')); token = r.access_token; until = Date.now() + (r.expires_in - 60) * 1000; ok(); },
         error_callback: e => no(new Error(e.type === 'popup_closed' ? 'Login cancelado.' : e.type === 'popup_failed_to_open' ? 'O navegador bloqueou a janela do Google. Permita pop-ups para este site.' : 'O login do Google falhou.')) });
@@ -156,6 +161,12 @@ const Drive = (() => {
     db.items.forEach(e => { e.up = 1; }); save();
     try { await comer(top, id, g.sheets.map(x => x.properties.title)); delete db.nuterr; } catch (e) { db.nuterr = 'Não consegui ler a comida na planilha. ' + e.message; log('comida: ' + e.message); } save(); return send.length;
   }
+  /** A comida vem antes de tudo: é o que ele abre para ver, e não depende de as pesagens terminarem. Só leitura; a gravação fica em comer(). */
+  async function comidaJa() {
+    const id = db.sheet || await first('planilha'), A = Object.values(Nut.TABS); if (!id) return;
+    const r = await api(`${SH}/${id}/values:batchGet?${A.map(n => 'ranges=' + encodeURIComponent(`'${n}'`)).join('&')}&valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=SERIAL_NUMBER`), T = {}; A.forEach((n, i) => { T[n] = (r.valueRanges[i] || {}).values || []; });
+    db.nut = { ...T, at: Date.now() }; db.on = 1; save(); render();
+  }
   // ---- Comida: o Claude escreve nas abas da planilha; o site lê, acrescenta os toques em "Comi isso" e guarda cópia
   async function comer(top, id, abas) {
     const A = Object.values(Nut.TABS).filter(n => abas.includes(n)); if (!A.length) return; const R = Nut.TABS.ref, url = `${SH}/${id}/values`;
@@ -174,14 +185,14 @@ const Drive = (() => {
     if (busy) { denovo = 1; return busy; }
     if (!cid()) { tab('ajustes'); show(); return Promise.resolve(); }
     busy = (async () => {
-      try { if (!token || Date.now() > until) { if (!login) return; msg = 'Abrindo o login do Google.'; show(); await signIn(); } msg = 'Salvando no Drive.'; show(); await sync(); db.on = 1; last = Date.now(); save(); msg = ''; fillP(); render(); Garmin.show(); Garmin.pull(); }
+      try { if (!token || Date.now() > until) { if (!login) return; msg = 'Abrindo o login do Google.'; show(); await signIn(); } msg = 'Atualizando com o Drive.'; show(); await comidaJa().catch(e => log('comida antes: ' + e.message)); await sync(); db.on = 1; last = Date.now(); save(); msg = ''; fillP(); render(); Garmin.show(); Garmin.pull(); }
       catch (e) { msg = e.message; log('drive: ' + e.message); }
     })().finally(() => { busy = null; show(); if (denovo) { denovo = 0; if (token && Date.now() < until && pending()) run(false); } });
     show(); return busy;
   }
   function show() {
     const live = token && Date.now() < until, n = pending(), st = busy ? 'busy' : !db.on ? 'off' : n || msg ? 'wait' : APP && !live ? 'old' : 'ok';
-    $('chip').dataset.s = st; $('chip').lastElementChild.textContent = { busy: 'Salvando', off: 'Conectar Drive', wait: n ? 'Salvar no Drive' : 'Ver Drive', old: 'Atualizar', ok: 'No Drive' }[st];
+    $('chip').dataset.s = st; $('chip').lastElementChild.textContent = { busy: n || (db.nutq || []).length ? 'Salvando' : 'Atualizando', off: 'Conectar Drive', wait: n ? 'Salvar no Drive' : 'Ver Drive', old: 'Atualizar', ok: 'No Drive' }[st];
     $('g-state').textContent = msg || (!cid() ? 'O login do Google ainda não foi ligado neste site. As medidas ficam no aparelho.' : !db.on ? 'Entre com o Google para salvar cada medida no seu Drive.' : n ? 'As últimas mudanças estão guardadas neste aparelho e vão para o Drive ao sincronizar.' : 'Tudo salvo na pasta "Minha balança".');
     $('g-sync').textContent = !db.on ? 'Entrar com o Google' : live ? 'Sincronizar agora' : 'Entrar e sincronizar'; $('g-sync').disabled = !cid() || !!busy;
     $('g-open').hidden = !db.dir; if (db.dir) $('g-open').href = 'https://drive.google.com/drive/folders/' + encodeURIComponent(db.dir); $('g-out').hidden = !db.on;

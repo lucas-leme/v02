@@ -37,7 +37,7 @@ const Garmin = (() => {
     if (!db.on || !G().tok) return Promise.resolve(); if (busy) return busy;
     const old = Date.now() - (G().at || 0) > H / 4; if (!force && G().d && !old && db.liti) return Promise.resolve();
     msg = 'Buscando na Garmin.';
-    busy = (async () => { await read(); await liti(); redraw(); await fresh(); await read(); if (db.gm) { db.gm.at = Date.now(); save(); } msg = ''; })().catch(e => { msg = e.message; log('garmin: ' + e.message); if (db.gm && G().d) { db.gm.at = Date.now() - H / 6; save(); } }).finally(() => { busy = null; redraw(); });
+    busy = (async () => { await read(); await liti(); redraw(); await fresh(); await read(); if (db.gm) { db.gm.at = Date.now(); save(); } msg = ''; })().catch(e => { msg = e.message; log('garmin: ' + e.message); if (db.gm && G().d) { db.gm.at = Date.now() - H / 6; save(); } }).finally(() => { busy = null; redraw(); Drive.relogio(); });
     redraw(); return busy;
   }
   const when = () => G().at ? `Atualizado ${Core.isoLocal(G().at).slice(0, 10) === Core.isoLocal(Date.now()).slice(0, 10) ? '' : dshort(G().at) + ', '}às ${Core.isoLocal(G().at).slice(11, 16)}.` : '';

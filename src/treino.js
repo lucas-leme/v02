@@ -32,6 +32,14 @@ function energia(kg) {
   return { T, M, C, sem, cal, antes, mais: KT * (sem - cal) / 7, feito: KT * (sem - feito) / 7, treino: KT * (sem - antes) / 7, dose: fol <= 3 ? fol / 3 : Math.min(1.2, 1 + (fol - 3) / 10), fol, kd: M.map(v => KT * kc(v)), kdc: C.map(v => KT * kc(v)), F4, lg: longos(M), lgc: pl ? longos(C) : longos(M) };
 }
 const fez = (g, t) => AK.map(k => g.atividades.filter(a => qual(a) === k && zero(+new Date(a.inicio)) === t).reduce((s, a) => s + a.min, 0));
+/** Resumo do relógio para a aba "Garmin" da planilha privada, lida pelo widget: 30 dias, hoje e mais 6. Nomes públicos, nunca o nome privado do plano. Sem dado, célula vazia. */
+const GCOL = ['data', 'sono_h', 'sono_nota', 'vo2', 'vo2_meta', 'treino_min', 'treino', 'plano_min', 'plano', 'tipo_dia', 'lido_em', 'hrv'];
+function resumoRelogio() {
+  const g = !demo && db.on && Garmin.data(); if (!g) return null;
+  const h = zero(Date.now()), D = new Map(g.dias.map(q => [q[0], q])), V = new Map(((g.evolucao && g.evolucao.vo2) || []).map(q => [q[0], q[1]])), X = dadosC(), M = minutos(), meta = X && X.F && X.F.vo2 || (db.profile || {}).gv, lido = g.gerado ? Core.isoLocal(+new Date(g.gerado)) : '';
+  const c = v => v || '', som = v => v.reduce((s, m) => s + m, 0), nm = v => AK.filter((k, j) => v[j]).map(k => AT[k][0]).join(' e ');
+  return [GCOL, ...Array.from({ length: 37 }, (_, i) => { const t = soma(h, i - 30), d = day(t), q = D.get(d) || [], f = i <= 30 ? fez(g, t) : [], p = i >= 30 ? M[new Date(t).getDay()] : [], hj = i >= 30; return [d, c(q[3]), c(q[8]), c(V.get(d)), hj ? c(meta) : '', c(som(f)), nm(f), c(som(p)), nm(p), X ? X.tipo(d) : '', hj ? lido : '', c(q[2])]; })];
+}
 const IC = { z2: '<circle cx="6" cy="16" r="3.6"/><circle cx="18" cy="16" r="3.6"/><path d="M6 16l4-7.5h5.2L18 16M10 8.500l3 7.500 2.200-7.500L14.300 6H16.500M8.500 8.500h3"/>', escalada: '<path d="M7 10.500V16a4.500 4.500 0 0 0 4.500 4.500h1A4.500 4.500 0 0 0 17 16V8a4.500 4.500 0 0 0-8.200-2.500L7 8M7 10.500l3.500-5.500"/>', corrida: '<circle cx="14.500" cy="4.500" r="1.900"/><path d="M6 11.500l2.500-3 4 .5-2.500 5 3.500 2.500-1 4.500M12.500 9l2 2.500 3.500.5M10 14l-1.500 3H5"/>', subida: '<path d="M2.500 19 9 7.500l4.500 7 2.500-3.500L21.500 19z"/>', forca: '<path d="M3 10v4M6 7.500v9M18 7.500v9M21 10v4M6 12h12"/>' };
 const icone = k => { const s = sv('svg', { width: 22, height: 22, viewBox: '0 0 24 24', class: 'ic2', 'aria-hidden': 'true' }); s.innerHTML = IC[k]; return s; };
 /** Duração de costume de cada atividade: é o que um toque no + coloca. */

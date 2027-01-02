@@ -180,12 +180,24 @@ const Drive = (() => {
     const b = await first('comida'), y = await first('comida-d1'), put = (f, m, name, s) => upload({ name, mimeType: 'application/x-ndjson', ...(f ? {} : { parents: [top], appProperties: { minhaBalanca: m } }) }, s, f);
     if (b && db.nutd !== hj) await put(y, 'comida-d1', 'refeicoes.d-1.jsonl', await text(b)); await put(b, 'comida', 'refeicoes.backup.jsonl', t); db.nutd = hj; db.nutc = t; save();
   }
+  // ---- Resumo do relógio: a aba "Garmin" é só para o widget ler. Fica na planilha privada; se ela for compartilhada, nada é copiado
+  let gq = Promise.resolve(); const ABAG = 'Garmin', resumoH = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36) + s.length; };
+  const relogio = () => gq = gq.then(poeG).catch(e => log('garmin na planilha: ' + e.message));
+  async function poeG() {
+    const id = db.sheet, L = id && token && Date.now() < until ? resumoRelogio() : null; if (!L) return; const k = id + resumoH(JSON.stringify(L)); if (k === db.gmc) return;
+    if ((await api(`${DR}/${id}?fields=shared`)).shared) throw new Error('a planilha está compartilhada, não copiei');
+    const abas = async () => (await api(`${SH}/${id}?fields=sheets.properties(title)`)).sheets.some(x => x.properties.title === ABAG), url = `${SH}/${id}/values/${ABAG}!A1:${colName(L[0].length - 1)}`;
+    if (!await abas()) { try { await api(`${SH}/${id}:batchUpdate`, 'POST', { requests: [{ addSheet: { properties: { title: ABAG, gridProperties: { rowCount: 100, columnCount: L[0].length, frozenRowCount: 1 } } } }] }); } catch (e) { if (!await abas()) throw e; } }
+    const T = (await api(`${url}?valueRenderOption=UNFORMATTED_VALUE`)).values || [], c = L[0].indexOf('lido_em'), ult = R => Math.max(0, ...R.slice(1).map(r => +new Date(r[c]) || 0));
+    if (T[0] && T[0][0] && T[0][0] !== L[0][0]) throw new Error('a aba Garmin tem outro conteúdo, não mexi'); if (ult(T) > ult(L)) return; // outro aparelho já gravou uma leitura mais nova
+    while (L.length < T.length) L.push(L[0].map(() => '')); await api(`${url}${L.length}?valueInputOption=RAW`, 'PUT', { values: L }); db.gmc = k; save();
+  }
   let denovo = 0; // mudança que chegou durante uma gravação vai na seguinte
   function run(login) {
     if (busy) { denovo = 1; return busy; }
     if (!cid()) { tab('ajustes'); show(); return Promise.resolve(); }
     busy = (async () => {
-      try { if (!token || Date.now() > until) { if (!login) return; msg = 'Abrindo o login do Google.'; show(); await signIn(); } msg = 'Atualizando com o Drive.'; show(); await comidaJa().catch(e => log('comida antes: ' + e.message)); await sync(); db.on = 1; last = Date.now(); save(); msg = ''; fillP(); render(); Garmin.show(); Garmin.pull(); }
+      try { if (!token || Date.now() > until) { if (!login) return; msg = 'Abrindo o login do Google.'; show(); await signIn(); } msg = 'Atualizando com o Drive.'; show(); await comidaJa().catch(e => log('comida antes: ' + e.message)); await sync(); db.on = 1; last = Date.now(); save(); msg = ''; fillP(); render(); Garmin.show(); relogio(); Garmin.pull(); }
       catch (e) { msg = e.message; log('drive: ' + e.message); }
     })().finally(() => { busy = null; show(); if (denovo) { denovo = 0; if (token && Date.now() < until && pending()) run(false); } });
     show(); return busy;
@@ -197,6 +209,6 @@ const Drive = (() => {
     $('g-sync').textContent = !db.on ? 'Entrar com o Google' : live ? 'Sincronizar agora' : 'Entrar e sincronizar'; $('g-sync').disabled = !cid() || !!busy;
     $('g-open').hidden = !db.dir; if (db.dir) $('g-open').href = 'https://drive.google.com/drive/folders/' + encodeURIComponent(db.dir); $('g-out').hidden = !db.on;
   }
-  function out() { if (token && window.google) google.accounts.oauth2.revoke(token, () => {}); token = null; delete db.on; delete db.gm; delete db.nut; delete db.nutc; delete db.nutq; delete db.troca; delete db.cmp; msg = 'Desconectado. Os arquivos continuam no seu Drive.'; save(); show(); Garmin.show(); }
-  return { live: () => !!token && Date.now() < until, last: () => last, forget, push: () => db.on ? run(false) : show(), login: () => run(true), show, out, ready: () => { if (cid()) loadG().catch(e => { msg = e.message; show(); }); } };
+  function out() { if (token && window.google) google.accounts.oauth2.revoke(token, () => {}); token = null; delete db.on; delete db.gm; delete db.gmc; delete db.nut; delete db.nutc; delete db.nutq; delete db.troca; delete db.cmp; msg = 'Desconectado. Os arquivos continuam no seu Drive.'; save(); show(); Garmin.show(); }
+  return { live: () => !!token && Date.now() < until, last: () => last, forget, relogio, push: () => db.on ? run(false) : show(), login: () => run(true), show, out, ready: () => { if (cid()) loadG().catch(e => { msg = e.message; show(); }); } };
 })();

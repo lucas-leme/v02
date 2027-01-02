@@ -1459,7 +1459,7 @@ function diaCx(el, X, topo) {
 const trocasC = () => { const o = demo || db; return o.troca || (o.troca = {}); };
 /** Guarda a troca de um dia e joga fora as antigas. */
 function trocaC(d, r, id) { const T = trocasC(), lim = Nut.mais(Nut.iso(new Date()), -8); for (const k in T) if (k.slice(0, 10) < lim) delete T[k]; if (id) T[d + '|' + r] = id; else delete T[d + '|' + r]; if (!demo) save(); render(); }
-const pratoDe = (X, d, r) => Nut.doDia({ rot: X.rot, card: X.C }, d, r, trocasC()), nomeP = q => q ? q.n : 'Livre', qtd = i => `${br(i.q, i.q % 1 ? 1 : 0)}${i.u ? ' ' + i.u + (i.q > 1 && !/^(g|ml)$/.test(i.u) ? 's' : '') : ''}`.replace('colhers', 'colheres'), nomeI = i => i.u === 'marmita' ? i.n : min1(i.n) + (!i.u && i.q > 1 ? 's' : '');
+const pratoDe = (X, d, r) => Nut.doDia({ rot: X.rot, card: X.C }, d, r, trocasC()), nomeP = q => q ? q.n : 'Livre', qtd = i => `${br(i.q, i.q % 1 ? 1 : 0)}${i.u ? ' ' + i.u + (i.q > 1 && !/^(g|ml)$/.test(i.u) ? 's' : '') : ''}`.replace('colhers', 'colheres'), nomeI = i => i.u === 'marmita' ? i.n : min1(i.n) + (!i.u && i.q > 1 && !/s$/.test(i.n) ? 's' : '');
 const subP = (q, d, hoje) => q.pe != null ? `${q.pe} min a pé${q.tro ? ', ' + min1(q.tro) : ''}` : q.ves ? d > hoje ? 'deixe pronto na véspera' : 'pronto desde ontem' : q.min ? `${q.min} minutos` : q.min === 0 ? 'sem preparo' : q.com && q.gr === 'Marmita' ? 'com ' + q.com : '';
 const bt1 = (t, c, f) => { const b = he('button', c, t); b.type = 'button'; b.onclick = f; return b; };
 function ingC(q) { const u = he('ul', 'ing'); q.ing.filter(i => i.u !== 'marmita').forEach(i => { const l = he('li'); l.append(he('b', '', qtd(i)), he('span', '', nomeI(i) + (i.x ? ' ' + i.x : ''))); u.append(l); }); return u; }
